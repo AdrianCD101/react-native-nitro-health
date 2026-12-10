@@ -12,8 +12,13 @@ Uses the five default triage label names (`needs-triage`, `needs-info`, `ready-f
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
-## Project docs
+## Skills
 
-- Releasing and version bumps: `docs/agents/release.md`.
-- API conventions (literal casing, units, batch saves): `docs/agents/api-conventions.md`.
-- Test layers and native unit tests: `docs/agents/testing.md`; commands are in `DEVELOPMENT.md`.
+- `build-nitro-modules`: a `*.nitro.ts` spec, `nitro.json`, or a native `Hybrid*` file.
+- `api-design`: anything consumers call: `src/NitroHealth.ts` and the public types in `src/`.
+- `swift` and `swift-api-design-guidelines-skill`: Swift in `ios/`.
+- `kotlin`: Kotlin in `android/`.
+
+## Releasing
+
+Releases use semantic-release, not release-it. See `docs/agents/release.md`.
