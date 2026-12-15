@@ -484,7 +484,7 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
     });
   });
 
-  it("keeps earlier grants and asks only for permissions not granted yet", async () => {
+  it("keeps permissions granted earlier and asks only about the rest", async () => {
     let isAllowing = true;
     const allows = jest.fn<boolean, [HealthPermission]>(() => isAllowing);
     const health = createNitroHealthMock({ permissions: { allows } });
@@ -519,6 +519,9 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
         { permission: stepsWrite, status: "granted" },
       ],
     });
+
+    healthConnect.revoke(healthConnect.getGranted());
+    expect(healthConnect.getGranted()).toEqual([]);
   });
 
   it("revokes every permission at once by default, as on Android 9 to 13", async () => {
@@ -572,7 +575,7 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
     expect(unavailable.healthConnect.getGranted()).toEqual([stepsRead]);
   });
 
-  it("removes every grant on reset and keeps created mocks isolated", () => {
+  it("revokes every permission on reset and keeps created mocks isolated", () => {
     NitroHealth.healthConnect.grant([stepsRead]);
     const other = createNitroHealthMock();
 
@@ -592,6 +595,13 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
       // @ts-expect-error -- the observer profile models HealthKit, which takes no permission options
       createNitroHealthMock({ profile: "observer", permissions: {} }),
     ).toThrow("permissions options apply to the polling and unavailable profiles");
+  });
+
+  it("rejects an unknown revocation behaviour", () => {
+    expect(() =>
+      // @ts-expect-error -- untyped callers can pass any string; the mock must reject it
+      createNitroHealthMock({ permissions: { revocation: "later" } }),
+    ).toThrow("permissions.revocation must be 'completed' or 'scheduled'");
   });
 
   it("grants only what the user allows when the permission sheet asks", async () => {

@@ -44,7 +44,8 @@ export type NitroHealthMock = {
 } & {
   /**
    * Health Connect's permission state in the `polling` and `unavailable` profiles. It starts with
-   * nothing granted. In the `observer` profile, every method throws.
+   * nothing granted. In the `observer` profile, every method throws. A reset replaces it, so read
+   * it again after each {@linkcode resetNitroHealthMock}.
    */
   readonly healthConnect: NitroHealthMockHealthConnect;
 };
@@ -77,25 +78,38 @@ export interface NitroHealthMockPermissionOptions {
   revocation?: "completed" | "scheduled";
 }
 
-/** Options for a mock with isolated in-memory sample storage and permission state. */
+interface NitroHealthMockSharedOptions {
+  /** Methods that replace the profile's defaults, applied after them. */
+  overrides?: NitroHealthMockOverrides;
+}
+
+/**
+ * Options for a mock with isolated in-memory sample storage and permission state.
+ *
+ * @see {@linkcode createNitroHealthMock}
+ * @see {@linkcode resetNitroHealthMock}
+ */
 export type NitroHealthMockOptions =
-  | {
-      /** @default "polling" */
-      profile?: "polling" | "unavailable";
-      /** Health Connect's permission behaviour. */
+  | (NitroHealthMockSharedOptions & {
+      /**
+       * Platform workflow to model: Health Connect, or Health Connect unavailable.
+       *
+       * @default "polling"
+       */
+      profile?: Exclude<NitroHealthMockProfile, "observer">;
+      /** How Health Connect answers permission requests and revocation. */
       permissions?: NitroHealthMockPermissionOptions;
-      overrides?: NitroHealthMockOverrides;
-    }
-  | {
-      profile: "observer";
+    })
+  | (NitroHealthMockSharedOptions & {
+      /** Platform workflow to model: HealthKit. */
+      profile: Extract<NitroHealthMockProfile, "observer">;
       /** Not supported: the observer profile models HealthKit, which has no such state. */
       permissions?: never;
-      overrides?: NitroHealthMockOverrides;
-    };
+    });
 
 export const NitroHealth: NitroHealthMock;
 
 /** Creates an independent mock with empty sample storage and nothing granted. */
 export function createNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock;
-/** Replaces the exported mock's methods, clears its sample storage, and removes every grant. */
+/** Replaces the exported mock's methods, clears its sample storage, and revokes every permission. */
 export function resetNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock;
