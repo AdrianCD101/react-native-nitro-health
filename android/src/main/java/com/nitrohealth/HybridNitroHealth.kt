@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.annotation.Keep
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.permission.HealthPermission
@@ -112,10 +113,14 @@ import com.margelo.nitro.nitrohealth.NativeVo2MaxSampleInput
 import com.margelo.nitro.nitrohealth.NativeVo2MaxSamplePage
 import com.margelo.nitro.nitrohealth.NativeWorkoutSampleInput
 import com.margelo.nitro.nitrohealth.NativeWorkoutSamplePage
+import com.facebook.proguard.annotations.DoNotStrip
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.reflect.KClass
 
+// Nitro creates this class from C++ by name, so R8 must keep it.
+@DoNotStrip
+@Keep
 class HybridNitroHealth: HybridNitroHealthSpec() {
     // The app's own identity is constant for the process lifetime. `by lazy` caches the
     // successful value; a thrown initializer (context not yet attached) re-runs on the
