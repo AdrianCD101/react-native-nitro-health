@@ -255,7 +255,7 @@ Use a device/profile with the intended Health Connect provider and feature level
 - `not-declared`, `not-granted`, `granted`, and `unsupported` background/history capability states.
 - `requestAdditionalAccess('background-read')` and `requestAdditionalAccess('history-read')` with the matching consumer manifest declarations.
 - Historical reads inside and outside the default window before grant, after grant, and after revocation.
-- `revokeAllPermissions()` completing directly, followed by per-entry `notGranted` statuses and rejected protected operations.
+- `revokeAllPermissions()` returning `completed` on Android 9 to 13, followed by per-entry `notGranted` statuses and rejected protected operations. On Android 14+ it returns `scheduled`: statuses stay `granted` until every process of the app has ended (swipe the app away from recents with no foreground service running), then report `notGranted`.
 - `managePermissions()` opening Health Connect settings.
 - App-owned scheduler behavior across backgrounding, process death, reboot, Doze, and force-stop as appropriate for the consumer scheduler.
 - Record ownership and all-or-nothing delete-by-ID outcomes using missing, foreign, parent, and record-child-derived identities.
