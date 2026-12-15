@@ -1281,7 +1281,7 @@ module.exports = {
 
 Three profiles are available:
 
-- `polling` (default): available service, app-owned polling, background/history access `not-granted`, direct revocation, Health Connect-style recording-method and useful device preservation with unknown-only devices omitted, and distance writes stored as `activity-unspecified`.
+- `polling` (default): available service, app-owned polling, background/history access `not-granted`, Health Connect permission state (see below), Health Connect-style recording-method and useful device preservation with unknown-only devices omitted, and distance writes stored as `activity-unspecified`.
 - `observer`: available service, observer frequencies, included background/history access, observer subscriptions, manual permission management/revocation, HealthKit-style active/automatic degradation to `unknown`, manufacturer/model-only mock device provenance, and walking/running distance storage.
 - `unavailable`: `not-supported` availability, unsupported additional access, unavailable permission/background outcomes, and polling capability shape.
 
@@ -1316,7 +1316,32 @@ resetNitroHealthMock({
 
 `createNitroHealthMock(options)` creates an independent mock object for dependency injection. `resetNitroHealthMock(options)` mutates and returns the exported `NitroHealth` mock used by the package mock. Overrides are applied after profile defaults.
 
-The mock is stateful for its basic save/read path: saves append samples, later matching reads return them with generated identities, profile-specific stored recording methods, and device provenance, and pagination operates over that in-memory storage. Omitted devices remain absent in every profile. The polling profile also omits explicit unknown-only devices, while retaining useful manufacturer or model details and normalizing a missing type to `unknown`; the observer profile retains manufacturer and model only. The mock is intentionally append-only: it does not emulate sync-version replacement or change-token history, and its delete methods are workflow stubs rather than a native ownership model, so they do not remove stored samples. `resetNitroHealthMock()` creates fresh storage and clears previously saved samples.
+The `polling` profile keeps Health Connect's permission state, and nothing is granted at first. `requestAuthorization()` asks `permissions.allows` about each requested permission that isn't granted yet, grants the ones it allows (all of them by default), and reports the result. `permissions.revocation` sets what `revokeAllPermissions()` does: `'completed'` (the default, as on Android 9 to 13) removes every permission at once, and `'scheduled'` (Android 14 and later) keeps them granted until `healthConnect.closeApp()` ends the app's process. Use the mock's `healthConnect` handle to change access mid-test, as the user would in Health Connect's settings:
+
+```ts
+const steps = { accessType: "read", dataType: "steps" } as const;
+const heartRate = { accessType: "read", dataType: "heartRate" } as const;
+
+const { healthConnect } = resetNitroHealthMock({
+  profile: "polling",
+  permissions: {
+    allows: (permission) => permission.accessType === "read",
+    revocation: "scheduled",
+  },
+});
+
+await NitroHealth.requestAuthorization([steps]); // steps: granted
+healthConnect.revoke([steps]); // the user turns it off in settings
+healthConnect.grant([heartRate]); // the user turns it on in settings
+healthConnect.getGranted(); // [heartRate]
+
+await NitroHealth.revokeAllPermissions(); // { status: "scheduled" }, heartRate still granted
+healthConnect.closeApp(); // nothing granted
+```
+
+The `unavailable` profile keeps the same state but reports every permission as `unverifiable` and never shows the permission sheet. The `observer` profile has none: passing `permissions` throws, and so does every `healthConnect` method.
+
+The mock is stateful for its basic save/read path: saves append samples, later matching reads return them with generated identities, profile-specific stored recording methods, and device provenance, and pagination operates over that in-memory storage. Omitted devices remain absent in every profile. The polling profile also omits explicit unknown-only devices, while retaining useful manufacturer or model details and normalizing a missing type to `unknown`; the observer profile retains manufacturer and model only. The mock is intentionally append-only: it does not emulate sync-version replacement or change-token history, and its delete methods are workflow stubs rather than a native ownership model, so they do not remove stored samples. `resetNitroHealthMock()` creates fresh storage, clears previously saved samples, and revokes every permission. It also replaces `healthConnect`, so read it again after each reset.
 
 Default reads start as empty pages, statistics return empty results, `createChangesToken()` returns `mock-changes-token`, and `getChanges()` returns an empty successful page. The mock enforces workflow-level requirements such as non-empty permission, background, write, and deletion inputs, but deliberately does not duplicate every sample-field validator from the facade.
 

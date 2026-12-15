@@ -1,3 +1,4 @@
+import type { HealthPermission } from "react-native-nitro-health";
 import {
   NitroHealth,
   createNitroHealthMock,
@@ -457,5 +458,170 @@ describe("NitroHealth Jest mock", () => {
     await expect(NitroHealth.saveSleepSessions([])).rejects.toThrow(
       "At least one sleep session is required",
     );
+  });
+});
+
+const stepsRead: HealthPermission = { accessType: "read", dataType: "steps" };
+const stepsWrite: HealthPermission = { accessType: "write", dataType: "steps" };
+const heartRateRead: HealthPermission = { accessType: "read", dataType: "heartRate" };
+
+describe("NitroHealth Jest mock Health Connect permissions", () => {
+  beforeEach(() => {
+    resetNitroHealthMock();
+  });
+
+  it("starts with nothing granted and allows every permission by default", async () => {
+    await expect(NitroHealth.getPermissionStatuses([stepsRead])).resolves.toEqual({
+      status: "available",
+      statuses: [{ permission: stepsRead, status: "notGranted" }],
+    });
+    await expect(NitroHealth.requestAuthorization([stepsRead, stepsWrite])).resolves.toEqual({
+      status: "completed",
+      statuses: [
+        { permission: stepsRead, status: "granted" },
+        { permission: stepsWrite, status: "granted" },
+      ],
+    });
+  });
+
+  it("keeps permissions granted earlier and asks only about the rest", async () => {
+    let isAllowing = true;
+    const allows = jest.fn<boolean, [HealthPermission]>(() => isAllowing);
+    const health = createNitroHealthMock({ permissions: { allows } });
+
+    await health.requestAuthorization([stepsRead]);
+    isAllowing = false;
+
+    await expect(health.requestAuthorization([stepsRead, heartRateRead])).resolves.toEqual({
+      status: "completed",
+      statuses: [
+        { permission: stepsRead, status: "granted" },
+        { permission: heartRateRead, status: "notGranted" },
+      ],
+    });
+    expect(allows.mock.calls).toEqual([[stepsRead], [heartRateRead]]);
+  });
+
+  it("models the user changing access in Health Connect's settings", async () => {
+    const { healthConnect } = NitroHealth;
+
+    healthConnect.grant([stepsRead, heartRateRead, stepsWrite]);
+    healthConnect.revoke([heartRateRead]);
+
+    expect(healthConnect.getGranted()).toEqual([stepsRead, stepsWrite]);
+    await expect(
+      NitroHealth.getPermissionStatuses([stepsRead, heartRateRead, stepsWrite]),
+    ).resolves.toEqual({
+      status: "available",
+      statuses: [
+        { permission: stepsRead, status: "granted" },
+        { permission: heartRateRead, status: "notGranted" },
+        { permission: stepsWrite, status: "granted" },
+      ],
+    });
+
+    healthConnect.revoke(healthConnect.getGranted());
+    expect(healthConnect.getGranted()).toEqual([]);
+  });
+
+  it("revokes every permission at once by default, as on Android 9 to 13", async () => {
+    await NitroHealth.requestAuthorization([stepsRead, stepsWrite]);
+
+    await expect(NitroHealth.revokeAllPermissions()).resolves.toEqual({ status: "completed" });
+    await expect(NitroHealth.getPermissionStatuses([stepsRead, stepsWrite])).resolves.toEqual({
+      status: "available",
+      statuses: [
+        { permission: stepsRead, status: "notGranted" },
+        { permission: stepsWrite, status: "notGranted" },
+      ],
+    });
+  });
+
+  it("keeps access after a scheduled revocation until the app closes, as on Android 14+", async () => {
+    const allows = jest.fn<boolean, [HealthPermission]>(() => true);
+    const health = createNitroHealthMock({ permissions: { allows, revocation: "scheduled" } });
+    await health.requestAuthorization([stepsRead]);
+
+    await expect(health.revokeAllPermissions()).resolves.toEqual({ status: "scheduled" });
+    await expect(health.requestAuthorization([stepsRead, heartRateRead])).resolves.toEqual({
+      status: "completed",
+      statuses: [
+        { permission: stepsRead, status: "granted" },
+        { permission: heartRateRead, status: "granted" },
+      ],
+    });
+    expect(allows.mock.calls).toEqual([[stepsRead], [heartRateRead]]);
+
+    health.healthConnect.closeApp();
+    expect(health.healthConnect.getGranted()).toEqual([]);
+
+    await health.requestAuthorization([stepsRead]);
+    health.healthConnect.closeApp();
+    expect(health.healthConnect.getGranted()).toEqual([stepsRead]);
+  });
+
+  it("reports every permission as unverifiable while Health Connect is unavailable", async () => {
+    const unavailable = createNitroHealthMock({ profile: "unavailable" });
+    unavailable.healthConnect.grant([stepsRead]);
+
+    await expect(unavailable.requestAuthorization([stepsRead, heartRateRead])).resolves.toEqual({
+      status: "unavailable",
+      availability: { status: "unavailable", reason: "not-supported" },
+      statuses: [
+        { permission: stepsRead, status: "unverifiable" },
+        { permission: heartRateRead, status: "unverifiable" },
+      ],
+    });
+    expect(unavailable.healthConnect.getGranted()).toEqual([stepsRead]);
+  });
+
+  it("revokes every permission on reset and keeps created mocks isolated", () => {
+    NitroHealth.healthConnect.grant([stepsRead]);
+    const other = createNitroHealthMock();
+
+    resetNitroHealthMock();
+
+    expect(NitroHealth.healthConnect.getGranted()).toEqual([]);
+    expect(other.healthConnect.getGranted()).toEqual([]);
+  });
+
+  it("has no Health Connect permission state in the observer profile", () => {
+    const observer = resetNitroHealthMock({ profile: "observer" });
+
+    expect(() => observer.healthConnect.grant([stepsRead])).toThrow(
+      "The observer profile has no Health Connect permission state",
+    );
+    expect(() =>
+      // @ts-expect-error -- the observer profile models HealthKit, which takes no permission options
+      createNitroHealthMock({ profile: "observer", permissions: {} }),
+    ).toThrow("permissions options apply to the polling and unavailable profiles");
+  });
+
+  it("rejects an unknown revocation behaviour", () => {
+    expect(() =>
+      // @ts-expect-error -- untyped callers can pass any string; the mock must reject it
+      createNitroHealthMock({ permissions: { revocation: "later" } }),
+    ).toThrow("permissions.revocation must be 'completed' or 'scheduled'");
+  });
+
+  it("grants only what the user allows when the permission sheet asks", async () => {
+    const health = createNitroHealthMock({
+      permissions: { allows: (permission) => permission.accessType === "read" },
+    });
+
+    await expect(health.requestAuthorization([stepsRead, stepsWrite])).resolves.toEqual({
+      status: "completed",
+      statuses: [
+        { permission: stepsRead, status: "granted" },
+        { permission: stepsWrite, status: "notGranted" },
+      ],
+    });
+    await expect(health.getPermissionStatuses([stepsWrite, stepsRead])).resolves.toEqual({
+      status: "available",
+      statuses: [
+        { permission: stepsWrite, status: "notGranted" },
+        { permission: stepsRead, status: "granted" },
+      ],
+    });
   });
 });
