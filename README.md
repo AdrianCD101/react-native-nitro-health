@@ -187,7 +187,7 @@ On Android, a missing read permission causes reads to reject. On iOS, reads reje
 
 ### Manage And Revoke
 
-Permission-management methods report whether the operation completed or still requires the user. Their result shape provides the workflow; no platform check is needed.
+Permission-management methods report whether the operation completed, is scheduled, or still requires the user. Their result shape provides the workflow; no platform check is needed.
 
 ```ts
 const management = await NitroHealth.managePermissions();
@@ -203,7 +203,9 @@ if (management.status === "user-action-required") {
 const revocation = await NitroHealth.revokeAllPermissions();
 
 if (revocation.status === "completed") {
-  // Android revoked the app's Health Connect permissions directly.
+  // Android 9 to 13 revoked the app's Health Connect permissions directly.
+} else if (revocation.status === "scheduled") {
+  // Android 14+ removes the access once the app's process ends.
 } else if (revocation.status === "user-action-required") {
   // iOS requires manual revocation in the Health app.
 }
@@ -217,7 +219,7 @@ type HealthPermissionAction =
   | { kind: "manual"; destination: "health-app-permissions" };
 ```
 
-Both methods can return `{ status: 'unavailable', availability }`. `managePermissions()` opens Health Connect settings on Android and returns a stable manual Health-app destination on iOS. `revokeAllPermissions()` completes directly on Android; HealthKit does not provide direct all-permission revocation, so iOS returns the `manual` action — its `user-action-required` result never carries `kind: 'opened'`. Use the `destination` literal to select localized instructions rather than checking the platform.
+Both methods can return `{ status: 'unavailable', availability }`. `managePermissions()` opens Health Connect settings on Android and returns a stable manual Health-app destination on iOS. On Android 9 to 13, `revokeAllPermissions()` completes directly. On Android 14 and later it returns `{ status: 'scheduled' }`: Android removes the access only once every process of the app has ended, so `getPermissionStatuses()` keeps reporting `granted` until then, and a running foreground service postpones the revocation. Use `managePermissions()` when the user needs the access removed immediately. HealthKit does not provide direct all-permission revocation, so iOS returns the `manual` action — its `user-action-required` result never carries `kind: 'opened'`. Use the `destination` literal to select localized instructions rather than checking the platform.
 
 Re-read permission statuses and perform a full data resync after a material permission change. Cached data and change tokens do not prove current authorization.
 

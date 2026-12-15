@@ -247,7 +247,10 @@ export interface NitroHealth {
   ): Promise<RequestHealthAdditionalAccessResult>;
   /** Opens or describes the system workflow for managing health permissions. */
   managePermissions(): Promise<HealthPermissionManagementResult>;
-  /** Revokes health permissions directly or describes the required manual action. */
+  /**
+   * Revokes health permissions now or once the app's process ends, or describes the required
+   * manual action.
+   */
   revokeAllPermissions(): Promise<HealthPermissionRevocationResult>;
   /** Configures observer delivery or reports app-owned polling requirements. */
   configureBackgroundChanges(

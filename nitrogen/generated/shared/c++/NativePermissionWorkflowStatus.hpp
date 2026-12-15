@@ -31,7 +31,8 @@ namespace margelo::nitro::nitrohealth {
   enum class NativePermissionWorkflowStatus {
     UNAVAILABLE      SWIFT_NAME(unavailable) = 0,
     COMPLETED      SWIFT_NAME(completed) = 1,
-    USERACTIONREQUIRED      SWIFT_NAME(useractionrequired) = 2,
+    SCHEDULED      SWIFT_NAME(scheduled) = 2,
+    USERACTIONREQUIRED      SWIFT_NAME(useractionrequired) = 3,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitrohealth
@@ -46,6 +47,7 @@ namespace margelo::nitro {
       switch (hashString(unionValue.c_str(), unionValue.size())) {
         case hashString("unavailable"): return margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::UNAVAILABLE;
         case hashString("completed"): return margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::COMPLETED;
+        case hashString("scheduled"): return margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::SCHEDULED;
         case hashString("userActionRequired"): return margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::USERACTIONREQUIRED;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum NativePermissionWorkflowStatus - invalid value!");
@@ -55,6 +57,7 @@ namespace margelo::nitro {
       switch (arg) {
         case margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::UNAVAILABLE: return JSIConverter<std::string>::toJSI(runtime, "unavailable");
         case margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::COMPLETED: return JSIConverter<std::string>::toJSI(runtime, "completed");
+        case margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::SCHEDULED: return JSIConverter<std::string>::toJSI(runtime, "scheduled");
         case margelo::nitro::nitrohealth::NativePermissionWorkflowStatus::USERACTIONREQUIRED: return JSIConverter<std::string>::toJSI(runtime, "userActionRequired");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert NativePermissionWorkflowStatus to JS - invalid value: "
@@ -69,6 +72,7 @@ namespace margelo::nitro {
       switch (hashString(unionValue.c_str(), unionValue.size())) {
         case hashString("unavailable"):
         case hashString("completed"):
+        case hashString("scheduled"):
         case hashString("userActionRequired"):
           return true;
         default:

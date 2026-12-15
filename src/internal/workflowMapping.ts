@@ -223,6 +223,10 @@ export function makePermissionRevocationResult(
     return { status: "completed" };
   }
 
+  if (result.status === "scheduled") {
+    return { status: "scheduled" };
+  }
+
   if (result.status === "unavailable") {
     if (result.availability === undefined) {
       throw new Error("Unavailable revocation workflow is missing health availability");

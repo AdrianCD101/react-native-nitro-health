@@ -21,6 +21,8 @@ public extension NativePermissionWorkflowStatus {
         self = .unavailable
       case "completed":
         self = .completed
+      case "scheduled":
+        self = .scheduled
       case "userActionRequired":
         self = .useractionrequired
       default:
@@ -37,6 +39,8 @@ public extension NativePermissionWorkflowStatus {
         return "unavailable"
       case .completed:
         return "completed"
+      case .scheduled:
+        return "scheduled"
       case .useractionrequired:
         return "userActionRequired"
     }

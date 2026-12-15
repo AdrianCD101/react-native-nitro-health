@@ -48,6 +48,9 @@ namespace margelo::nitro::nitrohealth {
         case NativePermissionWorkflowStatus::COMPLETED:
           static const auto fieldCOMPLETED = clazz->getStaticField<JNativePermissionWorkflowStatus>("COMPLETED");
           return clazz->getStaticFieldValue(fieldCOMPLETED);
+        case NativePermissionWorkflowStatus::SCHEDULED:
+          static const auto fieldSCHEDULED = clazz->getStaticField<JNativePermissionWorkflowStatus>("SCHEDULED");
+          return clazz->getStaticFieldValue(fieldSCHEDULED);
         case NativePermissionWorkflowStatus::USERACTIONREQUIRED:
           static const auto fieldUSERACTIONREQUIRED = clazz->getStaticField<JNativePermissionWorkflowStatus>("USERACTIONREQUIRED");
           return clazz->getStaticFieldValue(fieldUSERACTIONREQUIRED);

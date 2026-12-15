@@ -18,7 +18,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class NativePermissionWorkflowStatus(@DoNotStrip @Keep val value: Int) {
   UNAVAILABLE(0),
   COMPLETED(1),
-  USERACTIONREQUIRED(2);
+  SCHEDULED(2),
+  USERACTIONREQUIRED(3);
 
   companion object
 }
