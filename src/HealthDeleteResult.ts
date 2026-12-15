@@ -2,29 +2,29 @@
 export type HealthDeletedCount =
   | {
       /** The health service reported the exact count. */
-      status: 'known'
+      status: "known";
       /** Number of records removed. */
-      value: number
+      value: number;
     }
   | {
       /** The operation completed but the health service does not expose a count. */
-      status: 'unverifiable'
-    }
+      status: "unverifiable";
+    };
 
 /** Successful deletion by explicit record identity. */
 export interface HealthIdentityDeleteResult {
   /** The native deletion operation completed. */
-  status: 'completed'
+  status: "completed";
   /** Number of record identities supplied. */
-  requestedCount: number
+  requestedCount: number;
   /** Native visibility into the number of deleted records. */
-  deletedCount: HealthDeletedCount
+  deletedCount: HealthDeletedCount;
 }
 
 /** Successful deletion by time range. */
 export interface HealthTimeRangeDeleteResult {
   /** The native deletion operation completed. */
-  status: 'completed'
+  status: "completed";
   /** Native visibility into the number of deleted records. */
-  deletedCount: HealthDeletedCount
+  deletedCount: HealthDeletedCount;
 }

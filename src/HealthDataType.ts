@@ -6,31 +6,31 @@
  * @see {@linkcode NitroHealth.configureBackgroundChanges}
  */
 export type HealthDataType =
-  | 'steps'
-  | 'heartRate'
-  | 'bloodPressure'
-  | 'bloodGlucose'
-  | 'bodyTemperature'
-  | 'respiratoryRate'
-  | 'bodyFat'
-  | 'leanBodyMass'
-  | 'basalBodyTemperature'
-  | 'restingHeartRate'
-  | 'heartRateVariability'
-  | 'distance'
-  | 'activeEnergyBurned'
-  | 'hydration'
-  | 'floorsClimbed'
-  | 'oxygenSaturation'
-  | 'height'
-  | 'vo2Max'
-  | 'sleep'
-  | 'bodyMass'
-  | 'workout'
-  | 'nutrition'
+  | "steps"
+  | "heartRate"
+  | "bloodPressure"
+  | "bloodGlucose"
+  | "bodyTemperature"
+  | "respiratoryRate"
+  | "bodyFat"
+  | "leanBodyMass"
+  | "basalBodyTemperature"
+  | "restingHeartRate"
+  | "heartRateVariability"
+  | "distance"
+  | "activeEnergyBurned"
+  | "hydration"
+  | "floorsClimbed"
+  | "oxygenSaturation"
+  | "height"
+  | "vo2Max"
+  | "sleep"
+  | "bodyMass"
+  | "workout"
+  | "nutrition";
 
 /** Health data type that can be written portably. */
-export type WritableHealthDataType = Exclude<HealthDataType, 'heartRateVariability'>
+export type WritableHealthDataType = Exclude<HealthDataType, "heartRateVariability">;
 
 /**
  * Health data type supported by change tracking and background change delivery.
@@ -39,14 +39,14 @@ export type WritableHealthDataType = Exclude<HealthDataType, 'heartRateVariabili
  * and Health Connect change tokens both operate on the record that owns the samples (the
  * food correlation on iOS, `NutritionRecord` on Android).
  */
-export type ChangeTrackedHealthDataType = HealthDataType
+export type ChangeTrackedHealthDataType = HealthDataType;
 
 /**
  * Energy concept that exists only as an aggregate: HealthKit has no total-energy sample type and
  * Health Connect stores basal metabolic rate rather than basal-energy intervals, so neither type
  * supports portable raw reads or writes — only bucketed sums.
  */
-export type AggregateOnlyHealthDataType = 'basalEnergyBurned' | 'totalEnergyBurned'
+export type AggregateOnlyHealthDataType = "basalEnergyBurned" | "totalEnergyBurned";
 
 /**
  * Per-nutrient statistics-only types backed by the same records as `nutrition`: they support
@@ -55,19 +55,19 @@ export type AggregateOnlyHealthDataType = 'basalEnergyBurned' | 'totalEnergyBurn
  * through `nutrition`.
  */
 export type NutritionStatisticsDataType =
-  | 'nutritionEnergyConsumed'
-  | 'nutritionProtein'
-  | 'nutritionTotalCarbohydrate'
-  | 'nutritionTotalFat'
-  | 'nutritionDietaryFiber'
-  | 'nutritionSugar'
-  | 'nutritionSodium'
+  | "nutritionEnergyConsumed"
+  | "nutritionProtein"
+  | "nutritionTotalCarbohydrate"
+  | "nutritionTotalFat"
+  | "nutritionDietaryFiber"
+  | "nutritionSugar"
+  | "nutritionSodium";
 
 /** Data type accepted by {@linkcode NitroHealth.readStatistics}. */
 export type HealthStatisticsDataType =
   | HealthDataType
   | AggregateOnlyHealthDataType
-  | NutritionStatisticsDataType
+  | NutritionStatisticsDataType;
 
 /** Data type accepted by read permissions, including aggregate-only energy concepts. */
-export type HealthPermissionDataType = HealthDataType | AggregateOnlyHealthDataType
+export type HealthPermissionDataType = HealthDataType | AggregateOnlyHealthDataType;

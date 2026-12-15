@@ -6,4 +6,4 @@
  * key `com.nitrohealth.meal_type` — round-tripped by this library, semantically opaque to
  * other HealthKit apps.
  */
-export type NutritionMealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+export type NutritionMealType = "breakfast" | "lunch" | "dinner" | "snack";

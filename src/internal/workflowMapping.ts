@@ -1,348 +1,355 @@
-import type { BackgroundChangesConfigurationResult } from '../BackgroundChangesResult'
-import type { HealthAvailability, HealthAvailabilityRecoveryResult } from '../HealthAvailability'
+import type { BackgroundChangesConfigurationResult } from "../BackgroundChangesResult";
+import type { HealthAuthorizationResult } from "../HealthAuthorizationResult";
+import type { HealthAvailability, HealthAvailabilityRecoveryResult } from "../HealthAvailability";
 import type {
   HealthAdditionalAccess,
   HealthAdditionalAccessResult,
   HealthCapabilities,
-} from '../HealthCapabilities'
-import type { HealthIdentityDeleteResult, HealthTimeRangeDeleteResult } from '../HealthDeleteResult'
-import type { HealthAuthorizationResult } from '../HealthAuthorizationResult'
-import type { HealthPermission } from '../HealthPermission'
-import type { HealthPermissionStatusResult } from '../HealthPermissionStatusResult'
-import type { HealthPermissionStatusEntry } from '../HealthPermissionStatusEntry'
+} from "../HealthCapabilities";
+import type {
+  HealthIdentityDeleteResult,
+  HealthTimeRangeDeleteResult,
+} from "../HealthDeleteResult";
+import type { HealthPermission } from "../HealthPermission";
 import type {
   HealthPermissionManagementResult,
   HealthPermissionRevocationResult,
-} from '../HealthPermissionManagementResult'
-import type { NativeBackgroundChangesResult } from '../NativeBackgroundChangesResult'
-import type { NativeHealthAuthorizationResult } from '../NativeHealthAuthorizationResult'
+} from "../HealthPermissionManagementResult";
+import type { HealthPermissionStatusEntry } from "../HealthPermissionStatusEntry";
+import type { HealthPermissionStatusResult } from "../HealthPermissionStatusResult";
+import type { NativeBackgroundChangesResult } from "../NativeBackgroundChangesResult";
+import type { NativeHealthAuthorizationResult } from "../NativeHealthAuthorizationResult";
 import type {
   NativeHealthAvailability,
   NativeHealthAvailabilityRecoveryResult,
-} from '../NativeHealthAvailability'
+} from "../NativeHealthAvailability";
 import type {
   NativeHealthAdditionalAccessStatus,
   NativeHealthCapabilities,
-} from '../NativeHealthCapabilities'
-import type { NativeHealthDeleteResult } from '../NativeHealthDeleteResult'
-import type { NativeHealthPermissionStatusResult } from '../NativeHealthPermissionStatusResult'
-import type { NativePermissionWorkflowResult } from '../NativePermissionWorkflowResult'
+} from "../NativeHealthCapabilities";
+import type { NativeHealthDeleteResult } from "../NativeHealthDeleteResult";
+import type { NativeHealthPermissionStatusResult } from "../NativeHealthPermissionStatusResult";
+import type { NativePermissionWorkflowResult } from "../NativePermissionWorkflowResult";
 
 export function makeHealthAvailability(availability: NativeHealthAvailability): HealthAvailability {
-  if (availability.status === 'available') {
+  if (availability.status === "available") {
     if (availability.reason !== undefined || availability.recovery !== undefined) {
-      throw new Error('Available native health service contains unavailable-state fields')
+      throw new Error("Available native health service contains unavailable-state fields");
     }
 
-    return { status: 'available' }
+    return { status: "available" };
   }
 
-  if (availability.status !== 'unavailable' || availability.reason === undefined) {
-    throw new Error('Native health availability is incomplete')
+  if (availability.status !== "unavailable" || availability.reason === undefined) {
+    throw new Error("Native health availability is incomplete");
   }
 
-  if (availability.reason === 'providerInstallOrUpdateRequired') {
-    if (availability.recovery !== 'installOrUpdateProvider') {
-      throw new Error('Recoverable native health availability is missing its recovery action')
+  if (availability.reason === "providerInstallOrUpdateRequired") {
+    if (availability.recovery !== "installOrUpdateProvider") {
+      throw new Error("Recoverable native health availability is missing its recovery action");
     }
 
     return {
-      status: 'unavailable',
-      reason: 'provider-install-or-update-required',
-      recovery: { kind: 'install-or-update-provider' },
-    }
+      status: "unavailable",
+      reason: "provider-install-or-update-required",
+      recovery: { kind: "install-or-update-provider" },
+    };
   }
 
   if (availability.recovery !== undefined) {
-    throw new Error('Unrecoverable native health availability contains a recovery action')
+    throw new Error("Unrecoverable native health availability contains a recovery action");
   }
 
-  if (availability.reason === 'notSupported') {
-    return { status: 'unavailable', reason: 'not-supported' }
+  if (availability.reason === "notSupported") {
+    return { status: "unavailable", reason: "not-supported" };
   }
 
-  if (availability.reason === 'serviceUnavailable') {
-    return { status: 'unavailable', reason: 'service-unavailable' }
+  if (availability.reason === "serviceUnavailable") {
+    return { status: "unavailable", reason: "service-unavailable" };
   }
 
-  throw new Error(`Unsupported native health availability reason: ${availability.reason}`)
+  throw new Error(`Unsupported native health availability reason: ${String(availability.reason)}`);
 }
 
 export function makeAvailabilityRecoveryResult(
-  result: NativeHealthAvailabilityRecoveryResult
+  result: NativeHealthAvailabilityRecoveryResult,
 ): HealthAvailabilityRecoveryResult {
-  if (result === 'opened') {
-    return { status: 'user-action-required', destination: 'provider-store' }
+  if (result === "opened") {
+    return { status: "user-action-required", destination: "provider-store" };
   }
 
-  if (result === 'noRecoveryAction') {
-    return { status: 'unavailable', reason: 'no-recovery-action' }
+  if (result === "noRecoveryAction") {
+    return { status: "unavailable", reason: "no-recovery-action" };
   }
 
-  if (result === 'destinationUnavailable') {
-    return { status: 'unavailable', reason: 'destination-unavailable' }
+  if (result === "destinationUnavailable") {
+    return { status: "unavailable", reason: "destination-unavailable" };
   }
 
-  throw new Error(`Unsupported native availability recovery result: ${result}`)
+  throw new Error(`Unsupported native availability recovery result: ${String(result)}`);
 }
 
 function makeAdditionalAccessStatus(
-  status: NativeHealthAdditionalAccessStatus
-): HealthCapabilities['historyRead'] {
-  const nativeStatus: string = status
+  status: NativeHealthAdditionalAccessStatus,
+): HealthCapabilities["historyRead"] {
+  const nativeStatus: string = status;
 
   switch (nativeStatus) {
-    case 'included':
-      return 'included'
-    case 'unsupported':
-      return 'unsupported'
-    case 'notDeclared':
-      return 'not-declared'
-    case 'notGranted':
-      return 'not-granted'
-    case 'granted':
-      return 'granted'
+    case "included":
+      return "included";
+    case "unsupported":
+      return "unsupported";
+    case "notDeclared":
+      return "not-declared";
+    case "notGranted":
+      return "not-granted";
+    case "granted":
+      return "granted";
   }
 
-  throw new Error(`Unsupported native additional access status: ${nativeStatus}`)
+  throw new Error(`Unsupported native additional access status: ${nativeStatus}`);
 }
 
 export function makeHealthCapabilities(capabilities: NativeHealthCapabilities): HealthCapabilities {
-  const historyRead = makeAdditionalAccessStatus(capabilities.historyRead)
+  const historyRead = makeAdditionalAccessStatus(capabilities.historyRead);
 
-  if (capabilities.backgroundChangesMode === 'observer') {
-    if (capabilities.backgroundRead !== 'included' || capabilities.historyRead !== 'included') {
-      throw new Error('Observer capabilities require included background and historical access')
+  if (capabilities.backgroundChangesMode === "observer") {
+    if (capabilities.backgroundRead !== "included" || capabilities.historyRead !== "included") {
+      throw new Error("Observer capabilities require included background and historical access");
     }
 
     return {
       backgroundChanges: {
-        mode: 'observer',
-        frequencies: ['immediate', 'hourly', 'daily', 'weekly'],
-        backgroundRead: 'included',
+        mode: "observer",
+        frequencies: ["immediate", "hourly", "daily", "weekly"],
+        backgroundRead: "included",
       },
-      historyRead: 'included',
-    }
+      historyRead: "included",
+    };
   }
 
-  if (capabilities.backgroundChangesMode !== 'polling') {
+  if (capabilities.backgroundChangesMode !== "polling") {
     throw new Error(
-      `Unsupported native background changes mode: ${capabilities.backgroundChangesMode}`
-    )
+      `Unsupported native background changes mode: ${String(capabilities.backgroundChangesMode)}`,
+    );
   }
 
   return {
     backgroundChanges: {
-      mode: 'polling',
-      scheduling: 'app-owned',
+      mode: "polling",
+      scheduling: "app-owned",
       backgroundRead: makeAdditionalAccessStatus(capabilities.backgroundRead),
     },
     historyRead,
-  }
+  };
 }
 
 export function makeAdditionalAccessResult(
   access: HealthAdditionalAccess,
-  status: NativeHealthAdditionalAccessStatus
+  status: NativeHealthAdditionalAccessStatus,
 ): HealthAdditionalAccessResult {
-  return { access, status: makeAdditionalAccessStatus(status) }
+  return { access, status: makeAdditionalAccessStatus(status) };
 }
 
 export function makeBackgroundChangesResult(
-  result: NativeBackgroundChangesResult
+  result: NativeBackgroundChangesResult,
 ): BackgroundChangesConfigurationResult {
-  if (result.status === 'unavailable') return { status: 'unavailable' }
-
-  if (result.mode === 'observer') {
-    if (result.status !== 'completed' || result.backgroundRead !== 'included') {
-      throw new Error('Native observer background result is inconsistent')
-    }
-
-    return { status: 'completed', mode: 'observer' }
+  if (result.status === "unavailable") {
+    return { status: "unavailable" };
   }
 
-  if (result.status !== 'userActionRequired') {
-    throw new Error('Native polling background result must require app-owned scheduling')
+  if (result.mode === "observer") {
+    if (result.status !== "completed" || result.backgroundRead !== "included") {
+      throw new Error("Native observer background result is inconsistent");
+    }
+
+    return { status: "completed", mode: "observer" };
+  }
+
+  if (result.status !== "userActionRequired") {
+    throw new Error("Native polling background result must require app-owned scheduling");
   }
 
   return {
-    status: 'user-action-required',
-    mode: 'polling',
-    scheduling: 'app-owned',
+    status: "user-action-required",
+    mode: "polling",
+    scheduling: "app-owned",
     backgroundRead: makeAdditionalAccessStatus(result.backgroundRead),
-  }
+  };
 }
 
 export function makePermissionManagementResult(
-  result: NativePermissionWorkflowResult
+  result: NativePermissionWorkflowResult,
 ): HealthPermissionManagementResult {
-  if (result.status === 'unavailable') {
+  if (result.status === "unavailable") {
     if (result.availability === undefined) {
-      throw new Error('Unavailable permission workflow is missing health availability')
+      throw new Error("Unavailable permission workflow is missing health availability");
     }
 
-    const availability = makeHealthAvailability(result.availability)
+    const availability = makeHealthAvailability(result.availability);
 
-    if (availability.status === 'available') {
-      throw new Error('Unavailable permission workflow contains available health status')
+    if (availability.status === "available") {
+      throw new Error("Unavailable permission workflow contains available health status");
     }
 
-    return { status: 'unavailable', availability }
+    return { status: "unavailable", availability };
   }
 
-  if (result.status !== 'userActionRequired') {
-    throw new Error('Permission management cannot complete permission changes directly')
+  if (result.status !== "userActionRequired") {
+    throw new Error("Permission management cannot complete permission changes directly");
   }
 
-  if (result.actionKind === 'opened' && result.destination === 'healthConnectSettings') {
+  if (result.actionKind === "opened" && result.destination === "healthConnectSettings") {
     return {
-      status: 'user-action-required',
-      action: { kind: 'opened', destination: 'health-connect-settings' },
-    }
+      status: "user-action-required",
+      action: { kind: "opened", destination: "health-connect-settings" },
+    };
   }
 
-  if (result.actionKind === 'manual' && result.destination === 'healthAppPermissions') {
+  if (result.actionKind === "manual" && result.destination === "healthAppPermissions") {
     return {
-      status: 'user-action-required',
-      action: { kind: 'manual', destination: 'health-app-permissions' },
-    }
+      status: "user-action-required",
+      action: { kind: "manual", destination: "health-app-permissions" },
+    };
   }
 
-  throw new Error('Native permission-management action is incomplete')
+  throw new Error("Native permission-management action is incomplete");
 }
 
 export function makePermissionRevocationResult(
-  result: NativePermissionWorkflowResult
+  result: NativePermissionWorkflowResult,
 ): HealthPermissionRevocationResult {
-  if (result.status === 'completed') return { status: 'completed' }
-
-  if (result.status === 'unavailable') {
-    if (result.availability === undefined) {
-      throw new Error('Unavailable revocation workflow is missing health availability')
-    }
-
-    const availability = makeHealthAvailability(result.availability)
-
-    if (availability.status === 'available') {
-      throw new Error('Unavailable revocation workflow contains available health status')
-    }
-
-    return { status: 'unavailable', availability }
+  if (result.status === "completed") {
+    return { status: "completed" };
   }
 
-  if (result.actionKind !== 'manual' || result.destination !== 'healthAppPermissions') {
-    throw new Error('Native permission-revocation action is incomplete')
+  if (result.status === "unavailable") {
+    if (result.availability === undefined) {
+      throw new Error("Unavailable revocation workflow is missing health availability");
+    }
+
+    const availability = makeHealthAvailability(result.availability);
+
+    if (availability.status === "available") {
+      throw new Error("Unavailable revocation workflow contains available health status");
+    }
+
+    return { status: "unavailable", availability };
+  }
+
+  if (result.actionKind !== "manual" || result.destination !== "healthAppPermissions") {
+    throw new Error("Native permission-revocation action is incomplete");
   }
 
   return {
-    status: 'user-action-required',
-    action: { kind: 'manual', destination: 'health-app-permissions' },
-  }
+    status: "user-action-required",
+    action: { kind: "manual", destination: "health-app-permissions" },
+  };
 }
 
 type UnverifiablePermissionStatusEntry = HealthPermissionStatusEntry & {
-  status: 'unverifiable'
-}
+  status: "unverifiable";
+};
 
 function isUnverifiablePermissionStatusEntry(
-  entry: HealthPermissionStatusEntry
+  entry: HealthPermissionStatusEntry,
 ): entry is UnverifiablePermissionStatusEntry {
-  return entry.status === 'unverifiable'
+  return entry.status === "unverifiable";
 }
 
 function makePermissionStatusResult(
   result: NativeHealthPermissionStatusResult,
-  requestedPermissions: HealthPermission[]
+  requestedPermissions: Array<HealthPermission>,
 ): HealthPermissionStatusResult {
-  const availability = makeHealthAvailability(result.availability)
+  const availability = makeHealthAvailability(result.availability);
 
   if (result.statuses.length !== requestedPermissions.length) {
-    throw new Error('Native permission result does not match the requested permission count')
+    throw new Error("Native permission result does not match the requested permission count");
   }
 
-  const statuses: HealthPermissionStatusEntry[] = result.statuses.map((entry, index) => {
-    const requested = requestedPermissions[index]
+  const statuses: Array<HealthPermissionStatusEntry> = result.statuses.map((entry, index) => {
+    const requested = requestedPermissions[index];
 
     if (
       requested === undefined ||
       entry.permission.accessType !== requested.accessType ||
       entry.permission.dataType !== requested.dataType
     ) {
-      throw new Error(`Native permission result does not match permissions[${index}]`)
+      throw new Error(`Native permission result does not match permissions[${index}]`);
     }
 
     if (
-      entry.status !== 'granted' &&
-      entry.status !== 'notGranted' &&
-      entry.status !== 'notDetermined' &&
-      entry.status !== 'unverifiable'
+      entry.status !== "granted" &&
+      entry.status !== "notGranted" &&
+      entry.status !== "notDetermined" &&
+      entry.status !== "unverifiable"
     ) {
-      throw new Error(`Unsupported native permission status at permissions[${index}]`)
+      throw new Error(`Unsupported native permission status at permissions[${index}]`);
     }
 
-    return { permission: requested, status: entry.status }
-  })
+    return { permission: requested, status: entry.status };
+  });
 
-  if (availability.status === 'available') {
-    return { status: 'available', statuses }
+  if (availability.status === "available") {
+    return { status: "available", statuses };
   }
 
   if (!statuses.every(isUnverifiablePermissionStatusEntry)) {
-    throw new Error('Unavailable permission result contains a verifiable permission status')
+    throw new Error("Unavailable permission result contains a verifiable permission status");
   }
 
   return {
-    status: 'unavailable',
+    status: "unavailable",
     availability,
     statuses,
-  }
+  };
 }
 
 export function makeHealthPermissionStatusResult(
   result: NativeHealthPermissionStatusResult,
-  requestedPermissions: HealthPermission[]
+  requestedPermissions: Array<HealthPermission>,
 ): HealthPermissionStatusResult {
-  return makePermissionStatusResult(result, requestedPermissions)
+  return makePermissionStatusResult(result, requestedPermissions);
 }
 
 export function makeHealthAuthorizationResult(
   result: NativeHealthAuthorizationResult,
-  requestedPermissions: HealthPermission[]
+  requestedPermissions: Array<HealthPermission>,
 ): HealthAuthorizationResult {
   const permissions = makePermissionStatusResult(
     {
       availability: result.availability,
       statuses: result.statuses,
     },
-    requestedPermissions
-  )
+    requestedPermissions,
+  );
 
-  if (result.status === 'completed') {
-    if (permissions.status !== 'available') {
-      throw new Error('Completed authorization result contains unavailable health status')
+  if (result.status === "completed") {
+    if (permissions.status !== "available") {
+      throw new Error("Completed authorization result contains unavailable health status");
     }
 
-    return { status: 'completed', statuses: permissions.statuses }
+    return { status: "completed", statuses: permissions.statuses };
   }
 
-  if (result.status !== 'unavailable') {
-    throw new Error(`Unsupported native authorization status: ${result.status}`)
+  if (result.status !== "unavailable") {
+    throw new Error(`Unsupported native authorization status: ${String(result.status)}`);
   }
 
-  if (permissions.status !== 'unavailable') {
-    throw new Error('Unavailable authorization result contains available health status')
+  if (permissions.status !== "unavailable") {
+    throw new Error("Unavailable authorization result contains available health status");
   }
 
   return {
-    status: 'unavailable',
+    status: "unavailable",
     availability: permissions.availability,
     statuses: permissions.statuses,
-  }
+  };
 }
 
 function makeKnownDeletedCount(result: NativeHealthDeleteResult): number {
-  if (result.status !== 'completed' || result.deletedCountStatus !== 'known') {
-    throw new Error('Identity deletion did not return an exact completed count')
+  if (result.status !== "completed" || result.deletedCountStatus !== "known") {
+    throw new Error("Identity deletion did not return an exact completed count");
   }
 
   if (
@@ -350,81 +357,83 @@ function makeKnownDeletedCount(result: NativeHealthDeleteResult): number {
     !Number.isSafeInteger(result.deletedCount) ||
     result.deletedCount < 0
   ) {
-    throw new Error('Native deletion result has an invalid deleted count')
+    throw new Error("Native deletion result has an invalid deleted count");
   }
 
-  return result.deletedCount
+  return result.deletedCount;
 }
 
 export function makeIdentityDeleteResult(
   result: NativeHealthDeleteResult,
-  requestedCount: number
+  requestedCount: number,
 ): HealthIdentityDeleteResult {
-  if (result.status !== 'completed') {
-    throw new Error('Identity deletion returned an unsupported native status')
+  if (result.status !== "completed") {
+    throw new Error("Identity deletion returned an unsupported native status");
   }
 
-  if (result.deletedCountStatus === 'unverifiable') {
+  if (result.deletedCountStatus === "unverifiable") {
     if (result.deletedCount !== undefined) {
-      throw new Error('Unverifiable native deletion result contains a deleted count')
+      throw new Error("Unverifiable native deletion result contains a deleted count");
     }
 
     return {
-      status: 'completed',
+      status: "completed",
       requestedCount,
-      deletedCount: { status: 'unverifiable' },
-    }
+      deletedCount: { status: "unverifiable" },
+    };
   }
 
-  const deletedCount = makeKnownDeletedCount(result)
+  const deletedCount = makeKnownDeletedCount(result);
 
   if (deletedCount === 0) {
-    throw new Error('No caller-owned health records matched the supplied identities')
+    throw new Error("No caller-owned health records matched the supplied identities");
   }
 
   if (deletedCount > requestedCount) {
-    throw new Error('Native deletion count exceeds the requested record count')
+    throw new Error("Native deletion count exceeds the requested record count");
   }
 
   return {
-    status: 'completed',
+    status: "completed",
     requestedCount,
-    deletedCount: { status: 'known', value: deletedCount },
-  }
+    deletedCount: { status: "known", value: deletedCount },
+  };
 }
 
 export function makeTimeRangeDeleteResult(
-  result: NativeHealthDeleteResult
+  result: NativeHealthDeleteResult,
 ): HealthTimeRangeDeleteResult {
-  if (result.status !== 'completed') {
-    throw new Error('Time-range deletion returned an unsupported native status')
+  if (result.status !== "completed") {
+    throw new Error("Time-range deletion returned an unsupported native status");
   }
 
-  if (result.deletedCountStatus === 'known') {
+  if (result.deletedCountStatus === "known") {
     if (
       result.deletedCount === undefined ||
       !Number.isSafeInteger(result.deletedCount) ||
       result.deletedCount < 0
     ) {
-      throw new Error('Native deletion result has an invalid deleted count')
+      throw new Error("Native deletion result has an invalid deleted count");
     }
 
     return {
-      status: 'completed',
-      deletedCount: { status: 'known', value: result.deletedCount },
-    }
+      status: "completed",
+      deletedCount: { status: "known", value: result.deletedCount },
+    };
   }
 
-  if (result.deletedCountStatus !== 'unverifiable') {
-    throw new Error(`Unsupported native deleted-count status: ${result.deletedCountStatus}`)
+  if (result.deletedCountStatus !== "unverifiable") {
+    throw new Error(
+      `Unsupported native deleted-count status: ${String(result.deletedCountStatus)}`,
+    );
   }
 
   if (result.deletedCount !== undefined) {
-    throw new Error('Unverifiable native deletion result contains a deleted count')
+    throw new Error("Unverifiable native deletion result contains a deleted count");
   }
 
   return {
-    status: 'completed',
-    deletedCount: { status: 'unverifiable' },
-  }
+    status: "completed",
+    deletedCount: { status: "unverifiable" },
+  };
 }

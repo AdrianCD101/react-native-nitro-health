@@ -1,11 +1,11 @@
-import type { HealthSample } from './HealthSample'
+import type { HealthSample } from "./HealthSample";
 
 /** Hydration interval returned by {@linkcode NitroHealth.readHydration}. */
 export interface HydrationSample extends HealthSample {
   /** Inclusive start of the sample interval. */
-  startDate: Date
+  startDate: Date;
   /** Exclusive end of the sample interval. */
-  endDate: Date
+  endDate: Date;
   /** Water consumed during the sample interval, in milliliters. */
-  milliliters: number
+  milliliters: number;
 }

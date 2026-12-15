@@ -1,5 +1,5 @@
-import type { HeartRateVariabilityMethod } from './HeartRateVariabilityMethod'
-import type { HealthSample } from './HealthSample'
+import type { HealthSample } from "./HealthSample";
+import type { HeartRateVariabilityMethod } from "./HeartRateVariabilityMethod";
 
 /**
  * Heart rate variability sample returned by {@linkcode NitroHealth.readHeartRateVariability}.
@@ -10,9 +10,9 @@ import type { HealthSample } from './HealthSample'
  */
 export interface HeartRateVariabilitySample extends HealthSample {
   /** Instant the reading was taken. */
-  date: Date
+  date: Date;
   /** Heart rate variability in milliseconds. */
-  milliseconds: number
+  milliseconds: number;
   /** Metric used to compute this sample. */
-  method: HeartRateVariabilityMethod
+  method: HeartRateVariabilityMethod;
 }

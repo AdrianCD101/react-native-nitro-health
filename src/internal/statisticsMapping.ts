@@ -1,27 +1,27 @@
-import type { HealthStatistics } from '../HealthStatistics'
-import type { HealthStatisticsByDataType } from '../HealthStatisticsByDataType'
-import type { HealthStatisticsDataType } from '../HealthDataType'
-import type { HeartRateStatistics } from '../HeartRateStatistics'
-import type { NativeHealthStatistics } from '../NativeHealthStatistics'
-import type { NativeHeartRateStatistics } from '../NativeHeartRateStatistics'
-import { makeDistanceScope } from './sampleOutputMapping'
+import type { HealthStatisticsDataType } from "../HealthDataType";
+import type { HealthStatistics } from "../HealthStatistics";
+import type { HealthStatisticsByDataType } from "../HealthStatisticsByDataType";
+import type { HeartRateStatistics } from "../HeartRateStatistics";
+import type { NativeHealthStatistics } from "../NativeHealthStatistics";
+import type { NativeHeartRateStatistics } from "../NativeHeartRateStatistics";
+import { makeDistanceScope } from "./sampleOutputMapping";
 
 export function makeHeartRateStatistics(
-  statistics: NativeHeartRateStatistics
+  statistics: NativeHeartRateStatistics,
 ): HeartRateStatistics {
   return {
     average: statistics.average,
     min: statistics.min,
     max: statistics.max,
-  }
+  };
 }
 
 export function makeHealthStatistics<T extends HealthStatisticsDataType>(
   dataType: T,
-  statistics: NativeHealthStatistics
+  statistics: NativeHealthStatistics,
 ): HealthStatisticsByDataType<T> {
   if (statistics.timeZone === undefined) {
-    throw new Error('Native statistics are missing timeZone')
+    throw new Error("Native statistics are missing timeZone");
   }
 
   const result: HealthStatistics = {
@@ -33,24 +33,24 @@ export function makeHealthStatistics<T extends HealthStatisticsDataType>(
     max: statistics.max,
     duration: statistics.duration,
     timeZone: statistics.timeZone,
-  }
+  };
 
-  if (dataType === 'distance') {
+  if (dataType === "distance") {
     if (statistics.scope === undefined) {
-      throw new Error('Native distance statistics are missing scope')
+      throw new Error("Native distance statistics are missing scope");
     }
 
     // SAFETY: distance is the only data type whose statistics contract adds scope.
     return {
       ...result,
       scope: makeDistanceScope(statistics.scope),
-    } as HealthStatisticsByDataType<T>
+    } as HealthStatisticsByDataType<T>;
   }
 
   if (statistics.scope !== undefined) {
-    throw new Error(`Native '${dataType}' statistics unexpectedly contain distance scope`)
+    throw new Error(`Native '${dataType}' statistics unexpectedly contain distance scope`);
   }
 
-  // SAFETY: all non-distance statistics contracts are represented by the validated base result.
-  return result as HealthStatisticsByDataType<T>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- all non-distance statistics contracts are represented by the validated base result.
+  return result as HealthStatisticsByDataType<T>;
 }

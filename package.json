@@ -76,10 +76,11 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check .",
+    "lint": "oxlint && bun run lint:suppressions",
+    "lint:fix": "oxlint --fix",
+    "lint:suppressions": "bun scripts/check-lint-suppressions.mjs",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "harness:android": "bun run --cwd example harness:android",
     "harness:ios": "bun run --cwd example harness:ios",
     "test": "bun run --cwd example test",
@@ -94,18 +95,19 @@
     "codegen": "nitrogen --logLevel=\"debug\" && node post-script.js && bun run build"
   },
   "devDependencies": {
-    "@oxlint/plugins": "^1.87.0",
+    "@cloudflare/oxlint-config": "^0.3.0",
     "@types/jest": "^30.0.0",
     "@types/react": "19.2.15",
     "conventional-changelog-conventionalcommits": "^9.1.0",
     "nitrogen": "^0.36.5",
-    "oxfmt": "^0.72.0",
-    "oxlint": "^1.87.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "1.98.0",
     "react": "19.2.6",
     "react-native": "0.86.0",
     "react-native-builder-bob": "^0.43.0",
     "react-native-nitro-modules": "^0.36.5",
     "semantic-release": "^25.0.3",
+    "tsrs": "^7.1.0-rc.4",
     "typescript": "^7.0.2"
   },
   "peerDependencies": {

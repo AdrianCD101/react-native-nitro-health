@@ -1,32 +1,32 @@
-import type { NitroHealth } from '../src'
+import type { NitroHealth as NitroHealthApi } from "../src";
 
-type MockFunction<T extends (...args: any[]) => any> = T & {
-  mockClear(): void
-  mockReset(): void
-  mockImplementation(implementation: T): unknown
-  mockResolvedValue(value: Awaited<ReturnType<T>>): unknown
-  mockReturnValue(value: ReturnType<T>): unknown
-}
+type MockFunction<T extends (...args: never) => unknown> = T & {
+  mockClear(): void;
+  mockReset(): void;
+  mockImplementation(implementation: T): unknown;
+  mockResolvedValue(value: Awaited<ReturnType<T>>): unknown;
+  mockReturnValue(value: ReturnType<T>): unknown;
+};
 
 export type NitroHealthMock = {
-  [K in keyof NitroHealth]: NitroHealth[K] extends (...args: any[]) => any
-    ? MockFunction<NitroHealth[K]>
-    : NitroHealth[K]
-}
+  [K in keyof NitroHealthApi]: NitroHealthApi[K] extends (...args: never) => unknown
+    ? MockFunction<NitroHealthApi[K]>
+    : NitroHealthApi[K];
+};
 
-export type NitroHealthMockProfile = 'observer' | 'polling' | 'unavailable'
+export type NitroHealthMockProfile = "observer" | "polling" | "unavailable";
 
-export type NitroHealthMockOverrides = Partial<NitroHealth>
+export type NitroHealthMockOverrides = Partial<NitroHealthApi>;
 
 /** Options for a mock with isolated in-memory sample storage. */
 export interface NitroHealthMockOptions {
-  profile?: NitroHealthMockProfile
-  overrides?: NitroHealthMockOverrides
+  profile?: NitroHealthMockProfile;
+  overrides?: NitroHealthMockOverrides;
 }
 
-export const NitroHealth: NitroHealthMock
+export const NitroHealth: NitroHealthMock;
 
 /** Creates an independent mock with empty sample storage. */
-export function createNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock
+export function createNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock;
 /** Replaces the exported mock's methods and clears its sample storage. */
-export function resetNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock
+export function resetNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock;

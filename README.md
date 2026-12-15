@@ -22,7 +22,7 @@ bun add react-native-nitro-health react-native-nitro-modules
 Rebuild the native application after installation. Import the runtime and all public types from the package root:
 
 ```ts
-import { NitroHealth, type HealthPermission, type StepSample } from 'react-native-nitro-health'
+import { NitroHealth, type HealthPermission, type StepSample } from "react-native-nitro-health";
 ```
 
 ### Public package surface
@@ -43,15 +43,15 @@ There are no iOS, Android, `src`, spec, or other platform subpath imports. Consu
 `getAvailability()` is synchronous and returns a discriminated value. A recovery action exists only when the current unavailable state can be addressed by installing or updating the Android Health Connect provider.
 
 ```ts
-import { NitroHealth } from 'react-native-nitro-health'
+import { NitroHealth } from "react-native-nitro-health";
 
-const availability = NitroHealth.getAvailability()
+const availability = NitroHealth.getAvailability();
 
-if (availability.status === 'unavailable') {
-  if (availability.reason === 'provider-install-or-update-required') {
-    const recovery = await NitroHealth.performAvailabilityRecovery(availability.recovery)
+if (availability.status === "unavailable") {
+  if (availability.reason === "provider-install-or-update-required") {
+    const recovery = await NitroHealth.performAvailabilityRecovery(availability.recovery);
 
-    if (recovery.status === 'user-action-required') {
+    if (recovery.status === "user-action-required") {
       // The provider store opened. The user still needs to install or update it.
     }
   } else {
@@ -64,16 +64,16 @@ The availability shapes are:
 
 ```ts
 type HealthAvailability =
-  | { status: 'available' }
+  | { status: "available" }
   | {
-      status: 'unavailable'
-      reason: 'not-supported' | 'service-unavailable'
+      status: "unavailable";
+      reason: "not-supported" | "service-unavailable";
     }
   | {
-      status: 'unavailable'
-      reason: 'provider-install-or-update-required'
-      recovery: { kind: 'install-or-update-provider' }
-    }
+      status: "unavailable";
+      reason: "provider-install-or-update-required";
+      recovery: { kind: "install-or-update-provider" };
+    };
 ```
 
 `performAvailabilityRecovery()` returns either `{ status: 'user-action-required', destination: 'provider-store' }` or `{ status: 'unavailable', reason: 'no-recovery-action' | 'destination-unavailable' }`. Opening the store is not proof that the provider was installed; call `getAvailability()` again when the app resumes.
@@ -85,18 +85,18 @@ On iOS, unsupported devices return `not-supported` and there is no install recov
 Use `getCapabilities()` for workflows whose implementation differs by platform. Do not branch on `Platform.OS`.
 
 ```ts
-const capabilities = await NitroHealth.getCapabilities()
+const capabilities = await NitroHealth.getCapabilities();
 
-if (capabilities.status === 'unavailable') {
-  console.log(capabilities.availability.reason)
-} else if (capabilities.backgroundChanges.mode === 'observer') {
+if (capabilities.status === "unavailable") {
+  console.log(capabilities.availability.reason);
+} else if (capabilities.backgroundChanges.mode === "observer") {
   // The system can wake the app and emit change hints.
-  console.log(capabilities.backgroundChanges.frequencies)
-  console.log(capabilities.historyRead)
+  console.log(capabilities.backgroundChanges.frequencies);
+  console.log(capabilities.historyRead);
 } else {
   // mode is 'polling' and scheduling is always 'app-owned'.
-  console.log(capabilities.backgroundChanges.backgroundRead)
-  console.log(capabilities.historyRead)
+  console.log(capabilities.backgroundChanges.backgroundRead);
+  console.log(capabilities.historyRead);
 }
 ```
 
@@ -116,20 +116,20 @@ Background changes are one of:
 Request optional access only when its capability is `not-granted`:
 
 ```ts
-const capabilities = await NitroHealth.getCapabilities()
+const capabilities = await NitroHealth.getCapabilities();
 
 if (
-  capabilities.status === 'available' &&
-  capabilities.backgroundChanges.mode === 'polling' &&
-  capabilities.backgroundChanges.backgroundRead === 'not-granted'
+  capabilities.status === "available" &&
+  capabilities.backgroundChanges.mode === "polling" &&
+  capabilities.backgroundChanges.backgroundRead === "not-granted"
 ) {
-  const result = await NitroHealth.requestAdditionalAccess('background-read')
-  console.log(result.access, result.status)
+  const result = await NitroHealth.requestAdditionalAccess("background-read");
+  console.log(result.access, result.status);
 }
 
-if (capabilities.status === 'available' && capabilities.historyRead === 'not-granted') {
-  const result = await NitroHealth.requestAdditionalAccess('history-read')
-  console.log(result.access, result.status)
+if (capabilities.status === "available" && capabilities.historyRead === "not-granted") {
+  const result = await NitroHealth.requestAdditionalAccess("history-read");
+  console.log(result.access, result.status);
 }
 ```
 
@@ -144,35 +144,35 @@ Supported data types are `steps`, `heartRate`, `bloodPressure`, `bloodGlucose`, 
 Authorization results contain one status entry per requested permission, preserving input order. There is no aggregate granted, denied, partial, or prompt-status result.
 
 ```ts
-import { NitroHealth, type HealthPermission } from 'react-native-nitro-health'
+import { NitroHealth, type HealthPermission } from "react-native-nitro-health";
 
 const permissions: HealthPermission[] = [
-  { accessType: 'read', dataType: 'steps' },
-  { accessType: 'read', dataType: 'sleep' },
-  { accessType: 'write', dataType: 'workout' },
-]
+  { accessType: "read", dataType: "steps" },
+  { accessType: "read", dataType: "sleep" },
+  { accessType: "write", dataType: "workout" },
+];
 
-const before = await NitroHealth.getPermissionStatuses(permissions)
+const before = await NitroHealth.getPermissionStatuses(permissions);
 
-if (before.status === 'unavailable') {
-  console.log(before.availability.reason)
+if (before.status === "unavailable") {
+  console.log(before.availability.reason);
 } else {
   for (const entry of before.statuses) {
-    console.log(entry.permission.accessType, entry.permission.dataType, entry.status)
+    console.log(entry.permission.accessType, entry.permission.dataType, entry.status);
   }
 }
 
-const authorization = await NitroHealth.requestAuthorization(permissions)
+const authorization = await NitroHealth.requestAuthorization(permissions);
 
-if (authorization.status === 'completed') {
+if (authorization.status === "completed") {
   for (const entry of authorization.statuses) {
-    if (entry.status === 'granted') {
-      continue
+    if (entry.status === "granted") {
+      continue;
     }
 
     // Handle this specific permission's notGranted, notDetermined, or
     // unverifiable state in app UI.
-    console.log(entry.permission, entry.status)
+    console.log(entry.permission, entry.status);
   }
 }
 ```
@@ -190,21 +190,21 @@ On Android, a missing read permission causes reads to reject. On iOS, reads reje
 Permission-management methods report whether the operation completed or still requires the user. Their result shape provides the workflow; no platform check is needed.
 
 ```ts
-const management = await NitroHealth.managePermissions()
+const management = await NitroHealth.managePermissions();
 
-if (management.status === 'user-action-required') {
-  if (management.action.kind === 'opened') {
+if (management.status === "user-action-required") {
+  if (management.action.kind === "opened") {
     // Android Health Connect settings opened.
   } else {
     // Explain how to open Health app > Sharing > Apps on iOS.
   }
 }
 
-const revocation = await NitroHealth.revokeAllPermissions()
+const revocation = await NitroHealth.revokeAllPermissions();
 
-if (revocation.status === 'completed') {
+if (revocation.status === "completed") {
   // Android revoked the app's Health Connect permissions directly.
-} else if (revocation.status === 'user-action-required') {
+} else if (revocation.status === "user-action-required") {
   // iOS requires manual revocation in the Health app.
 }
 ```
@@ -213,8 +213,8 @@ Every `user-action-required` result carries a typed action:
 
 ```ts
 type HealthPermissionAction =
-  | { kind: 'opened'; destination: 'health-connect-settings' }
-  | { kind: 'manual'; destination: 'health-app-permissions' }
+  | { kind: "opened"; destination: "health-connect-settings" }
+  | { kind: "manual"; destination: "health-app-permissions" };
 ```
 
 Both methods can return `{ status: 'unavailable', availability }`. `managePermissions()` opens Health Connect settings on Android and returns a stable manual Health-app destination on iOS. `revokeAllPermissions()` completes directly on Android; HealthKit does not provide direct all-permission revocation, so iOS returns the `manual` action — its `user-action-required` result never carries `kind: 'opened'`. Use the `destination` literal to select localized instructions rather than checking the platform.
@@ -286,8 +286,8 @@ Change upserts reuse the same sample types, so both fields ride along in change 
 
 ```ts
 interface HealthDataOrigin {
-  identifier: string
-  displayName?: string
+  identifier: string;
+  displayName?: string;
 }
 ```
 
@@ -303,9 +303,9 @@ Do not use a display name as a database key. Use `origin.identifier` for stable 
 
 ```ts
 interface HealthDeviceInfo {
-  type?: HealthDeviceType
-  manufacturer?: string
-  model?: string
+  type?: HealthDeviceType;
+  manufacturer?: string;
+  model?: string;
 }
 ```
 
@@ -332,12 +332,12 @@ Health Connect therefore preserves all four public values on writes and reads. H
 
 ```ts
 type HealthSampleIdentity =
-  | { kind: 'record'; id: string }
+  | { kind: "record"; id: string }
   | {
-      kind: 'record-child'
-      id: string
-      record: { kind: 'record'; id: string }
-    }
+      kind: "record-child";
+      id: string;
+      record: { kind: "record"; id: string };
+    };
 ```
 
 - `record` identifies an independently deletable native record.
@@ -348,16 +348,16 @@ type HealthSampleIdentity =
 Use the identity tag rather than parsing an ID:
 
 ```ts
-const { samples } = await NitroHealth.readHeartRate(query)
+const { samples } = await NitroHealth.readHeartRate(query);
 
 for (const sample of samples) {
-  if (sample.identity.kind === 'record') {
-    console.log('deletable sample', sample.identity.id)
+  if (sample.identity.kind === "record") {
+    console.log("deletable sample", sample.identity.id);
   } else {
-    console.log('child', sample.identity.id, 'parent', sample.identity.record.id)
+    console.log("child", sample.identity.id, "parent", sample.identity.record.id);
   }
 
-  console.log('recorded by', sample.origin.identifier)
+  console.log("recorded by", sample.origin.identifier);
 }
 ```
 
@@ -398,14 +398,14 @@ All raw reads return `{ samples, nextCursor? }`. Every listed sample also includ
 
 ```ts
 const page = await NitroHealth.readSteps({
-  startDate: new Date('2026-01-01T00:00:00.000Z'),
-  endDate: new Date('2026-01-02T00:00:00.000Z'),
+  startDate: new Date("2026-01-01T00:00:00.000Z"),
+  endDate: new Date("2026-01-02T00:00:00.000Z"),
   limit: 100,
   ascending: true,
-})
+});
 
 for (const sample of page.samples) {
-  console.log(sample.count, sample.identity, sample.origin, sample.device, sample.recordingMethod)
+  console.log(sample.count, sample.identity, sample.origin, sample.device, sample.recordingMethod);
 }
 ```
 
@@ -416,7 +416,7 @@ for (const sample of page.samples) {
 Pass the opaque `nextCursor` back to the same read with the same range and sort direction:
 
 ```ts
-let cursor: string | undefined
+let cursor: string | undefined;
 
 do {
   const page = await NitroHealth.readSteps({
@@ -425,11 +425,11 @@ do {
     limit: 500,
     ascending: true,
     cursor,
-  })
+  });
 
-  await store(page.samples)
-  cursor = page.nextCursor
-} while (cursor !== undefined)
+  await store(page.samples);
+  cursor = page.nextCursor;
+} while (cursor !== undefined);
 ```
 
 Cursors are platform-specific, method-specific, query-specific, and short-lived. Do not parse, construct, transfer, or persist them. Invalid or foreign cursors reject.
@@ -442,15 +442,15 @@ Every raw `read*` query accepts an optional `origins` filter restricting results
 
 ```ts
 // Only samples this app wrote — the one portable spelling:
-const mine = await NitroHealth.readSteps({ startDate, endDate, origins: 'own-app' })
+const mine = await NitroHealth.readSteps({ startDate, endDate, origins: "own-app" });
 
 // Only samples from specific apps, by platform-native identifier:
-const own = NitroHealth.ownOrigin
-const observed = await NitroHealth.readSteps({ startDate, endDate })
+const own = NitroHealth.ownOrigin;
+const observed = await NitroHealth.readSteps({ startDate, endDate });
 const otherApps = new Set(
-  observed.samples.map((s) => s.origin.identifier).filter((id) => id !== own.identifier)
-)
-const theirs = await NitroHealth.readSteps({ startDate, endDate, origins: [...otherApps] })
+  observed.samples.map((s) => s.origin.identifier).filter((id) => id !== own.identifier),
+);
+const theirs = await NitroHealth.readSteps({ startDate, endDate, origins: [...otherApps] });
 ```
 
 The filter is include-only and applies to raw reads exclusively — `readStatistics`, `readHeartRateStatistics`, change tracking, and deletes do not accept it.
@@ -468,7 +468,7 @@ To exclude an origin instead, read unfiltered and drop samples by `sample.origin
 Distance results state what activity coverage the native record represents:
 
 ```ts
-type DistanceScope = 'walking-running' | 'activity-unspecified'
+type DistanceScope = "walking-running" | "activity-unspecified";
 ```
 
 HealthKit uses the walking/running distance quantity, so iOS raw samples and statistics return `scope: 'walking-running'`. A Health Connect `DistanceRecord` does not preserve that distinction, so Android raw samples and statistics return `scope: 'activity-unspecified'`. Do not compare or merge cross-platform distance totals without considering the scope.
@@ -479,20 +479,20 @@ One `BloodPressureSample` always carries both values in millimeters of mercury:
 
 ```ts
 interface BloodPressureSample extends HealthSample {
-  date: Date
-  systolicMmHg: number
-  diastolicMmHg: number
+  date: Date;
+  systolicMmHg: number;
+  diastolicMmHg: number;
   metadata?: {
     android?: {
-      bodyPosition?: 'unknown' | 'standing_up' | 'sitting_down' | 'lying_down' | 'reclining'
+      bodyPosition?: "unknown" | "standing_up" | "sitting_down" | "lying_down" | "reclining";
       measurementLocation?:
-        | 'unknown'
-        | 'left_wrist'
-        | 'right_wrist'
-        | 'left_upper_arm'
-        | 'right_upper_arm'
-    }
-  }
+        | "unknown"
+        | "left_wrist"
+        | "right_wrist"
+        | "left_upper_arm"
+        | "right_upper_arm";
+    };
+  };
 }
 ```
 
@@ -508,12 +508,12 @@ await NitroHealth.saveBloodPressure([
     diastolicMmHg: 76,
     metadata: {
       android: {
-        bodyPosition: 'sitting_down',
-        measurementLocation: 'left_upper_arm',
+        bodyPosition: "sitting_down",
+        measurementLocation: "left_upper_arm",
       },
     },
   },
-])
+]);
 ```
 
 ### Blood Glucose
@@ -522,25 +522,25 @@ One `BloodGlucoseSample` carries the concentration in millimoles per liter (mult
 
 ```ts
 interface BloodGlucoseSample extends HealthSample {
-  date: Date
-  millimolesPerLiter: number
+  date: Date;
+  millimolesPerLiter: number;
   metadata?: {
     android?: {
       specimenSource?:
-        | 'unknown'
-        | 'interstitial_fluid'
-        | 'capillary_blood'
-        | 'plasma'
-        | 'serum'
-        | 'tears'
-        | 'whole_blood'
-      mealType?: 'unknown' | 'breakfast' | 'lunch' | 'dinner' | 'snack'
-      relationToMeal?: 'unknown' | 'general' | 'fasting' | 'before_meal' | 'after_meal'
-    }
+        | "unknown"
+        | "interstitial_fluid"
+        | "capillary_blood"
+        | "plasma"
+        | "serum"
+        | "tears"
+        | "whole_blood";
+      mealType?: "unknown" | "breakfast" | "lunch" | "dinner" | "snack";
+      relationToMeal?: "unknown" | "general" | "fasting" | "before_meal" | "after_meal";
+    };
     ios?: {
-      mealTime?: 'preprandial' | 'postprandial'
-    }
-  }
+      mealTime?: "preprandial" | "postprandial";
+    };
+  };
 }
 ```
 
@@ -552,11 +552,11 @@ await NitroHealth.saveBloodGlucose([
     date: new Date(),
     millimolesPerLiter: 4.9,
     metadata: {
-      android: { relationToMeal: 'fasting', specimenSource: 'capillary_blood' },
-      ios: { mealTime: 'preprandial' },
+      android: { relationToMeal: "fasting", specimenSource: "capillary_blood" },
+      ios: { mealTime: "preprandial" },
     },
   },
-])
+]);
 ```
 
 ### Body Temperature
@@ -565,37 +565,37 @@ One `BodyTemperatureSample` carries the reading in degrees Celsius (°F = °C ×
 
 ```ts
 interface BodyTemperatureSample extends HealthSample {
-  date: Date
-  celsius: number
-  metadata?: BodyTemperatureMetadata
+  date: Date;
+  celsius: number;
+  metadata?: BodyTemperatureMetadata;
 }
 
 type AndroidBodyTemperatureMeasurementLocation =
-  | 'unknown'
-  | 'armpit'
-  | 'finger'
-  | 'forehead'
-  | 'mouth'
-  | 'rectum'
-  | 'temporal_artery'
-  | 'toe'
-  | 'ear'
-  | 'wrist'
-  | 'vagina'
+  | "unknown"
+  | "armpit"
+  | "finger"
+  | "forehead"
+  | "mouth"
+  | "rectum"
+  | "temporal_artery"
+  | "toe"
+  | "ear"
+  | "wrist"
+  | "vagina";
 
 type IOSBodyTemperatureSensorLocation =
-  | 'other'
-  | 'armpit'
-  | 'body'
-  | 'ear'
-  | 'finger'
-  | 'gastro_intestinal'
-  | 'mouth'
-  | 'rectum'
-  | 'toe'
-  | 'ear_drum'
-  | 'temporal_artery'
-  | 'forehead'
+  | "other"
+  | "armpit"
+  | "body"
+  | "ear"
+  | "finger"
+  | "gastro_intestinal"
+  | "mouth"
+  | "rectum"
+  | "toe"
+  | "ear_drum"
+  | "temporal_artery"
+  | "forehead";
 ```
 
 Android maps a Health Connect `BodyTemperatureRecord` one-to-one; iOS stores an `HKQuantitySample` in `HKUnit.degreeCelsius()`. Measurement location is preserved through typed platform scopes because the native value sets overlap but are not identical: use `metadata.android.measurementLocation` for Health Connect and `metadata.ios.sensorLocation` for HealthKit. Omitted Android values use `unknown`; omitted iOS values attach no sensor-location metadata. Body temperature statistics are not supported by `readStatistics()`.
@@ -606,11 +606,11 @@ await NitroHealth.saveBodyTemperature([
     date: new Date(),
     celsius: 37.2,
     metadata: {
-      android: { measurementLocation: 'mouth' },
-      ios: { sensorLocation: 'mouth' },
+      android: { measurementLocation: "mouth" },
+      ios: { sensorLocation: "mouth" },
     },
   },
-])
+]);
 ```
 
 ### Respiratory Rate
@@ -619,8 +619,8 @@ One `RespiratoryRateSample` carries the reading in breaths per minute:
 
 ```ts
 interface RespiratoryRateSample extends HealthSample {
-  date: Date
-  breathsPerMinute: number
+  date: Date;
+  breathsPerMinute: number;
 }
 ```
 
@@ -632,8 +632,8 @@ One `BodyFatSample` carries the reading in percent of total body mass:
 
 ```ts
 interface BodyFatSample extends HealthSample {
-  date: Date
-  percentage: number
+  date: Date;
+  percentage: number;
 }
 ```
 
@@ -645,8 +645,8 @@ One `LeanBodyMassSample` carries the reading in kilograms:
 
 ```ts
 interface LeanBodyMassSample extends HealthSample {
-  date: Date
-  kilograms: number
+  date: Date;
+  kilograms: number;
 }
 ```
 
@@ -658,9 +658,9 @@ One `BasalBodyTemperatureSample` carries the reading in degrees Celsius (°F = �
 
 ```ts
 interface BasalBodyTemperatureSample extends HealthSample {
-  date: Date
-  celsius: number
-  metadata?: BodyTemperatureMetadata
+  date: Date;
+  celsius: number;
+  metadata?: BodyTemperatureMetadata;
 }
 ```
 
@@ -672,26 +672,26 @@ One `Vo2MaxSample` carries the reading in milliliters of oxygen per kilogram of 
 
 ```ts
 interface Vo2MaxSample extends HealthSample {
-  date: Date
-  millilitersPerKilogramPerMinute: number
+  date: Date;
+  millilitersPerKilogramPerMinute: number;
   metadata?: {
     android?: {
       measurementMethod?:
-        | 'other'
-        | 'metabolic_cart'
-        | 'heart_rate_ratio'
-        | 'cooper_test'
-        | 'multistage_fitness_test'
-        | 'rockport_fitness_test'
-    }
+        | "other"
+        | "metabolic_cart"
+        | "heart_rate_ratio"
+        | "cooper_test"
+        | "multistage_fitness_test"
+        | "rockport_fitness_test";
+    };
     ios?: {
       testType?:
-        | 'max_exercise'
-        | 'prediction_sub_max_exercise'
-        | 'prediction_non_exercise'
-        | 'prediction_step_test'
-    }
-  }
+        | "max_exercise"
+        | "prediction_sub_max_exercise"
+        | "prediction_non_exercise"
+        | "prediction_step_test";
+    };
+  };
 }
 ```
 
@@ -703,11 +703,11 @@ await NitroHealth.saveVo2Max([
     date: new Date(),
     millilitersPerKilogramPerMinute: 44,
     metadata: {
-      android: { measurementMethod: 'multistage_fitness_test' },
-      ios: { testType: 'max_exercise' },
+      android: { measurementMethod: "multistage_fitness_test" },
+      ios: { testType: "max_exercise" },
     },
   },
-])
+]);
 ```
 
 ### Heart Rate Variability
@@ -719,15 +719,15 @@ await NitroHealth.saveVo2Max([
 `readSleepSamples()` returns one flat tagged array. It preserves complete session envelopes separately from explicit stage intervals:
 
 ```ts
-const { samples } = await NitroHealth.readSleepSamples({ startDate, endDate })
+const { samples } = await NitroHealth.readSleepSamples({ startDate, endDate });
 
 for (const sample of samples) {
-  if (sample.kind === 'session-envelope') {
-    console.log(sample.startDate, sample.endDate, sample.stageData)
+  if (sample.kind === "session-envelope") {
+    console.log(sample.startDate, sample.endDate, sample.stageData);
     // stageData: 'reported' | 'not-reported'
   } else {
-    console.log(sample.startDate, sample.endDate, sample.stage)
-    if (sample.identity.kind === 'record-child') console.log(sample.identity.record)
+    console.log(sample.startDate, sample.endDate, sample.stage);
+    if (sample.identity.kind === "record-child") console.log(sample.identity.record);
   }
 }
 ```
@@ -750,23 +750,23 @@ const { samples: workouts } = await NitroHealth.readWorkouts({
   endDate,
   limit: 50,
   ascending: false,
-})
+});
 
 for (const workout of workouts) {
-  console.log(workout.elapsedDurationSeconds)
+  console.log(workout.elapsedDurationSeconds);
 
-  if (workout.activeDuration.status === 'available') {
-    console.log(workout.activeDuration.value)
+  if (workout.activeDuration.status === "available") {
+    console.log(workout.activeDuration.value);
   }
 
-  if (workout.activity.status === 'known') {
-    console.log(workout.activity.type, workout.activity.portability, workout.activity.mapping)
+  if (workout.activity.status === "known") {
+    console.log(workout.activity.type, workout.activity.portability, workout.activity.mapping);
   } else {
-    console.log('unknown native activity')
+    console.log("unknown native activity");
   }
 
-  console.log(workout.title, workout.brandName)
-  console.log(workout.totalDistance, workout.totalActiveEnergyBurned)
+  console.log(workout.title, workout.brandName);
+  console.log(workout.totalDistance, workout.totalActiveEnergyBurned);
 }
 ```
 
@@ -786,9 +786,9 @@ Unknown or future native activity values remain explicitly `unknown`; they are n
 
 ```ts
 type HealthMetricValue =
-  | { status: 'available'; value: number }
-  | { status: 'not-reported' }
-  | { status: 'unsupported' }
+  | { status: "available"; value: number }
+  | { status: "not-reported" }
+  | { status: "unsupported" };
 ```
 
 On iOS, total distance and active energy are `available` when the workout reports them and `not-reported` otherwise. Android currently returns `unsupported` for both exercise-session totals.
@@ -798,28 +798,28 @@ On iOS, total distance and active energy are `available` when the workout report
 Use native aggregation rather than summing raw samples. HealthKit and Health Connect can account for overlapping sources in ways a JavaScript sum cannot.
 
 ```ts
-const dailySteps = await NitroHealth.readStatistics('steps', {
-  startDate: new Date('2026-01-01T00:00:00.000Z'),
-  endDate: new Date('2026-01-08T00:00:00.000Z'),
-  bucket: 'day',
-  metrics: ['sum'],
-})
+const dailySteps = await NitroHealth.readStatistics("steps", {
+  startDate: new Date("2026-01-01T00:00:00.000Z"),
+  endDate: new Date("2026-01-08T00:00:00.000Z"),
+  bucket: "day",
+  metrics: ["sum"],
+});
 
-const heartRate = await NitroHealth.readStatistics('heartRate', {
+const heartRate = await NitroHealth.readStatistics("heartRate", {
   startDate,
   endDate,
-  bucket: 'hour',
-  metrics: ['avg', 'min', 'max'],
-})
+  bucket: "hour",
+  metrics: ["avg", "min", "max"],
+});
 
 // Reproducible daily buckets, independent of where the device currently is:
-const tokyoDays = await NitroHealth.readStatistics('steps', {
+const tokyoDays = await NitroHealth.readStatistics("steps", {
   startDate,
   endDate,
-  bucket: 'day',
-  metrics: ['sum'],
-  timeZone: 'Asia/Tokyo',
-})
+  bucket: "day",
+  metrics: ["sum"],
+  timeZone: "Asia/Tokyo",
+});
 ```
 
 `timeZone` is an optional IANA identifier that day, week, and month buckets are computed in; omitted means the device's current zone at query time. Every returned bucket echoes the resolved zone as `timeZone`, so results stay self-describing after the fact. Invalid identifiers (including fixed offsets like `"+01:00"`) reject; only real IANA names and `"UTC"` resolve.
@@ -862,12 +862,12 @@ The seven `nutrition*` types (`NutritionStatisticsDataType`) are statistics-only
 Android aggregates the corresponding `NutritionRecord` field. iOS runs statistics over the dietary quantity types, which see the whole store: unlike `readNutrition` (correlations only), these sums **include** loose dietary samples written by other apps outside a food correlation. Water is excluded as everywhere — use `hydration` statistics.
 
 ```ts
-const dailyProtein = await NitroHealth.readStatistics('nutritionProtein', {
+const dailyProtein = await NitroHealth.readStatistics("nutritionProtein", {
   startDate,
   endDate,
-  bucket: 'day',
-  metrics: ['sum'],
-})
+  bucket: "day",
+  metrics: ["sum"],
+});
 ```
 
 ### Basal and Total Energy
@@ -899,41 +899,41 @@ Every raw-readable data type is change-tracked, including `nutrition`. Nutrition
 Create the token before the initial snapshot so changes that occur while paging the snapshot are not lost:
 
 ```ts
-import { NitroHealth, type HealthRecordChange } from 'react-native-nitro-health'
+import { NitroHealth, type HealthRecordChange } from "react-native-nitro-health";
 
-let changesToken = await NitroHealth.createChangesToken('steps')
-await replaceInitialStepSnapshot()
+let changesToken = await NitroHealth.createChangesToken("steps");
+await replaceInitialStepSnapshot();
 
 for (;;) {
-  const result = await NitroHealth.getChanges('steps', changesToken)
+  const result = await NitroHealth.getChanges("steps", changesToken);
 
   if (result.tokenExpired) {
-    changesToken = await NitroHealth.createChangesToken('steps')
-    await replaceInitialStepSnapshot()
-    continue
+    changesToken = await NitroHealth.createChangesToken("steps");
+    await replaceInitialStepSnapshot();
+    continue;
   }
 
   await database.transaction(async () => {
     for (const change of result.changes) {
-      await applyStepChange(change)
+      await applyStepChange(change);
     }
 
     // Commit the checkpoint only after every change in this page succeeds.
-    await saveChangesToken(result.nextChangesToken)
-  })
+    await saveChangesToken(result.nextChangesToken);
+  });
 
-  changesToken = result.nextChangesToken
-  if (!result.hasMore) break
+  changesToken = result.nextChangesToken;
+  if (!result.hasMore) break;
 }
 
-async function applyStepChange(change: HealthRecordChange<'steps'>) {
-  if (change.type === 'delete') {
-    await removeSamplesForRecord(change.record.id)
-    return
+async function applyStepChange(change: HealthRecordChange<"steps">) {
+  if (change.type === "delete") {
+    await removeSamplesForRecord(change.record.id);
+    return;
   }
 
   // An upsert is the complete current content of this parent record.
-  await replaceSamplesForRecord(change.record.id, change.samples)
+  await replaceSamplesForRecord(change.record.id, change.samples);
 }
 ```
 
@@ -960,18 +960,18 @@ The typed outcome tells the app whether native observer delivery completed or ap
 
 ```ts
 const configured = await NitroHealth.configureBackgroundChanges({
-  dataTypes: ['steps', 'sleep'],
-  frequency: 'hourly',
-})
+  dataTypes: ["steps", "sleep"],
+  frequency: "hourly",
+});
 
-if (configured.status === 'completed') {
+if (configured.status === "completed") {
   // configured.mode is 'observer'. Native observer configuration is active.
-} else if (configured.status === 'user-action-required') {
+} else if (configured.status === "user-action-required") {
   // configured.mode is 'polling' and scheduling is 'app-owned'.
-  if (configured.backgroundRead === 'not-granted') {
-    await NitroHealth.requestAdditionalAccess('background-read')
+  if (configured.backgroundRead === "not-granted") {
+    await NitroHealth.requestAdditionalAccess("background-read");
   }
-  await scheduleAppOwnedHealthPolling()
+  await scheduleAppOwnedHealthPolling();
 } else {
   // Health data is unavailable.
 }
@@ -982,18 +982,18 @@ Subscribe without checking the operating system:
 ```ts
 const background = NitroHealth.subscribeToBackgroundChanges(({ dataTypes }) => {
   for (const dataType of dataTypes) {
-    scheduleSerializedChangesDrain(dataType)
+    scheduleSerializedChangesDrain(dataType);
   }
-})
+});
 
-if (background.mode === 'observer') {
+if (background.mode === "observer") {
   // Keep this cleanup handle for the listener lifetime.
-  background.subscription.remove()
-} else if (background.mode === 'polling') {
+  background.subscription.remove();
+} else if (background.mode === "polling") {
   // No listener was installed. Maintain the app-owned polling schedule.
-  console.log(background.scheduling)
+  console.log(background.scheduling);
 } else {
-  console.log(`Health service unavailable: ${background.availability.reason}`)
+  console.log(`Health service unavailable: ${background.availability.reason}`);
 }
 ```
 
@@ -1002,14 +1002,14 @@ In real startup code, retain an observer subscription until teardown rather than
 Disable selected observer types, or omit the argument to disable all configured types:
 
 ```ts
-const disabled = await NitroHealth.disableBackgroundChanges(['steps'])
+const disabled = await NitroHealth.disableBackgroundChanges(["steps"]);
 
-if (disabled.status === 'user-action-required') {
+if (disabled.status === "user-action-required") {
   // Polling mode: cancel the corresponding app-owned scheduled work.
-  await cancelAppOwnedHealthPolling(['steps'])
+  await cancelAppOwnedHealthPolling(["steps"]);
 }
 
-await NitroHealth.disableBackgroundChanges()
+await NitroHealth.disableBackgroundChanges();
 ```
 
 In polling mode, configure and disable cannot create or cancel the consumer's scheduler, so both return `user-action-required`. Observer frequencies are HealthKit scheduling hints, not timing guarantees.
@@ -1054,26 +1054,26 @@ Request write authorization before saving. Save methods exist for steps, distanc
 
 ```ts
 const authorization = await NitroHealth.requestAuthorization([
-  { accessType: 'write', dataType: 'steps' },
-])
+  { accessType: "write", dataType: "steps" },
+]);
 
 const stepsWrite = authorization.statuses.find(
-  ({ permission }) => permission.accessType === 'write' && permission.dataType === 'steps'
-)
+  ({ permission }) => permission.accessType === "write" && permission.dataType === "steps",
+);
 
-if (stepsWrite?.status === 'granted') {
+if (stepsWrite?.status === "granted") {
   const result = await NitroHealth.saveSteps([
     {
-      startDate: new Date('2026-01-01T09:00:00.000Z'),
-      endDate: new Date('2026-01-01T09:30:00.000Z'),
+      startDate: new Date("2026-01-01T09:00:00.000Z"),
+      endDate: new Date("2026-01-01T09:30:00.000Z"),
       count: 512,
-      device: { type: 'watch', manufacturer: 'Example', model: 'Running Watch' },
-      recordingMethod: 'actively-recorded',
-      sync: { id: 'morning-walk', version: 1 },
+      device: { type: "watch", manufacturer: "Example", model: "Running Watch" },
+      recordingMethod: "actively-recorded",
+      sync: { id: "morning-walk", version: 1 },
     },
-  ])
+  ]);
 
-  console.log(result.status, result.storedRecordingMethods[0])
+  console.log(result.status, result.storedRecordingMethods[0]);
 }
 ```
 
@@ -1117,16 +1117,16 @@ Distance writes require explicit walking/running intent:
 ```ts
 const result = await NitroHealth.saveDistance([
   {
-    scope: 'walking-running',
+    scope: "walking-running",
     startDate,
     endDate,
     distanceMeters: 1250,
-    recordingMethod: 'manual',
-    sync: { id: 'walk-2026-01-01', version: 1 },
+    recordingMethod: "manual",
+    sync: { id: "walk-2026-01-01", version: 1 },
   },
-])
+]);
 
-console.log(result.status, result.storedScope, result.storedRecordingMethods[0])
+console.log(result.status, result.storedScope, result.storedRecordingMethods[0]);
 ```
 
 The only accepted input scope is `walking-running`. The returned `{ status: 'completed', storedScope, storedRecordingMethods }` reports what the native store retained. HealthKit stores walking/running distance and returns `walking-running`. Health Connect stores a general `DistanceRecord` without activity scope and returns `activity-unspecified`. The result makes this loss of specificity explicit.
@@ -1136,24 +1136,24 @@ The only accepted input scope is `walking-running`. The returned `{ status: 'com
 ```ts
 await NitroHealth.saveSleepSessions([
   {
-    startDate: new Date('2026-01-11T03:00:00.000Z'),
-    endDate: new Date('2026-01-11T11:30:00.000Z'),
-    timeZone: 'America/New_York',
-    device: { type: 'watch', manufacturer: 'Example', model: 'Sleep Watch' },
+    startDate: new Date("2026-01-11T03:00:00.000Z"),
+    endDate: new Date("2026-01-11T11:30:00.000Z"),
+    timeZone: "America/New_York",
+    device: { type: "watch", manufacturer: "Example", model: "Sleep Watch" },
     stages: [
       {
-        startDate: new Date('2026-01-11T03:15:00.000Z'),
-        endDate: new Date('2026-01-11T06:30:00.000Z'),
-        stage: 'asleepCore',
+        startDate: new Date("2026-01-11T03:15:00.000Z"),
+        endDate: new Date("2026-01-11T06:30:00.000Z"),
+        stage: "asleepCore",
       },
       {
-        startDate: new Date('2026-01-11T06:30:00.000Z'),
-        endDate: new Date('2026-01-11T08:00:00.000Z'),
-        stage: 'asleepDeep',
+        startDate: new Date("2026-01-11T06:30:00.000Z"),
+        endDate: new Date("2026-01-11T08:00:00.000Z"),
+        stage: "asleepDeep",
       },
     ],
   },
-])
+]);
 ```
 
 Writable stages are `awake`, `asleep`, `asleepCore`, `asleepDeep`, and `asleepREM`. Stages must have positive duration, stay inside the session, and not overlap. Gaps and adjacent intervals are allowed. `timeZone` is an optional IANA identifier and defaults to the device time zone. Device provenance belongs to the session and is applied to every stored stage; stages do not accept conflicting device fields.
@@ -1166,17 +1166,17 @@ Android writes one session record with nested stages. iOS writes one `inBed` cat
 
 ```ts
 const workoutResult = await NitroHealth.saveWorkout({
-  startDate: new Date('2026-08-04T10:00:00.000Z'),
-  endDate: new Date('2026-08-04T10:45:00.000Z'),
-  activityType: 'running',
-  displayName: 'Morning run',
-  timeZone: 'America/New_York',
-  device: { type: 'watch', manufacturer: 'Example', model: 'Running Watch' },
-  recordingMethod: 'automatically-recorded',
-  sync: { id: 'workout-2026-08-04-morning', version: 1 },
-})
+  startDate: new Date("2026-08-04T10:00:00.000Z"),
+  endDate: new Date("2026-08-04T10:45:00.000Z"),
+  activityType: "running",
+  displayName: "Morning run",
+  timeZone: "America/New_York",
+  device: { type: "watch", manufacturer: "Example", model: "Running Watch" },
+  recordingMethod: "automatically-recorded",
+  sync: { id: "workout-2026-08-04-morning", version: 1 },
+});
 
-console.log(workoutResult.storedRecordingMethods[0])
+console.log(workoutResult.storedRecordingMethods[0]);
 ```
 
 `activityType` accepts `WritableWorkoutActivityType`, the portable subset that reads back with the same normalized meaning. Read-only and unknown activities reject rather than silently changing meaning. Canonical writes choose one native subtype where reads broaden several variants.
@@ -1188,18 +1188,18 @@ console.log(workoutResult.storedRecordingMethods[0])
 ```ts
 await NitroHealth.saveNutrition([
   {
-    startDate: new Date('2026-08-04T12:00:00.000Z'),
-    endDate: new Date('2026-08-04T12:30:00.000Z'),
-    foodName: 'Chicken salad',
-    mealType: 'lunch',
+    startDate: new Date("2026-08-04T12:00:00.000Z"),
+    endDate: new Date("2026-08-04T12:30:00.000Z"),
+    foodName: "Chicken salad",
+    mealType: "lunch",
     energyKilocalories: 640,
     proteinGrams: 42,
     totalCarbohydrateGrams: 38.5,
     totalFatGrams: 22,
     sodiumMilligrams: 820,
-    sync: { id: 'lunch-2026-08-04', version: 1 },
+    sync: { id: "lunch-2026-08-04", version: 1 },
   },
-])
+]);
 ```
 
 One entry is one eating event carrying at least one nutrient. Android stores one `NutritionRecord`. iOS stores one food `HKCorrelation` wrapping one dietary sample per present nutrient, saved atomically, and a versioned re-save replaces the correlation and every member — including members whose nutrient was dropped from the newer version.
@@ -1213,12 +1213,12 @@ Deletion removes only records written by the calling app and requires the matchi
 `deleteRecordsByIds()` accepts only independently deletable `HealthRecordIdentity` values, not strings or record-child identities:
 
 ```ts
-const [sample] = (await NitroHealth.readSteps({ startDate, endDate })).samples
+const [sample] = (await NitroHealth.readSteps({ startDate, endDate })).samples;
 
-if (sample?.identity.kind === 'record') {
-  const result = await NitroHealth.deleteRecordsByIds('steps', [sample.identity])
+if (sample?.identity.kind === "record") {
+  const result = await NitroHealth.deleteRecordsByIds("steps", [sample.identity]);
 
-  console.log(result.deletedCount.value)
+  console.log(result.deletedCount.value);
 }
 ```
 
@@ -1226,15 +1226,15 @@ The result is:
 
 ```ts
 type HealthIdentityDeleteResult = {
-  status: 'completed'
-  requestedCount: number
-  deletedCount: { status: 'known'; value: number } | { status: 'unverifiable' }
-}
+  status: "completed";
+  requestedCount: number;
+  deletedCount: { status: "known"; value: number } | { status: "unverifiable" };
+};
 
 type HealthTimeRangeDeleteResult = {
-  status: 'completed'
-  deletedCount: { status: 'known'; value: number } | { status: 'unverifiable' }
-}
+  status: "completed";
+  deletedCount: { status: "known"; value: number } | { status: "unverifiable" };
+};
 ```
 
 Delete-by-ID reports an exact iOS count, so a known no-match rejects and mixed matching/nonmatching identities can report a partial count. Health Connect does not expose the deleted count and can complete while ignoring identities that do not match caller-owned records, so Android returns `{ status: 'unverifiable' }`. Time-range deletion follows the same count visibility: exact on iOS and `unverifiable` on Android.
@@ -1242,9 +1242,9 @@ Delete-by-ID reports an exact iOS count, so a known no-match rejects and mixed m
 Record-child identities cannot be passed directly. To intentionally delete a child's whole parent, pass its parent record identity:
 
 ```ts
-if (heartRateReading.identity.kind === 'record-child') {
+if (heartRateReading.identity.kind === "record-child") {
   // This removes the complete Health Connect HeartRateRecord and every sibling reading.
-  await NitroHealth.deleteRecordsByIds('heartRate', [heartRateReading.identity.record])
+  await NitroHealth.deleteRecordsByIds("heartRate", [heartRateReading.identity.record]);
 }
 ```
 
@@ -1253,10 +1253,10 @@ The same implication applies to Android sleep stages: deleting `stage.identity.r
 Delete caller-owned records overlapping a range with:
 
 ```ts
-const result = await NitroHealth.deleteRecordsByTimeRange('steps', {
-  startDate: new Date('2026-01-01T00:00:00.000Z'),
-  endDate: new Date('2026-01-02T00:00:00.000Z'),
-})
+const result = await NitroHealth.deleteRecordsByTimeRange("steps", {
+  startDate: new Date("2026-01-01T00:00:00.000Z"),
+  endDate: new Date("2026-01-02T00:00:00.000Z"),
+});
 ```
 
 Time-range deletion always returns `completed` when the native operation succeeds. iOS reports a known exact count; Health Connect does not expose the count, so Android returns `{ status: 'unverifiable' }`. A successful no-match range is not an error.
@@ -1266,15 +1266,15 @@ Time-range deletion always returns `completed` when the native operation succeed
 The package mock models the portable workflow rather than Nitro internals. Load the shared mock in a Jest setup file:
 
 ```js
-jest.mock('react-native-nitro-health', () => require('react-native-nitro-health/jest/mock'))
+jest.mock("react-native-nitro-health", () => require("react-native-nitro-health/jest/mock"));
 ```
 
 Or use the packaged setup entry:
 
 ```js
 module.exports = {
-  setupFilesAfterEnv: ['react-native-nitro-health/jest/setup'],
-}
+  setupFilesAfterEnv: ["react-native-nitro-health/jest/setup"],
+};
 ```
 
 Three profiles are available:
@@ -1286,30 +1286,30 @@ Three profiles are available:
 Reset the exported singleton for each test and select the workflow under test:
 
 ```ts
-import { NitroHealth, resetNitroHealthMock } from 'react-native-nitro-health/jest/mock'
+import { NitroHealth, resetNitroHealthMock } from "react-native-nitro-health/jest/mock";
 
 beforeEach(() => {
-  resetNitroHealthMock({ profile: 'observer' })
-})
+  resetNitroHealthMock({ profile: "observer" });
+});
 
-test('handles unavailable health data', () => {
-  resetNitroHealthMock({ profile: 'unavailable' })
+test("handles unavailable health data", () => {
+  resetNitroHealthMock({ profile: "unavailable" });
   expect(NitroHealth.getAvailability()).toEqual({
-    status: 'unavailable',
-    reason: 'not-supported',
-  })
-})
+    status: "unavailable",
+    reason: "not-supported",
+  });
+});
 ```
 
 Use `options.overrides` for one test-specific method while retaining a profile's other defaults:
 
 ```ts
 resetNitroHealthMock({
-  profile: 'polling',
+  profile: "polling",
   overrides: {
     getChanges: jest.fn().mockResolvedValue({ tokenExpired: true }),
   },
-})
+});
 ```
 
 `createNitroHealthMock(options)` creates an independent mock object for dependency injection. `resetNitroHealthMock(options)` mutates and returns the exported `NitroHealth` mock used by the package mock. Overrides are applied after profile defaults.

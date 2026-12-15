@@ -1,4 +1,4 @@
 export interface NativeHealthPermission {
-  accessType: string
-  dataType: string
+  accessType: string;
+  dataType: string;
 }

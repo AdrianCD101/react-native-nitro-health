@@ -1,5 +1,5 @@
-import type { NativeHealthRecordingMethod } from './NativeHealthRecordingMethod'
+import type { NativeHealthRecordingMethod } from "./NativeHealthRecordingMethod";
 
 export interface NativeHealthWriteResult {
-  storedRecordingMethods: NativeHealthRecordingMethod[]
+  storedRecordingMethods: Array<NativeHealthRecordingMethod>;
 }

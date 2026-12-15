@@ -5,7 +5,7 @@
  */
 export interface HealthTimeRangeQuery {
   /** Inclusive start of the query range. Must be before {@linkcode endDate}. */
-  startDate: Date
+  startDate: Date;
   /** Exclusive end of the query range. Must be after {@linkcode startDate}. */
-  endDate: Date
+  endDate: Date;
 }

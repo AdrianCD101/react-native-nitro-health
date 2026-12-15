@@ -1,47 +1,47 @@
-import { mockNitroHealth, nativeRecordMetadata } from './support/mockNitroHealth'
+import { mockNitroHealth, nativeRecordMetadata } from "./support/mockNitroHealth";
 
-jest.mock('react-native-nitro-modules', () => ({
+jest.mock("react-native-nitro-modules", () => ({
   NitroModules: {
     createHybridObject: jest.fn(() => mockNitroHealth),
   },
-}))
+}));
 
-import { NitroHealth } from 'react-native-nitro-health'
+import { NitroHealth } from "react-native-nitro-health";
 
-describe('NitroHealth workouts contract', () => {
+describe("NitroHealth workouts contract", () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  describe('readWorkouts', () => {
-    it('forwards converted args and maps native results to Date instances', async () => {
-      const startDate = new Date('2026-01-01T00:00:00.000Z')
-      const endDate = new Date('2026-01-08T00:00:00.000Z')
-      const workoutStartMs = new Date('2026-01-02T07:00:00.000Z').getTime()
-      const workoutEndMs = new Date('2026-01-02T07:45:00.000Z').getTime()
+  describe("readWorkouts", () => {
+    it("forwards converted args and maps native results to Date instances", async () => {
+      const startDate = new Date("2026-01-01T00:00:00.000Z");
+      const endDate = new Date("2026-01-08T00:00:00.000Z");
+      const workoutStartMs = new Date("2026-01-02T07:00:00.000Z").getTime();
+      const workoutEndMs = new Date("2026-01-02T07:45:00.000Z").getTime();
       mockNitroHealth.readWorkouts.mockResolvedValue({
         samples: [
           {
-            ...nativeRecordMetadata('workout-record-1', 'com.example.watch', 'Example Watch'),
+            ...nativeRecordMetadata("workout-record-1", "com.example.watch", "Example Watch"),
             startTimeMs: workoutStartMs,
             endTimeMs: workoutEndMs,
             elapsedDurationSeconds: 2700,
-            activeDuration: { status: 'available', value: 2580 },
+            activeDuration: { status: "available", value: 2580 },
             activity: {
-              status: 'known',
-              type: 'running',
-              portability: 'portable',
-              mapping: 'exact',
+              status: "known",
+              type: "running",
+              portability: "portable",
+              mapping: "exact",
             },
-            title: 'Morning Run',
-            brandName: 'Example Fitness',
-            totalDistance: { status: 'available', value: 7500 },
-            totalActiveEnergyBurned: { status: 'available', value: 512.5 },
+            title: "Morning Run",
+            brandName: "Example Fitness",
+            totalDistance: { status: "available", value: 7500 },
+            totalActiveEnergyBurned: { status: "available", value: 512.5 },
           },
         ],
-      })
+      });
 
-      const result = await NitroHealth.readWorkouts({ startDate, endDate })
+      const result = await NitroHealth.readWorkouts({ startDate, endDate });
 
       expect(mockNitroHealth.readWorkouts).toHaveBeenCalledWith({
         startTimeMs: startDate.getTime(),
@@ -49,40 +49,40 @@ describe('NitroHealth workouts contract', () => {
         limit: 1000,
         ascending: true,
         originIdentifiers: [],
-      })
-      expect(result.samples).toHaveLength(1)
-      expect(result.samples[0].identity).toEqual({ kind: 'record', id: 'workout-record-1' })
+      });
+      expect(result.samples).toHaveLength(1);
+      expect(result.samples[0].identity).toEqual({ kind: "record", id: "workout-record-1" });
       expect(result.samples[0].origin).toEqual({
-        identifier: 'com.example.watch',
-        displayName: 'Example Watch',
-      })
-      expect(result.samples[0].startDate).toBeInstanceOf(Date)
-      expect(result.samples[0].startDate.getTime()).toBe(workoutStartMs)
-      expect(result.samples[0].endDate).toBeInstanceOf(Date)
-      expect(result.samples[0].endDate.getTime()).toBe(workoutEndMs)
-      expect(result.samples[0].elapsedDurationSeconds).toBe(2700)
-      expect(result.samples[0].activeDuration).toEqual({ status: 'available', value: 2580 })
+        identifier: "com.example.watch",
+        displayName: "Example Watch",
+      });
+      expect(result.samples[0].startDate).toBeInstanceOf(Date);
+      expect(result.samples[0].startDate.getTime()).toBe(workoutStartMs);
+      expect(result.samples[0].endDate).toBeInstanceOf(Date);
+      expect(result.samples[0].endDate.getTime()).toBe(workoutEndMs);
+      expect(result.samples[0].elapsedDurationSeconds).toBe(2700);
+      expect(result.samples[0].activeDuration).toEqual({ status: "available", value: 2580 });
       expect(result.samples[0].activity).toEqual({
-        status: 'known',
-        type: 'running',
-        portability: 'portable',
-        mapping: 'exact',
-      })
-      expect(result.samples[0].title).toBe('Morning Run')
-      expect(result.samples[0].brandName).toBe('Example Fitness')
-      expect(result.samples[0].totalDistance).toEqual({ status: 'available', value: 7500 })
+        status: "known",
+        type: "running",
+        portability: "portable",
+        mapping: "exact",
+      });
+      expect(result.samples[0].title).toBe("Morning Run");
+      expect(result.samples[0].brandName).toBe("Example Fitness");
+      expect(result.samples[0].totalDistance).toEqual({ status: "available", value: 7500 });
       expect(result.samples[0].totalActiveEnergyBurned).toEqual({
-        status: 'available',
+        status: "available",
         value: 512.5,
-      })
-    })
+      });
+    });
 
-    it('forwards explicit limit and ascending options', async () => {
-      const startDate = new Date('2026-01-01T00:00:00.000Z')
-      const endDate = new Date('2026-01-08T00:00:00.000Z')
-      mockNitroHealth.readWorkouts.mockResolvedValue({ samples: [] })
+    it("forwards explicit limit and ascending options", async () => {
+      const startDate = new Date("2026-01-01T00:00:00.000Z");
+      const endDate = new Date("2026-01-08T00:00:00.000Z");
+      mockNitroHealth.readWorkouts.mockResolvedValue({ samples: [] });
 
-      await NitroHealth.readWorkouts({ startDate, endDate, limit: 20, ascending: false })
+      await NitroHealth.readWorkouts({ startDate, endDate, limit: 20, ascending: false });
 
       expect(mockNitroHealth.readWorkouts).toHaveBeenCalledWith({
         startTimeMs: startDate.getTime(),
@@ -90,158 +90,163 @@ describe('NitroHealth workouts contract', () => {
         limit: 20,
         ascending: false,
         originIdentifiers: [],
-      })
-    })
+      });
+    });
 
-    it('preserves unknown activity and unavailable metric states', async () => {
-      const startDate = new Date('2026-01-01T00:00:00.000Z')
-      const endDate = new Date('2026-01-08T00:00:00.000Z')
+    it("preserves unknown activity and unavailable metric states", async () => {
+      const startDate = new Date("2026-01-01T00:00:00.000Z");
+      const endDate = new Date("2026-01-08T00:00:00.000Z");
       mockNitroHealth.readWorkouts.mockResolvedValue({
         samples: [
           {
-            ...nativeRecordMetadata('workout-record-1'),
+            ...nativeRecordMetadata("workout-record-1"),
             startTimeMs: startDate.getTime(),
             endTimeMs: endDate.getTime(),
             elapsedDurationSeconds: 1800,
-            activeDuration: { status: 'notReported' },
-            activity: { status: 'unknown' },
-            totalDistance: { status: 'unsupported' },
-            totalActiveEnergyBurned: { status: 'notReported' },
+            activeDuration: { status: "notReported" },
+            activity: { status: "unknown" },
+            totalDistance: { status: "unsupported" },
+            totalActiveEnergyBurned: { status: "notReported" },
           },
         ],
-      })
+      });
 
-      const result = await NitroHealth.readWorkouts({ startDate, endDate })
+      const result = await NitroHealth.readWorkouts({ startDate, endDate });
 
-      expect(result.samples[0].activity).toEqual({ status: 'unknown' })
-      expect(result.samples[0].activeDuration).toEqual({ status: 'not-reported' })
-      expect(result.samples[0].totalDistance).toEqual({ status: 'unsupported' })
-      expect(result.samples[0].totalActiveEnergyBurned).toEqual({ status: 'not-reported' })
-      expect(result.samples[0].title).toBeUndefined()
-      expect(result.samples[0].brandName).toBeUndefined()
-    })
+      expect(result.samples[0].activity).toEqual({ status: "unknown" });
+      expect(result.samples[0].activeDuration).toEqual({ status: "not-reported" });
+      expect(result.samples[0].totalDistance).toEqual({ status: "unsupported" });
+      expect(result.samples[0].totalActiveEnergyBurned).toEqual({ status: "not-reported" });
+      expect(result.samples[0].title).toBeUndefined();
+      expect(result.samples[0].brandName).toBeUndefined();
+    });
 
-    it('rejects an invalid date range without crossing the bridge', async () => {
-      const startDate = new Date('2026-01-08T00:00:00.000Z')
-      const endDate = new Date('2026-01-01T00:00:00.000Z')
+    it("rejects an invalid date range without crossing the bridge", async () => {
+      const startDate = new Date("2026-01-08T00:00:00.000Z");
+      const endDate = new Date("2026-01-01T00:00:00.000Z");
 
       await expect(NitroHealth.readWorkouts({ startDate, endDate })).rejects.toThrow(
-        'startDate must be before endDate'
-      )
-      expect(mockNitroHealth.readWorkouts).not.toHaveBeenCalled()
-    })
-  })
+        "startDate must be before endDate",
+      );
+      expect(mockNitroHealth.readWorkouts).not.toHaveBeenCalled();
+    });
+  });
 
-  describe('readStatistics', () => {
+  describe("readStatistics", () => {
     it("rejects non-duration metrics for 'workout' without crossing the bridge", async () => {
-      const startDate = new Date('2026-01-01T00:00:00.000Z')
-      const endDate = new Date('2026-01-08T00:00:00.000Z')
+      const startDate = new Date("2026-01-01T00:00:00.000Z");
+      const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
-        NitroHealth.readStatistics('workout', {
+        NitroHealth.readStatistics("workout", {
           startDate,
           endDate,
-          bucket: 'day',
-          metrics: ['sum'],
-        })
-      ).rejects.toThrow(`Metric 'sum' is not supported for 'workout' (supported: duration)`)
-      expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled()
-    })
-  })
+          bucket: "day",
+          metrics: ["sum"],
+        }),
+      ).rejects.toThrow(`Metric 'sum' is not supported for 'workout' (supported: duration)`);
+      expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
+    });
+  });
 
-  describe('saveWorkout', () => {
-    const startDate = new Date('2026-01-02T07:00:00.000Z')
-    const endDate = new Date('2026-01-02T07:45:00.000Z')
+  describe("saveWorkout", () => {
+    const startDate = new Date("2026-01-02T07:00:00.000Z");
+    const endDate = new Date("2026-01-02T07:45:00.000Z");
 
-    it('maps a portable workout through the Nitro hybrid object', async () => {
+    it("maps a portable workout through the Nitro hybrid object", async () => {
       mockNitroHealth.saveWorkout.mockResolvedValue({
-        storedRecordingMethods: ['automaticallyRecorded'],
-      })
+        storedRecordingMethods: ["automaticallyRecorded"],
+      });
 
       await expect(
         NitroHealth.saveWorkout({
           startDate,
           endDate,
-          activityType: 'running',
-          displayName: 'Morning Run',
-          timeZone: 'America/New_York',
-          device: { type: 'watch', manufacturer: 'Example', model: 'Run Watch' },
-          recordingMethod: 'manual',
-          sync: { id: 'workout-1', version: 2 },
-        })
+          activityType: "running",
+          displayName: "Morning Run",
+          timeZone: "America/New_York",
+          device: { type: "watch", manufacturer: "Example", model: "Run Watch" },
+          recordingMethod: "manual",
+          sync: { id: "workout-1", version: 2 },
+        }),
       ).resolves.toEqual({
-        status: 'completed',
-        storedRecordingMethods: ['automatically-recorded'],
-      })
+        status: "completed",
+        storedRecordingMethods: ["automatically-recorded"],
+      });
 
       expect(mockNitroHealth.saveWorkout).toHaveBeenCalledWith({
         startTimeMs: startDate.getTime(),
         endTimeMs: endDate.getTime(),
-        activityType: 'running',
-        displayName: 'Morning Run',
+        activityType: "running",
+        displayName: "Morning Run",
         writeMetadata: {
           provenance: {
-            deviceType: 'watch',
-            deviceManufacturer: 'Example',
-            deviceModel: 'Run Watch',
-            recordingMethod: 'manual',
+            deviceType: "watch",
+            deviceManufacturer: "Example",
+            deviceModel: "Run Watch",
+            recordingMethod: "manual",
           },
-          sync: { id: 'workout-1', version: 2 },
-          timeZone: 'America/New_York',
+          sync: { id: "workout-1", version: 2 },
+          timeZone: "America/New_York",
         },
-      })
-    })
+      });
+    });
 
-    it('rejects invalid dates and intervals before crossing native', async () => {
+    it("rejects invalid dates and intervals before crossing native", async () => {
       await expect(
         NitroHealth.saveWorkout({
           startDate: new Date(Number.NaN),
           endDate,
-          activityType: 'running',
-        })
-      ).rejects.toThrow('workout: a valid startDate is required')
+          activityType: "running",
+        }),
+      ).rejects.toThrow("workout: a valid startDate is required");
       await expect(
-        NitroHealth.saveWorkout({ startDate: endDate, endDate: startDate, activityType: 'running' })
-      ).rejects.toThrow('workout: startDate must be before endDate')
+        NitroHealth.saveWorkout({
+          startDate: endDate,
+          endDate: startDate,
+          activityType: "running",
+        }),
+      ).rejects.toThrow("workout: startDate must be before endDate");
 
-      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled()
-    })
+      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled();
+    });
 
-    it('rejects activities that cannot round-trip cross-platform', async () => {
-      for (const activityType of ['archery', 'calisthenics', 'underwaterDiving']) {
-        await expect(
-          NitroHealth.saveWorkout({ startDate, endDate, activityType } as never)
-        ).rejects.toThrow('activityType is not supported for cross-platform writes')
+    it("rejects activities that cannot round-trip cross-platform", async () => {
+      for (const activityType of ["archery", "calisthenics", "underwaterDiving"]) {
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+        await expect(NitroHealth.saveWorkout({ startDate, endDate, activityType })).rejects.toThrow(
+          "activityType is not supported for cross-platform writes",
+        );
       }
 
-      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled()
-    })
+      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled();
+    });
 
-    it('rejects invalid optional strings and sync metadata', async () => {
+    it("rejects invalid optional strings and sync metadata", async () => {
       await expect(
-        NitroHealth.saveWorkout({ startDate, endDate, activityType: 'running', displayName: '  ' })
-      ).rejects.toThrow('workout: displayName must be a non-empty string when provided')
+        NitroHealth.saveWorkout({ startDate, endDate, activityType: "running", displayName: "  " }),
+      ).rejects.toThrow("workout: displayName must be a non-empty string when provided");
       await expect(
-        NitroHealth.saveWorkout({ startDate, endDate, activityType: 'running', timeZone: '' })
-      ).rejects.toThrow('workout: timeZone must be a non-empty IANA time-zone identifier')
+        NitroHealth.saveWorkout({ startDate, endDate, activityType: "running", timeZone: "" }),
+      ).rejects.toThrow("workout: timeZone must be a non-empty IANA time-zone identifier");
       await expect(
         NitroHealth.saveWorkout({
           startDate,
           endDate,
-          activityType: 'running',
-          device: { manufacturer: '' },
-        })
-      ).rejects.toThrow('workout: device.manufacturer must be a non-empty string')
+          activityType: "running",
+          device: { manufacturer: "" },
+        }),
+      ).rejects.toThrow("workout: device.manufacturer must be a non-empty string");
       await expect(
         NitroHealth.saveWorkout({
           startDate,
           endDate,
-          activityType: 'running',
-          sync: { id: 'workout-1', version: -1 },
-        })
-      ).rejects.toThrow('workout: sync.version must be a non-negative safe integer')
+          activityType: "running",
+          sync: { id: "workout-1", version: -1 },
+        }),
+      ).rejects.toThrow("workout: sync.version must be a non-negative safe integer");
 
-      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled()
-    })
-  })
-})
+      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled();
+    });
+  });
+});

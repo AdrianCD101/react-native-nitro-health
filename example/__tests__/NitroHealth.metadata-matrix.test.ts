@@ -3,111 +3,112 @@ import type {
   HealthSample,
   HealthSampleByDataType,
   WritableHealthDataType,
-} from 'react-native-nitro-health'
-import type { NativeActiveEnergyBurnedSample } from '../../src/NativeActiveEnergyBurnedSample'
-import type { NativeBasalBodyTemperatureSample } from '../../src/NativeBasalBodyTemperatureSample'
-import type { NativeBloodGlucoseSample } from '../../src/NativeBloodGlucoseSample'
-import type { NativeBloodPressureSample } from '../../src/NativeBloodPressureSample'
-import type { NativeBodyFatSample } from '../../src/NativeBodyFatSample'
-import type { NativeBodyMassSample } from '../../src/NativeBodyMassSample'
-import type { NativeBodyTemperatureSample } from '../../src/NativeBodyTemperatureSample'
-import type { NativeDistanceSample } from '../../src/NativeDistanceSample'
-import type { NativeFloorsClimbedSample } from '../../src/NativeFloorsClimbedSample'
-import type { NativeHealthChange } from '../../src/NativeHealthChange'
-import type { NativeHealthWriteMetadata } from '../../src/NativeHealthWriteMetadata'
-import type { NativeHealthWriteProvenance } from '../../src/NativeHealthWriteProvenance'
-import type { NativeHeartRateSample } from '../../src/NativeHeartRateSample'
-import type { NativeHeartRateVariabilitySample } from '../../src/NativeHeartRateVariabilitySample'
-import type { NativeHeightSample } from '../../src/NativeHeightSample'
-import type { NativeHydrationSample } from '../../src/NativeHydrationSample'
-import type { NativeLeanBodyMassSample } from '../../src/NativeLeanBodyMassSample'
-import type { NativeNutritionSample } from '../../src/NativeNutritionSample'
-import type { NativeOxygenSaturationSample } from '../../src/NativeOxygenSaturationSample'
-import type { NativeRespiratoryRateSample } from '../../src/NativeRespiratoryRateSample'
-import type { NativeRestingHeartRateSample } from '../../src/NativeRestingHeartRateSample'
-import type { NativeSleepSample } from '../../src/NativeSleepSample'
-import type { NativeStepSample } from '../../src/NativeStepSample'
-import type { NativeVo2MaxSample } from '../../src/NativeVo2MaxSample'
-import type { NativeWorkoutSample } from '../../src/NativeWorkoutSample'
-import { mockNitroHealth, nativeRecordMetadata } from './support/mockNitroHealth'
+} from "react-native-nitro-health";
 
-jest.mock('react-native-nitro-modules', () => ({
+import type { NativeActiveEnergyBurnedSample } from "../../src/NativeActiveEnergyBurnedSample";
+import type { NativeBasalBodyTemperatureSample } from "../../src/NativeBasalBodyTemperatureSample";
+import type { NativeBloodGlucoseSample } from "../../src/NativeBloodGlucoseSample";
+import type { NativeBloodPressureSample } from "../../src/NativeBloodPressureSample";
+import type { NativeBodyFatSample } from "../../src/NativeBodyFatSample";
+import type { NativeBodyMassSample } from "../../src/NativeBodyMassSample";
+import type { NativeBodyTemperatureSample } from "../../src/NativeBodyTemperatureSample";
+import type { NativeDistanceSample } from "../../src/NativeDistanceSample";
+import type { NativeFloorsClimbedSample } from "../../src/NativeFloorsClimbedSample";
+import type { NativeHealthChange } from "../../src/NativeHealthChange";
+import type { NativeHealthWriteMetadata } from "../../src/NativeHealthWriteMetadata";
+import type { NativeHealthWriteProvenance } from "../../src/NativeHealthWriteProvenance";
+import type { NativeHeartRateSample } from "../../src/NativeHeartRateSample";
+import type { NativeHeartRateVariabilitySample } from "../../src/NativeHeartRateVariabilitySample";
+import type { NativeHeightSample } from "../../src/NativeHeightSample";
+import type { NativeHydrationSample } from "../../src/NativeHydrationSample";
+import type { NativeLeanBodyMassSample } from "../../src/NativeLeanBodyMassSample";
+import type { NativeNutritionSample } from "../../src/NativeNutritionSample";
+import type { NativeOxygenSaturationSample } from "../../src/NativeOxygenSaturationSample";
+import type { NativeRespiratoryRateSample } from "../../src/NativeRespiratoryRateSample";
+import type { NativeRestingHeartRateSample } from "../../src/NativeRestingHeartRateSample";
+import type { NativeSleepSample } from "../../src/NativeSleepSample";
+import type { NativeStepSample } from "../../src/NativeStepSample";
+import type { NativeVo2MaxSample } from "../../src/NativeVo2MaxSample";
+import type { NativeWorkoutSample } from "../../src/NativeWorkoutSample";
+import { mockNitroHealth, nativeRecordMetadata } from "./support/mockNitroHealth";
+
+jest.mock("react-native-nitro-modules", () => ({
   NitroModules: {
     createHybridObject: jest.fn(() => mockNitroHealth),
   },
-}))
+}));
 
-import { NitroHealth } from 'react-native-nitro-health'
+import { NitroHealth } from "react-native-nitro-health";
 
 interface NativeSampleByDataType extends Record<HealthDataType, unknown> {
-  steps: NativeStepSample
-  heartRate: NativeHeartRateSample
-  bloodPressure: NativeBloodPressureSample
-  bloodGlucose: NativeBloodGlucoseSample
-  bodyTemperature: NativeBodyTemperatureSample
-  respiratoryRate: NativeRespiratoryRateSample
-  bodyFat: NativeBodyFatSample
-  leanBodyMass: NativeLeanBodyMassSample
-  basalBodyTemperature: NativeBasalBodyTemperatureSample
-  restingHeartRate: NativeRestingHeartRateSample
-  heartRateVariability: NativeHeartRateVariabilitySample
-  distance: NativeDistanceSample
-  activeEnergyBurned: NativeActiveEnergyBurnedSample
-  hydration: NativeHydrationSample
-  floorsClimbed: NativeFloorsClimbedSample
-  oxygenSaturation: NativeOxygenSaturationSample
-  height: NativeHeightSample
-  vo2Max: NativeVo2MaxSample
-  sleep: NativeSleepSample
-  bodyMass: NativeBodyMassSample
-  workout: NativeWorkoutSample
-  nutrition: NativeNutritionSample
+  steps: NativeStepSample;
+  heartRate: NativeHeartRateSample;
+  bloodPressure: NativeBloodPressureSample;
+  bloodGlucose: NativeBloodGlucoseSample;
+  bodyTemperature: NativeBodyTemperatureSample;
+  respiratoryRate: NativeRespiratoryRateSample;
+  bodyFat: NativeBodyFatSample;
+  leanBodyMass: NativeLeanBodyMassSample;
+  basalBodyTemperature: NativeBasalBodyTemperatureSample;
+  restingHeartRate: NativeRestingHeartRateSample;
+  heartRateVariability: NativeHeartRateVariabilitySample;
+  distance: NativeDistanceSample;
+  activeEnergyBurned: NativeActiveEnergyBurnedSample;
+  hydration: NativeHydrationSample;
+  floorsClimbed: NativeFloorsClimbedSample;
+  oxygenSaturation: NativeOxygenSaturationSample;
+  height: NativeHeightSample;
+  vo2Max: NativeVo2MaxSample;
+  sleep: NativeSleepSample;
+  bodyMass: NativeBodyMassSample;
+  workout: NativeWorkoutSample;
+  nutrition: NativeNutritionSample;
 }
 
 type NativeChangeSampleField = {
-  [K in keyof NativeHealthChange]-?: NonNullable<NativeHealthChange[K]> extends unknown[]
+  [K in keyof NativeHealthChange]-?: NonNullable<NativeHealthChange[K]> extends Array<unknown>
     ? K
-    : never
-}[keyof NativeHealthChange]
+    : never;
+}[keyof NativeHealthChange];
 
 type ReadCase<K extends HealthDataType> = {
-  read: () => Promise<HealthSampleByDataType[K]>
-  change: NativeHealthChange
-}
+  read: () => Promise<HealthSampleByDataType[K]>;
+  change: NativeHealthChange;
+};
 
 type ReadMatrix = {
-  [K in HealthDataType]: ReadCase<K>
-}
+  [K in HealthDataType]: ReadCase<K>;
+};
 
 type WriteCase = {
-  save: () => Promise<unknown>
-  nativeMetadata: () => NativeHealthWriteMetadata | undefined
-}
+  save: () => Promise<unknown>;
+  nativeMetadata: () => NativeHealthWriteMetadata | undefined;
+};
 
 type WriteMatrix = {
-  [K in WritableHealthDataType]: WriteCase
-}
+  [K in WritableHealthDataType]: WriteCase;
+};
 
-const recordId = 'metadata-record'
+const recordId = "metadata-record";
 
-const startDate = new Date('2026-01-01T09:00:00.000Z')
+const startDate = new Date("2026-01-01T09:00:00.000Z");
 
-const endDate = new Date('2026-01-01T09:30:00.000Z')
+const endDate = new Date("2026-01-01T09:30:00.000Z");
 
-const startTimeMs = startDate.getTime()
+const startTimeMs = startDate.getTime();
 
-const endTimeMs = endDate.getTime()
+const endTimeMs = endDate.getTime();
 
-const query = { startDate, endDate }
+const query = { startDate, endDate };
 
 const sampleMetadata = nativeRecordMetadata(
   recordId,
-  'com.example.metadata',
-  'Metadata Source',
-  'automaticallyRecorded',
-  { type: 'smartDisplay', manufacturer: 'Example', model: 'Metadata Sensor' },
-  { zoneOffset: '-05:00', timeZone: 'America/New_York' }
-)
+  "com.example.metadata",
+  "Metadata Source",
+  "automaticallyRecorded",
+  { type: "smartDisplay", manufacturer: "Example", model: "Metadata Sensor" },
+  { zoneOffset: "-05:00", timeZone: "America/New_York" },
+);
 
 const nativeSamples = {
   steps: { ...sampleMetadata, startTimeMs, endTimeMs, count: 1 },
@@ -129,14 +130,14 @@ const nativeSamples = {
     ...sampleMetadata,
     timeMs: startTimeMs,
     milliseconds: 40,
-    method: 'sdnn',
+    method: "sdnn",
   },
   distance: {
     ...sampleMetadata,
     startTimeMs,
     endTimeMs,
     distanceMeters: 100,
-    scope: 'walkingRunning',
+    scope: "walkingRunning",
   },
   activeEnergyBurned: { ...sampleMetadata, startTimeMs, endTimeMs, kilocalories: 10 },
   hydration: { ...sampleMetadata, startTimeMs, endTimeMs, milliliters: 250 },
@@ -150,18 +151,18 @@ const nativeSamples = {
   },
   sleep: {
     ...sampleMetadata,
-    kind: 'sessionEnvelope',
+    kind: "sessionEnvelope",
     startTimeMs,
     endTimeMs,
-    stageData: 'notReported',
+    stageData: "notReported",
   },
   bodyMass: { ...sampleMetadata, startTimeMs, endTimeMs, kilograms: 70 },
   nutrition: {
     ...sampleMetadata,
     startTimeMs,
     endTimeMs,
-    foodName: 'Chicken salad',
-    mealType: 'lunch',
+    foodName: "Chicken salad",
+    mealType: "lunch",
     energyKilocalories: 640,
     proteinGrams: 42,
   },
@@ -170,257 +171,257 @@ const nativeSamples = {
     startTimeMs,
     endTimeMs,
     elapsedDurationSeconds: 1800,
-    activeDuration: { status: 'notReported' },
-    activity: { status: 'unknown' },
-    totalDistance: { status: 'notReported' },
-    totalActiveEnergyBurned: { status: 'notReported' },
+    activeDuration: { status: "notReported" },
+    activity: { status: "unknown" },
+    totalDistance: { status: "notReported" },
+    totalActiveEnergyBurned: { status: "notReported" },
   },
-} satisfies NativeSampleByDataType
+} satisfies NativeSampleByDataType;
 
 function nativeUpsert<K extends NativeChangeSampleField>(
   field: K,
-  samples: NonNullable<NativeHealthChange[K]>
+  samples: NonNullable<NativeHealthChange[K]>,
 ): NativeHealthChange {
-  return { type: 'upsert', recordId, [field]: samples } as NativeHealthChange
+  return { type: "upsert", recordId, [field]: samples };
 }
 
 const readMatrix = {
   steps: {
     async read() {
-      mockNitroHealth.readSteps.mockResolvedValue({ samples: [nativeSamples.steps] })
+      mockNitroHealth.readSteps.mockResolvedValue({ samples: [nativeSamples.steps] });
 
-      return (await NitroHealth.readSteps(query)).samples[0]!
+      return (await NitroHealth.readSteps(query)).samples[0];
     },
-    change: nativeUpsert('stepSamples', [nativeSamples.steps]),
+    change: nativeUpsert("stepSamples", [nativeSamples.steps]),
   },
   heartRate: {
     async read() {
-      mockNitroHealth.readHeartRate.mockResolvedValue({ samples: [nativeSamples.heartRate] })
+      mockNitroHealth.readHeartRate.mockResolvedValue({ samples: [nativeSamples.heartRate] });
 
-      return (await NitroHealth.readHeartRate(query)).samples[0]!
+      return (await NitroHealth.readHeartRate(query)).samples[0];
     },
-    change: nativeUpsert('heartRateSamples', [nativeSamples.heartRate]),
+    change: nativeUpsert("heartRateSamples", [nativeSamples.heartRate]),
   },
   bloodPressure: {
     async read() {
       mockNitroHealth.readBloodPressure.mockResolvedValue({
         samples: [nativeSamples.bloodPressure],
-      })
+      });
 
-      return (await NitroHealth.readBloodPressure(query)).samples[0]!
+      return (await NitroHealth.readBloodPressure(query)).samples[0];
     },
-    change: nativeUpsert('bloodPressureSamples', [nativeSamples.bloodPressure]),
+    change: nativeUpsert("bloodPressureSamples", [nativeSamples.bloodPressure]),
   },
   bloodGlucose: {
     async read() {
-      mockNitroHealth.readBloodGlucose.mockResolvedValue({ samples: [nativeSamples.bloodGlucose] })
+      mockNitroHealth.readBloodGlucose.mockResolvedValue({ samples: [nativeSamples.bloodGlucose] });
 
-      return (await NitroHealth.readBloodGlucose(query)).samples[0]!
+      return (await NitroHealth.readBloodGlucose(query)).samples[0];
     },
-    change: nativeUpsert('bloodGlucoseSamples', [nativeSamples.bloodGlucose]),
+    change: nativeUpsert("bloodGlucoseSamples", [nativeSamples.bloodGlucose]),
   },
   bodyTemperature: {
     async read() {
       mockNitroHealth.readBodyTemperature.mockResolvedValue({
         samples: [nativeSamples.bodyTemperature],
-      })
+      });
 
-      return (await NitroHealth.readBodyTemperature(query)).samples[0]!
+      return (await NitroHealth.readBodyTemperature(query)).samples[0];
     },
-    change: nativeUpsert('bodyTemperatureSamples', [nativeSamples.bodyTemperature]),
+    change: nativeUpsert("bodyTemperatureSamples", [nativeSamples.bodyTemperature]),
   },
   respiratoryRate: {
     async read() {
       mockNitroHealth.readRespiratoryRate.mockResolvedValue({
         samples: [nativeSamples.respiratoryRate],
-      })
+      });
 
-      return (await NitroHealth.readRespiratoryRate(query)).samples[0]!
+      return (await NitroHealth.readRespiratoryRate(query)).samples[0];
     },
-    change: nativeUpsert('respiratoryRateSamples', [nativeSamples.respiratoryRate]),
+    change: nativeUpsert("respiratoryRateSamples", [nativeSamples.respiratoryRate]),
   },
   bodyFat: {
     async read() {
-      mockNitroHealth.readBodyFat.mockResolvedValue({ samples: [nativeSamples.bodyFat] })
+      mockNitroHealth.readBodyFat.mockResolvedValue({ samples: [nativeSamples.bodyFat] });
 
-      return (await NitroHealth.readBodyFat(query)).samples[0]!
+      return (await NitroHealth.readBodyFat(query)).samples[0];
     },
-    change: nativeUpsert('bodyFatSamples', [nativeSamples.bodyFat]),
+    change: nativeUpsert("bodyFatSamples", [nativeSamples.bodyFat]),
   },
   leanBodyMass: {
     async read() {
-      mockNitroHealth.readLeanBodyMass.mockResolvedValue({ samples: [nativeSamples.leanBodyMass] })
+      mockNitroHealth.readLeanBodyMass.mockResolvedValue({ samples: [nativeSamples.leanBodyMass] });
 
-      return (await NitroHealth.readLeanBodyMass(query)).samples[0]!
+      return (await NitroHealth.readLeanBodyMass(query)).samples[0];
     },
-    change: nativeUpsert('leanBodyMassSamples', [nativeSamples.leanBodyMass]),
+    change: nativeUpsert("leanBodyMassSamples", [nativeSamples.leanBodyMass]),
   },
   basalBodyTemperature: {
     async read() {
       mockNitroHealth.readBasalBodyTemperature.mockResolvedValue({
         samples: [nativeSamples.basalBodyTemperature],
-      })
+      });
 
-      return (await NitroHealth.readBasalBodyTemperature(query)).samples[0]!
+      return (await NitroHealth.readBasalBodyTemperature(query)).samples[0];
     },
-    change: nativeUpsert('basalBodyTemperatureSamples', [nativeSamples.basalBodyTemperature]),
+    change: nativeUpsert("basalBodyTemperatureSamples", [nativeSamples.basalBodyTemperature]),
   },
   restingHeartRate: {
     async read() {
       mockNitroHealth.readRestingHeartRate.mockResolvedValue({
         samples: [nativeSamples.restingHeartRate],
-      })
+      });
 
-      return (await NitroHealth.readRestingHeartRate(query)).samples[0]!
+      return (await NitroHealth.readRestingHeartRate(query)).samples[0];
     },
-    change: nativeUpsert('restingHeartRateSamples', [nativeSamples.restingHeartRate]),
+    change: nativeUpsert("restingHeartRateSamples", [nativeSamples.restingHeartRate]),
   },
   heartRateVariability: {
     async read() {
       mockNitroHealth.readHeartRateVariability.mockResolvedValue({
         samples: [nativeSamples.heartRateVariability],
-      })
+      });
 
-      return (await NitroHealth.readHeartRateVariability(query)).samples[0]!
+      return (await NitroHealth.readHeartRateVariability(query)).samples[0];
     },
-    change: nativeUpsert('heartRateVariabilitySamples', [nativeSamples.heartRateVariability]),
+    change: nativeUpsert("heartRateVariabilitySamples", [nativeSamples.heartRateVariability]),
   },
   distance: {
     async read() {
-      mockNitroHealth.readDistance.mockResolvedValue({ samples: [nativeSamples.distance] })
+      mockNitroHealth.readDistance.mockResolvedValue({ samples: [nativeSamples.distance] });
 
-      return (await NitroHealth.readDistance(query)).samples[0]!
+      return (await NitroHealth.readDistance(query)).samples[0];
     },
-    change: nativeUpsert('distanceSamples', [nativeSamples.distance]),
+    change: nativeUpsert("distanceSamples", [nativeSamples.distance]),
   },
   activeEnergyBurned: {
     async read() {
       mockNitroHealth.readActiveEnergyBurned.mockResolvedValue({
         samples: [nativeSamples.activeEnergyBurned],
-      })
+      });
 
-      return (await NitroHealth.readActiveEnergyBurned(query)).samples[0]!
+      return (await NitroHealth.readActiveEnergyBurned(query)).samples[0];
     },
-    change: nativeUpsert('activeEnergyBurnedSamples', [nativeSamples.activeEnergyBurned]),
+    change: nativeUpsert("activeEnergyBurnedSamples", [nativeSamples.activeEnergyBurned]),
   },
   hydration: {
     async read() {
-      mockNitroHealth.readHydration.mockResolvedValue({ samples: [nativeSamples.hydration] })
+      mockNitroHealth.readHydration.mockResolvedValue({ samples: [nativeSamples.hydration] });
 
-      return (await NitroHealth.readHydration(query)).samples[0]!
+      return (await NitroHealth.readHydration(query)).samples[0];
     },
-    change: nativeUpsert('hydrationSamples', [nativeSamples.hydration]),
+    change: nativeUpsert("hydrationSamples", [nativeSamples.hydration]),
   },
   floorsClimbed: {
     async read() {
       mockNitroHealth.readFloorsClimbed.mockResolvedValue({
         samples: [nativeSamples.floorsClimbed],
-      })
+      });
 
-      return (await NitroHealth.readFloorsClimbed(query)).samples[0]!
+      return (await NitroHealth.readFloorsClimbed(query)).samples[0];
     },
-    change: nativeUpsert('floorsClimbedSamples', [nativeSamples.floorsClimbed]),
+    change: nativeUpsert("floorsClimbedSamples", [nativeSamples.floorsClimbed]),
   },
   oxygenSaturation: {
     async read() {
       mockNitroHealth.readOxygenSaturation.mockResolvedValue({
         samples: [nativeSamples.oxygenSaturation],
-      })
+      });
 
-      return (await NitroHealth.readOxygenSaturation(query)).samples[0]!
+      return (await NitroHealth.readOxygenSaturation(query)).samples[0];
     },
-    change: nativeUpsert('oxygenSaturationSamples', [nativeSamples.oxygenSaturation]),
+    change: nativeUpsert("oxygenSaturationSamples", [nativeSamples.oxygenSaturation]),
   },
   height: {
     async read() {
-      mockNitroHealth.readHeight.mockResolvedValue({ samples: [nativeSamples.height] })
+      mockNitroHealth.readHeight.mockResolvedValue({ samples: [nativeSamples.height] });
 
-      return (await NitroHealth.readHeight(query)).samples[0]!
+      return (await NitroHealth.readHeight(query)).samples[0];
     },
-    change: nativeUpsert('heightSamples', [nativeSamples.height]),
+    change: nativeUpsert("heightSamples", [nativeSamples.height]),
   },
   vo2Max: {
     async read() {
-      mockNitroHealth.readVo2Max.mockResolvedValue({ samples: [nativeSamples.vo2Max] })
+      mockNitroHealth.readVo2Max.mockResolvedValue({ samples: [nativeSamples.vo2Max] });
 
-      return (await NitroHealth.readVo2Max(query)).samples[0]!
+      return (await NitroHealth.readVo2Max(query)).samples[0];
     },
-    change: nativeUpsert('vo2MaxSamples', [nativeSamples.vo2Max]),
+    change: nativeUpsert("vo2MaxSamples", [nativeSamples.vo2Max]),
   },
   sleep: {
     async read() {
-      mockNitroHealth.readSleepSamples.mockResolvedValue({ samples: [nativeSamples.sleep] })
+      mockNitroHealth.readSleepSamples.mockResolvedValue({ samples: [nativeSamples.sleep] });
 
-      return (await NitroHealth.readSleepSamples(query)).samples[0]!
+      return (await NitroHealth.readSleepSamples(query)).samples[0];
     },
-    change: nativeUpsert('sleepSamples', [nativeSamples.sleep]),
+    change: nativeUpsert("sleepSamples", [nativeSamples.sleep]),
   },
   bodyMass: {
     async read() {
-      mockNitroHealth.readBodyMass.mockResolvedValue({ samples: [nativeSamples.bodyMass] })
+      mockNitroHealth.readBodyMass.mockResolvedValue({ samples: [nativeSamples.bodyMass] });
 
-      return (await NitroHealth.readBodyMass(query)).samples[0]!
+      return (await NitroHealth.readBodyMass(query)).samples[0];
     },
-    change: nativeUpsert('bodyMassSamples', [nativeSamples.bodyMass]),
+    change: nativeUpsert("bodyMassSamples", [nativeSamples.bodyMass]),
   },
   workout: {
     async read() {
-      mockNitroHealth.readWorkouts.mockResolvedValue({ samples: [nativeSamples.workout] })
+      mockNitroHealth.readWorkouts.mockResolvedValue({ samples: [nativeSamples.workout] });
 
-      return (await NitroHealth.readWorkouts(query)).samples[0]!
+      return (await NitroHealth.readWorkouts(query)).samples[0];
     },
-    change: nativeUpsert('workoutSamples', [nativeSamples.workout]),
+    change: nativeUpsert("workoutSamples", [nativeSamples.workout]),
   },
   nutrition: {
     async read() {
-      mockNitroHealth.readNutrition.mockResolvedValue({ samples: [nativeSamples.nutrition] })
+      mockNitroHealth.readNutrition.mockResolvedValue({ samples: [nativeSamples.nutrition] });
 
-      return (await NitroHealth.readNutrition(query)).samples[0]!
+      return (await NitroHealth.readNutrition(query)).samples[0];
     },
-    change: nativeUpsert('nutritionSamples', [nativeSamples.nutrition]),
+    change: nativeUpsert("nutritionSamples", [nativeSamples.nutrition]),
   },
-} satisfies ReadMatrix
+} satisfies ReadMatrix;
 
-const sync = { id: 'metadata-sync-id', version: 4 } as const
+const sync = { id: "metadata-sync-id", version: 4 } as const;
 
 const device = {
-  type: 'smart-display',
-  manufacturer: 'Example',
-  model: 'Metadata Sensor',
-} as const
+  type: "smart-display",
+  manufacturer: "Example",
+  model: "Metadata Sensor",
+} as const;
 
 const publicWriteMetadata = {
   device,
-  recordingMethod: 'automatically-recorded',
+  recordingMethod: "automatically-recorded",
   sync,
-  timeZone: 'America/New_York',
-} as const
+  timeZone: "America/New_York",
+} as const;
 
 const expectedNativeProvenance = {
-  deviceType: 'smartDisplay',
-  deviceManufacturer: 'Example',
-  deviceModel: 'Metadata Sensor',
-  recordingMethod: 'automaticallyRecorded',
-} satisfies NativeHealthWriteProvenance
+  deviceType: "smartDisplay",
+  deviceManufacturer: "Example",
+  deviceModel: "Metadata Sensor",
+  recordingMethod: "automaticallyRecorded",
+} satisfies NativeHealthWriteProvenance;
 
 const expectedNativeWriteMetadata = {
   provenance: expectedNativeProvenance,
   sync,
-  timeZone: 'America/New_York',
-} satisfies NativeHealthWriteMetadata
+  timeZone: "America/New_York",
+} satisfies NativeHealthWriteMetadata;
 
 const expectedSampleMetadata = {
-  identity: { kind: 'record', id: recordId },
-  origin: { identifier: 'com.example.metadata', displayName: 'Metadata Source' },
+  identity: { kind: "record", id: recordId },
+  origin: { identifier: "com.example.metadata", displayName: "Metadata Source" },
   device: {
-    type: 'smart-display',
-    manufacturer: 'Example',
-    model: 'Metadata Sensor',
+    type: "smart-display",
+    manufacturer: "Example",
+    model: "Metadata Sensor",
   },
-  recordingMethod: 'automatically-recorded',
-  zoneOffset: '-05:00',
-  timeZone: 'America/New_York',
-} satisfies HealthSample
+  recordingMethod: "automatically-recorded",
+  zoneOffset: "-05:00",
+  timeZone: "America/New_York",
+} satisfies HealthSample;
 
 const writeMatrix = {
   steps: {
@@ -485,7 +486,7 @@ const writeMatrix = {
       NitroHealth.saveDistance([
         {
           ...publicWriteMetadata,
-          scope: 'walking-running',
+          scope: "walking-running",
           startDate,
           endDate,
           distanceMeters: 100,
@@ -544,7 +545,7 @@ const writeMatrix = {
         ...publicWriteMetadata,
         startDate,
         endDate,
-        activityType: 'walking',
+        activityType: "walking",
       }),
     nativeMetadata: () => mockNitroHealth.saveWorkout.mock.calls[0]?.[0].writeMetadata,
   },
@@ -553,54 +554,57 @@ const writeMatrix = {
       NitroHealth.saveNutrition([{ ...publicWriteMetadata, startDate, endDate, proteinGrams: 42 }]),
     nativeMetadata: () => mockNitroHealth.saveNutrition.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-} satisfies WriteMatrix
+} satisfies WriteMatrix;
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.entries widens keys to string; readMatrix satisfies ReadMatrix, so each key is a HealthDataType paired with its own case.
 const readCases = Object.entries(readMatrix) as Array<
   { [K in HealthDataType]: [K, (typeof readMatrix)[K]] }[HealthDataType]
->
+>;
 
-const writeCases = Object.entries(writeMatrix) as Array<
-  { [K in WritableHealthDataType]: [K, (typeof writeMatrix)[K]] }[WritableHealthDataType]
->
+const writeCases = Object.entries(writeMatrix);
 
-describe('NitroHealth scalar metadata matrices', () => {
+describe("NitroHealth scalar metadata matrices", () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
   it.each(readCases)(
-    '%s maps common metadata identically for reads and changes',
+    "%s maps common metadata identically for reads and changes",
     async (dataType, descriptor) => {
-      const readSample = await descriptor.read()
+      const readSample = await descriptor.read();
 
-      expect(readSample).toMatchObject(expectedSampleMetadata)
+      expect(readSample).toMatchObject(expectedSampleMetadata);
 
       mockNitroHealth.getChanges.mockResolvedValue({
         changes: [descriptor.change],
-        nextChangesToken: 'next-token',
+        nextChangesToken: "next-token",
         hasMore: false,
         tokenExpired: false,
-      })
+      });
 
-      const changesResult = await NitroHealth.getChanges(dataType, 'current-token')
-      expect(changesResult.tokenExpired).toBe(false)
+      const changesResult = await NitroHealth.getChanges(dataType, "current-token");
+      expect(changesResult.tokenExpired).toBe(false);
 
-      if (changesResult.tokenExpired) throw new Error('Expected a usable changes result')
+      if (changesResult.tokenExpired) {
+        throw new Error("Expected a usable changes result");
+      }
 
-      const change = changesResult.changes[0]
-      expect(change?.type).toBe('upsert')
+      const change = changesResult.changes[0];
+      expect(change?.type).toBe("upsert");
 
-      if (change?.type !== 'upsert') throw new Error('Expected an upsert change')
-      expect(change.samples).toEqual([readSample])
-    }
-  )
+      if (change?.type !== "upsert") {
+        throw new Error("Expected an upsert change");
+      }
+      expect(change.samples).toEqual([readSample]);
+    },
+  );
 
   it.each(writeCases)(
-    '%s writes scalar provenance with sync metadata',
+    "%s writes scalar provenance with sync metadata",
     async (_dataType, descriptor) => {
-      await descriptor.save()
+      await descriptor.save();
 
-      expect(descriptor.nativeMetadata()).toEqual(expectedNativeWriteMetadata)
-    }
-  )
-})
+      expect(descriptor.nativeMetadata()).toEqual(expectedNativeWriteMetadata);
+    },
+  );
+});

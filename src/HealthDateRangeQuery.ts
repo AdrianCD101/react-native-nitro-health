@@ -1,9 +1,9 @@
 /** Date range query used by health read APIs such as {@linkcode NitroHealth.readSteps}. */
 export interface HealthDateRangeQuery {
   /** Inclusive start of the query range. Must be before {@linkcode endDate}. */
-  startDate: Date
+  startDate: Date;
   /** Exclusive end of the query range. Must be after {@linkcode startDate}. */
-  endDate: Date
+  endDate: Date;
   /**
    * Maximum number of samples per page. Defaults to 1000.
    *
@@ -11,9 +11,9 @@ export interface HealthDateRangeQuery {
    * record, so a page may contain more samples than `limit` when records hold
    * multiple readings.
    */
-  limit?: number
+  limit?: number;
   /** Whether results should be sorted oldest first. Defaults to true. */
-  ascending?: boolean
+  ascending?: boolean;
   /**
    * Restrict results to samples recorded by specific applications, matched against
    * {@linkcode HealthDataOrigin.identifier}.
@@ -31,7 +31,7 @@ export interface HealthDateRangeQuery {
    *
    * Omit to read samples from every application.
    */
-  origins?: 'own-app' | string[]
+  origins?: "own-app" | Array<string>;
   /**
    * Opaque pagination cursor obtained from a previous page's
    * {@linkcode HealthSamplePage.nextCursor}. Omit to read the first page.
@@ -42,5 +42,5 @@ export interface HealthDateRangeQuery {
    * between pages may contribute samples to later pages, just as newly written
    * samples can.
    */
-  cursor?: string
+  cursor?: string;
 }

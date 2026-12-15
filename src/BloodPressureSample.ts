@@ -1,5 +1,5 @@
-import type { HealthSample } from './HealthSample'
-import type { BloodPressureMetadata } from './BloodPressureMetadata'
+import type { BloodPressureMetadata } from "./BloodPressureMetadata";
+import type { HealthSample } from "./HealthSample";
 
 /**
  * Blood pressure reading returned by {@linkcode NitroHealth.readBloodPressure}.
@@ -10,11 +10,11 @@ import type { BloodPressureMetadata } from './BloodPressureMetadata'
  */
 export interface BloodPressureSample extends HealthSample {
   /** Instant the reading was taken. */
-  date: Date
+  date: Date;
   /** Systolic pressure in millimeters of mercury. */
-  systolicMmHg: number
+  systolicMmHg: number;
   /** Diastolic pressure in millimeters of mercury. */
-  diastolicMmHg: number
+  diastolicMmHg: number;
   /** Platform-scoped fields retained by the native health store. */
-  metadata?: BloodPressureMetadata
+  metadata?: BloodPressureMetadata;
 }

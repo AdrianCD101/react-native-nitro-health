@@ -1,8 +1,8 @@
-import type { NativeHealthWriteMetadata } from './NativeHealthWriteMetadata'
+import type { NativeHealthWriteMetadata } from "./NativeHealthWriteMetadata";
 
 /** Native lean body mass sample input shape passed through the Nitro spec. */
 export interface NativeLeanBodyMassSampleInput {
-  timeMs: number
-  kilograms: number
-  writeMetadata: NativeHealthWriteMetadata
+  timeMs: number;
+  kilograms: number;
+  writeMetadata: NativeHealthWriteMetadata;
 }

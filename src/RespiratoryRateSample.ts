@@ -1,9 +1,9 @@
-import type { HealthSample } from './HealthSample'
+import type { HealthSample } from "./HealthSample";
 
 /** Respiratory rate sample returned by {@linkcode NitroHealth.readRespiratoryRate}. */
 export interface RespiratoryRateSample extends HealthSample {
   /** Instant the reading was taken. */
-  date: Date
+  date: Date;
   /** Respiratory rate in breaths per minute. */
-  breathsPerMinute: number
+  breathsPerMinute: number;
 }

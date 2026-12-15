@@ -1,5 +1,5 @@
 export type NativeHealthRecordingMethod =
-  | 'manual'
-  | 'activelyRecorded'
-  | 'automaticallyRecorded'
-  | 'unknown'
+  | "manual"
+  | "activelyRecorded"
+  | "automaticallyRecorded"
+  | "unknown";

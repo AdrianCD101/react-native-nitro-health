@@ -8,7 +8,7 @@
  * identifies passive capture.
  */
 export type HealthRecordingMethod =
-  | 'manual'
-  | 'actively-recorded'
-  | 'automatically-recorded'
-  | 'unknown'
+  | "manual"
+  | "actively-recorded"
+  | "automatically-recorded"
+  | "unknown";

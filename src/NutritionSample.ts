@@ -1,5 +1,5 @@
-import type { HealthSample } from './HealthSample'
-import type { NutritionMealType } from './NutritionMealType'
+import type { HealthSample } from "./HealthSample";
+import type { NutritionMealType } from "./NutritionMealType";
 
 /**
  * Nutrition entry returned by {@linkcode NitroHealth.readNutrition}.
@@ -13,25 +13,25 @@ import type { NutritionMealType } from './NutritionMealType'
  */
 export interface NutritionSample extends HealthSample {
   /** Inclusive start of the eating event. */
-  startDate: Date
+  startDate: Date;
   /** Exclusive end of the eating event. */
-  endDate: Date
+  endDate: Date;
   /** Name or description of the food. */
-  foodName?: string
+  foodName?: string;
   /** Meal associated with this entry. */
-  mealType?: NutritionMealType
+  mealType?: NutritionMealType;
   /** Energy consumed in kilocalories. */
-  energyKilocalories?: number
+  energyKilocalories?: number;
   /** Protein in grams. */
-  proteinGrams?: number
+  proteinGrams?: number;
   /** Total carbohydrate in grams. */
-  totalCarbohydrateGrams?: number
+  totalCarbohydrateGrams?: number;
   /** Total fat in grams. */
-  totalFatGrams?: number
+  totalFatGrams?: number;
   /** Dietary fiber in grams. */
-  dietaryFiberGrams?: number
+  dietaryFiberGrams?: number;
   /** Sugar in grams. */
-  sugarGrams?: number
+  sugarGrams?: number;
   /** Sodium in milligrams. */
-  sodiumMilligrams?: number
+  sodiumMilligrams?: number;
 }

@@ -1,5 +1,5 @@
-import type { HealthWriteMetadataInput } from './HealthWriteMetadataInput'
-import type { NutritionMealType } from './NutritionMealType'
+import type { HealthWriteMetadataInput } from "./HealthWriteMetadataInput";
+import type { NutritionMealType } from "./NutritionMealType";
 
 /**
  * Nutrition entry accepted by {@linkcode NitroHealth.saveNutrition}.
@@ -9,25 +9,25 @@ import type { NutritionMealType } from './NutritionMealType'
  */
 export interface NutritionSampleInput extends HealthWriteMetadataInput {
   /** Inclusive start of the eating event. */
-  startDate: Date
+  startDate: Date;
   /** Exclusive end of the eating event. */
-  endDate: Date
+  endDate: Date;
   /** Name or description of the food. */
-  foodName?: string
+  foodName?: string;
   /** Meal associated with this entry. */
-  mealType?: NutritionMealType
+  mealType?: NutritionMealType;
   /** Energy consumed in kilocalories (0 to 100,000). */
-  energyKilocalories?: number
+  energyKilocalories?: number;
   /** Protein in grams (0 to 100,000). */
-  proteinGrams?: number
+  proteinGrams?: number;
   /** Total carbohydrate in grams (0 to 100,000). */
-  totalCarbohydrateGrams?: number
+  totalCarbohydrateGrams?: number;
   /** Total fat in grams (0 to 100,000). */
-  totalFatGrams?: number
+  totalFatGrams?: number;
   /** Dietary fiber in grams (0 to 100,000). */
-  dietaryFiberGrams?: number
+  dietaryFiberGrams?: number;
   /** Sugar in grams (0 to 100,000). */
-  sugarGrams?: number
+  sugarGrams?: number;
   /** Sodium in milligrams (0 to 100,000). */
-  sodiumMilligrams?: number
+  sodiumMilligrams?: number;
 }

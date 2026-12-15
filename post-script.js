@@ -6,19 +6,19 @@
  *
  * @module create-nitro-module
  */
-const path = require('node:path')
+const path = require("node:path");
 
-const { writeFile, readFile } = require('node:fs/promises')
+const { writeFile, readFile } = require("node:fs/promises");
 
 const androidWorkaround = async () => {
   const androidOnLoadFile = path.join(
     process.cwd(),
-    'nitrogen/generated/android',
-    'NitroHealthOnLoad.cpp'
-  )
+    "nitrogen/generated/android",
+    "NitroHealthOnLoad.cpp",
+  );
 
-  const str = await readFile(androidOnLoadFile, { encoding: 'utf8' })
-  await writeFile(androidOnLoadFile, str.replace(/margelo\/nitro\//g, ''))
-}
+  const str = await readFile(androidOnLoadFile, { encoding: "utf8" });
+  await writeFile(androidOnLoadFile, str.replaceAll("margelo/nitro/", ""));
+};
 
-androidWorkaround()
+void androidWorkaround();
