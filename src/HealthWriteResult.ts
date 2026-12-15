@@ -1,11 +1,11 @@
-import type { HealthRecordingMethod } from './HealthRecordingMethod'
+import type { HealthRecordingMethod } from "./HealthRecordingMethod";
 
 /**
  * Result returned by non-distance writes such as {@linkcode !NitroHealth.saveSteps}.
  */
 export interface HealthWriteResult {
   /** The samples were stored. */
-  status: 'completed'
+  status: "completed";
   /**
    * Recording methods retained by the native health service, aligned by top-level input
    * index. On iOS, `actively-recorded` and `automatically-recorded` degrade to `unknown`.
@@ -14,5 +14,5 @@ export interface HealthWriteResult {
    *
    * @see {@linkcode HealthRecordingMethod}
    */
-  storedRecordingMethods: HealthRecordingMethod[]
+  storedRecordingMethods: Array<HealthRecordingMethod>;
 }

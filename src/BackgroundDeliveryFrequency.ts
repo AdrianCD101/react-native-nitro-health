@@ -3,4 +3,4 @@
  *
  * @see {@linkcode NitroHealth.configureBackgroundChanges}
  */
-export type BackgroundDeliveryFrequency = 'immediate' | 'hourly' | 'daily' | 'weekly'
+export type BackgroundDeliveryFrequency = "immediate" | "hourly" | "daily" | "weekly";

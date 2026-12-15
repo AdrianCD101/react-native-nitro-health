@@ -1,92 +1,92 @@
-import { mockNitroHealth } from './support/mockNitroHealth'
+import { mockNitroHealth } from "./support/mockNitroHealth";
 
-jest.mock('react-native-nitro-modules', () => ({
+jest.mock("react-native-nitro-modules", () => ({
   NitroModules: {
     createHybridObject: jest.fn(() => mockNitroHealth),
   },
-}))
+}));
 
-import { NitroHealth } from 'react-native-nitro-health'
+import { NitroHealth } from "react-native-nitro-health";
 
-const sessionStart = new Date('2026-01-11T03:00:00.000Z')
+const sessionStart = new Date("2026-01-11T03:00:00.000Z");
 
-const sessionEnd = new Date('2026-01-11T11:30:00.000Z')
+const sessionEnd = new Date("2026-01-11T11:30:00.000Z");
 
-describe('NitroHealth sleep session save contract', () => {
+describe("NitroHealth sleep session save contract", () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it('maps and chronologically sorts a sleep session without mutating the input', async () => {
+  it("maps and chronologically sorts a sleep session without mutating the input", async () => {
     const laterStage = {
-      startDate: new Date('2026-01-11T06:30:00.000Z'),
-      endDate: new Date('2026-01-11T08:00:00.000Z'),
-      stage: 'asleepDeep' as const,
-    }
+      startDate: new Date("2026-01-11T06:30:00.000Z"),
+      endDate: new Date("2026-01-11T08:00:00.000Z"),
+      stage: "asleepDeep" as const,
+    };
 
     const earlierStage = {
-      startDate: new Date('2026-01-11T04:00:00.000Z'),
-      endDate: new Date('2026-01-11T06:30:00.000Z'),
-      stage: 'asleepCore' as const,
-    }
+      startDate: new Date("2026-01-11T04:00:00.000Z"),
+      endDate: new Date("2026-01-11T06:30:00.000Z"),
+      stage: "asleepCore" as const,
+    };
 
-    const stages = [laterStage, earlierStage]
+    const stages = [laterStage, earlierStage];
     mockNitroHealth.saveSleepSessions.mockResolvedValueOnce({
-      storedRecordingMethods: ['manual'],
-    })
+      storedRecordingMethods: ["manual"],
+    });
 
     await expect(
       NitroHealth.saveSleepSessions([
         {
           startDate: sessionStart,
           endDate: sessionEnd,
-          timeZone: 'America/New_York',
-          device: { type: 'watch', manufacturer: 'Example', model: 'Sleep Watch' },
-          recordingMethod: 'automatically-recorded',
-          sync: { id: 'night-2026-01-11', version: 2 },
-          metadata: { android: { title: 'Night sleep', notes: 'travel day' } },
+          timeZone: "America/New_York",
+          device: { type: "watch", manufacturer: "Example", model: "Sleep Watch" },
+          recordingMethod: "automatically-recorded",
+          sync: { id: "night-2026-01-11", version: 2 },
+          metadata: { android: { title: "Night sleep", notes: "travel day" } },
           stages,
         },
-      ])
-    ).resolves.toEqual({ status: 'completed', storedRecordingMethods: ['manual'] })
+      ]),
+    ).resolves.toEqual({ status: "completed", storedRecordingMethods: ["manual"] });
 
-    expect(stages).toEqual([laterStage, earlierStage])
+    expect(stages).toEqual([laterStage, earlierStage]);
     expect(mockNitroHealth.saveSleepSessions).toHaveBeenCalledWith([
       {
         startTimeMs: sessionStart.getTime(),
         endTimeMs: sessionEnd.getTime(),
         writeMetadata: {
           provenance: {
-            deviceType: 'watch',
-            deviceManufacturer: 'Example',
-            deviceModel: 'Sleep Watch',
-            recordingMethod: 'automaticallyRecorded',
+            deviceType: "watch",
+            deviceManufacturer: "Example",
+            deviceModel: "Sleep Watch",
+            recordingMethod: "automaticallyRecorded",
           },
-          sync: { id: 'night-2026-01-11', version: 2 },
-          timeZone: 'America/New_York',
+          sync: { id: "night-2026-01-11", version: 2 },
+          timeZone: "America/New_York",
         },
-        androidTitle: 'Night sleep',
-        androidNotes: 'travel day',
+        androidTitle: "Night sleep",
+        androidNotes: "travel day",
         stages: [
           {
             startTimeMs: earlierStage.startDate.getTime(),
             endTimeMs: earlierStage.endDate.getTime(),
-            stage: 'asleepCore',
+            stage: "asleepCore",
           },
           {
             startTimeMs: laterStage.startDate.getTime(),
             endTimeMs: laterStage.endDate.getTime(),
-            stage: 'asleepDeep',
+            stage: "asleepDeep",
           },
         ],
       },
-    ])
-  })
+    ]);
+  });
 
-  it('accepts stage-less sessions and adjacent stages', async () => {
+  it("accepts stage-less sessions and adjacent stages", async () => {
     mockNitroHealth.saveSleepSessions.mockResolvedValueOnce({
-      storedRecordingMethods: ['unknown', 'unknown'],
-    })
+      storedRecordingMethods: ["unknown", "unknown"],
+    });
 
     await NitroHealth.saveSleepSessions([
       { startDate: sessionStart, endDate: sessionEnd },
@@ -96,48 +96,28 @@ describe('NitroHealth sleep session save contract', () => {
         stages: [
           {
             startDate: sessionStart,
-            endDate: new Date('2026-01-11T06:00:00.000Z'),
-            stage: 'asleep',
+            endDate: new Date("2026-01-11T06:00:00.000Z"),
+            stage: "asleep",
           },
           {
-            startDate: new Date('2026-01-11T06:00:00.000Z'),
+            startDate: new Date("2026-01-11T06:00:00.000Z"),
             endDate: sessionEnd,
-            stage: 'awake',
+            stage: "awake",
           },
         ],
       },
-    ])
+    ]);
 
-    expect(mockNitroHealth.saveSleepSessions).toHaveBeenCalledTimes(1)
-  })
+    expect(mockNitroHealth.saveSleepSessions).toHaveBeenCalledTimes(1);
+  });
 
-  it('rejects invalid session and stage intervals before crossing native', async () => {
+  it("rejects invalid session and stage intervals before crossing native", async () => {
     await expect(NitroHealth.saveSleepSessions([])).rejects.toThrow(
-      'At least one sleep session is required'
-    )
+      "At least one sleep session is required",
+    );
     await expect(
-      NitroHealth.saveSleepSessions([{ startDate: sessionEnd, endDate: sessionStart }])
-    ).rejects.toThrow('sessions[0]: startDate must be before endDate')
-    await expect(
-      NitroHealth.saveSleepSessions([
-        {
-          startDate: sessionStart,
-          endDate: sessionEnd,
-          stages: [
-            {
-              startDate: new Date('2026-01-11T02:59:00.000Z'),
-              endDate: new Date('2026-01-11T04:00:00.000Z'),
-              stage: 'asleep',
-            },
-          ],
-        },
-      ])
-    ).rejects.toThrow('sessions[0].stages[0]: interval must be contained')
-
-    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled()
-  })
-
-  it('rejects overlapping stages and non-portable stage values', async () => {
+      NitroHealth.saveSleepSessions([{ startDate: sessionEnd, endDate: sessionStart }]),
+    ).rejects.toThrow("sessions[0]: startDate must be before endDate");
     await expect(
       NitroHealth.saveSleepSessions([
         {
@@ -145,19 +125,39 @@ describe('NitroHealth sleep session save contract', () => {
           endDate: sessionEnd,
           stages: [
             {
-              startDate: new Date('2026-01-11T04:00:00.000Z'),
-              endDate: new Date('2026-01-11T06:00:00.000Z'),
-              stage: 'asleep',
-            },
-            {
-              startDate: new Date('2026-01-11T05:00:00.000Z'),
-              endDate: new Date('2026-01-11T07:00:00.000Z'),
-              stage: 'asleepCore',
+              startDate: new Date("2026-01-11T02:59:00.000Z"),
+              endDate: new Date("2026-01-11T04:00:00.000Z"),
+              stage: "asleep",
             },
           ],
         },
-      ])
-    ).rejects.toThrow('sessions[0].stages[1]: interval overlaps sessions[0].stages[0]')
+      ]),
+    ).rejects.toThrow("sessions[0].stages[0]: interval must be contained");
+
+    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled();
+  });
+
+  it("rejects overlapping stages and non-portable stage values", async () => {
+    await expect(
+      NitroHealth.saveSleepSessions([
+        {
+          startDate: sessionStart,
+          endDate: sessionEnd,
+          stages: [
+            {
+              startDate: new Date("2026-01-11T04:00:00.000Z"),
+              endDate: new Date("2026-01-11T06:00:00.000Z"),
+              stage: "asleep",
+            },
+            {
+              startDate: new Date("2026-01-11T05:00:00.000Z"),
+              endDate: new Date("2026-01-11T07:00:00.000Z"),
+              stage: "asleepCore",
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow("sessions[0].stages[1]: interval overlaps sessions[0].stages[0]");
 
     await expect(
       NitroHealth.saveSleepSessions([
@@ -168,73 +168,74 @@ describe('NitroHealth sleep session save contract', () => {
             {
               startDate: sessionStart,
               endDate: sessionEnd,
-              stage: 'outOfBed',
+              // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+              stage: "outOfBed",
             },
           ],
-        } as never,
-      ])
-    ).rejects.toThrow('stage must be awake, asleep, asleepCore, asleepDeep, or asleepREM')
-  })
+        },
+      ]),
+    ).rejects.toThrow("stage must be awake, asleep, asleepCore, asleepDeep, or asleepREM");
+  });
 
-  it('rejects unsupported or blank platform metadata before crossing native', async () => {
+  it("rejects unsupported or blank platform metadata before crossing native", async () => {
     await expect(
       NitroHealth.saveSleepSessions([
         {
           startDate: sessionStart,
           endDate: sessionEnd,
-          metadata: { android: { title: '  ' } },
+          metadata: { android: { title: "  " } },
         },
-      ])
+      ]),
     ).rejects.toThrow(
-      'sessions[0]: metadata.android.title must be a non-empty string when provided'
-    )
+      "sessions[0]: metadata.android.title must be a non-empty string when provided",
+    );
     await expect(
       NitroHealth.saveSleepSessions([
         {
           startDate: sessionStart,
           endDate: sessionEnd,
-          metadata: { ios: { title: 'nope' } } as never,
+          // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+          metadata: { ios: { title: "nope" } },
         },
-      ])
-    ).rejects.toThrow('sessions[0]: metadata.ios is unsupported')
+      ]),
+    ).rejects.toThrow("sessions[0]: metadata.ios is unsupported");
 
-    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled()
-  })
+    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled();
+  });
 
-  it('rejects duplicate sync ids across sessions before crossing native', async () => {
+  it("rejects duplicate sync ids across sessions before crossing native", async () => {
     await expect(
       NitroHealth.saveSleepSessions([
-        { startDate: sessionStart, endDate: sessionEnd, sync: { id: 'night-1', version: 1 } },
-        { startDate: sessionStart, endDate: sessionEnd, sync: { id: 'night-1', version: 1 } },
-      ])
-    ).rejects.toThrow('samples[1]: sync.id duplicates samples[0].sync.id within this save call')
+        { startDate: sessionStart, endDate: sessionEnd, sync: { id: "night-1", version: 1 } },
+        { startDate: sessionStart, endDate: sessionEnd, sync: { id: "night-1", version: 1 } },
+      ]),
+    ).rejects.toThrow("samples[1]: sync.id duplicates samples[0].sync.id within this save call");
 
-    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled()
-  })
+    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled();
+  });
 
-  it('rejects invalid time-zone values before crossing native', async () => {
-    for (const timeZone of ['', '  ', 42]) {
+  it("rejects invalid time-zone values before crossing native", async () => {
+    for (const timeZone of ["", "  ", 42]) {
       await expect(
-        NitroHealth.saveSleepSessions([
-          { startDate: sessionStart, endDate: sessionEnd, timeZone: timeZone as never },
-        ])
-      ).rejects.toThrow('timeZone must be a non-empty IANA time-zone identifier')
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+        NitroHealth.saveSleepSessions([{ startDate: sessionStart, endDate: sessionEnd, timeZone }]),
+      ).rejects.toThrow("timeZone must be a non-empty IANA time-zone identifier");
     }
 
-    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled()
-  })
+    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled();
+  });
 
-  it('reports the session path for invalid device provenance', async () => {
+  it("reports the session path for invalid device provenance", async () => {
     await expect(
       NitroHealth.saveSleepSessions([
         {
           startDate: sessionStart,
           endDate: sessionEnd,
-          device: { model: '' },
+          device: { model: "" },
         },
-      ])
-    ).rejects.toThrow('sessions[0]: device.model must be a non-empty string')
+      ]),
+    ).rejects.toThrow("sessions[0]: device.model must be a non-empty string");
 
-    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled()
-  })
-})
+    expect(mockNitroHealth.saveSleepSessions).not.toHaveBeenCalled();
+  });
+});

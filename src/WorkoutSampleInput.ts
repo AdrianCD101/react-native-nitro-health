@@ -1,18 +1,18 @@
-import type { HealthWriteMetadataInput } from './HealthWriteMetadataInput'
-import type { HealthDeviceInfo } from './HealthDeviceInfo'
-import type { WritableWorkoutActivityType } from './WritableWorkoutActivityType'
+import type { HealthDeviceInfo } from "./HealthDeviceInfo";
+import type { HealthWriteMetadataInput } from "./HealthWriteMetadataInput";
+import type { WritableWorkoutActivityType } from "./WritableWorkoutActivityType";
 
 /** Completed workout accepted by {@linkcode NitroHealth.saveWorkout}. */
 export interface WorkoutSampleInput extends HealthWriteMetadataInput {
   /** Physical device asserted as having generated this workout. */
-  device?: HealthDeviceInfo
+  device?: HealthDeviceInfo;
 
   /** Start of the workout. */
-  startDate: Date
+  startDate: Date;
   /** End of the workout. */
-  endDate: Date
+  endDate: Date;
   /** Portable workout activity recorded during the interval. */
-  activityType: WritableWorkoutActivityType
+  activityType: WritableWorkoutActivityType;
   /** Optional user-visible label, stored using the closest native workout metadata. */
-  displayName?: string
+  displayName?: string;
 }

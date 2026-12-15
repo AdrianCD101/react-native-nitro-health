@@ -1,9 +1,9 @@
-import type { NativeHealthRecordingMethod } from './NativeHealthRecordingMethod'
+import type { NativeHealthRecordingMethod } from "./NativeHealthRecordingMethod";
 
-export type NativeDistanceScope = 'walkingRunning' | 'activityUnspecified'
+export type NativeDistanceScope = "walkingRunning" | "activityUnspecified";
 
 /** Native result from writing walking/running distance. */
 export interface NativeDistanceWriteResult {
-  storedScope: NativeDistanceScope
-  storedRecordingMethods: NativeHealthRecordingMethod[]
+  storedScope: NativeDistanceScope;
+  storedRecordingMethods: Array<NativeHealthRecordingMethod>;
 }

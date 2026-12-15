@@ -1,20 +1,20 @@
 /** Physical identity of one independently deletable native health record. */
 export interface HealthRecordIdentity {
   /** Identifies an independently deletable native record. */
-  kind: 'record'
+  kind: "record";
   /** Native record identifier. */
-  id: string
+  id: string;
 }
 
 /** Physical identity of a reading or stage owned by a parent native record. */
 export interface HealthRecordChildIdentity {
   /** Identifies a child that cannot be deleted independently. */
-  kind: 'record-child'
+  kind: "record-child";
   /** Returned child identifier. It may be synthetic and unstable. */
-  id: string
+  id: string;
   /** Independently deletable parent record. */
-  record: HealthRecordIdentity
+  record: HealthRecordIdentity;
 }
 
 /** Physical native identity returned by raw reads and change tracking. */
-export type HealthSampleIdentity = HealthRecordIdentity | HealthRecordChildIdentity
+export type HealthSampleIdentity = HealthRecordIdentity | HealthRecordChildIdentity;

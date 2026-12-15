@@ -1,19 +1,19 @@
-import type { HealthAvailability } from './HealthAvailability'
-import type { HealthPermissionStatusEntry } from './HealthPermissionStatusEntry'
+import type { HealthAvailability } from "./HealthAvailability";
+import type { HealthPermissionStatusEntry } from "./HealthPermissionStatusEntry";
 
 /** Result returned by {@linkcode NitroHealth.getPermissionStatuses}. */
 export type HealthPermissionStatusResult =
   | {
       /** The health service was available for permission inspection. */
-      status: 'available'
+      status: "available";
       /** One status for each requested permission, preserving input order. */
-      statuses: HealthPermissionStatusEntry[]
+      statuses: Array<HealthPermissionStatusEntry>;
     }
   | {
       /** The health service was unavailable. */
-      status: 'unavailable'
+      status: "unavailable";
       /** Current unavailable health-service state. */
-      availability: Exclude<HealthAvailability, { status: 'available' }>
+      availability: Exclude<HealthAvailability, { status: "available" }>;
       /** Requested permissions, each marked `unverifiable`. */
-      statuses: Array<HealthPermissionStatusEntry & { status: 'unverifiable' }>
-    }
+      statuses: Array<HealthPermissionStatusEntry & { status: "unverifiable" }>;
+    };
