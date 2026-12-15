@@ -85,6 +85,91 @@ function validateNonEmpty(values, message) {
   return !Array.isArray(values) || values.length === 0 ? new Error(message) : undefined;
 }
 
+const permissionKey = (permission) => `${permission.accessType}:${permission.dataType}`;
+
+function validated(permissions) {
+  const validationError = validatePermissions(permissions);
+
+  if (validationError !== undefined) {
+    throw validationError;
+  }
+
+  return permissions;
+}
+
+function throwObserverHasNoHealthConnect() {
+  throw new Error(
+    "The observer profile has no Health Connect permission state; use the polling profile",
+  );
+}
+
+function createHealthConnectState(profileName, permissionOptions) {
+  if (profileName === "observer") {
+    if (permissionOptions !== undefined) {
+      throw new Error("permissions options apply to the polling and unavailable profiles");
+    }
+
+    return {
+      handle: {
+        getGranted: throwObserverHasNoHealthConnect,
+        grant: throwObserverHasNoHealthConnect,
+        revoke: throwObserverHasNoHealthConnect,
+        closeApp: throwObserverHasNoHealthConnect,
+      },
+    };
+  }
+
+  const { allows = () => true, revocation = "completed" } = permissionOptions || {};
+  const granted = new Map();
+  let isRevocationScheduled = false;
+
+  const grant = (permission) => {
+    granted.set(permissionKey(permission), {
+      accessType: permission.accessType,
+      dataType: permission.dataType,
+    });
+  };
+
+  return {
+    isGranted: (permission) => granted.has(permissionKey(permission)),
+    handle: {
+      getGranted: () => Array.from(granted.values(), (permission) => ({ ...permission })),
+      grant: (permissions) => {
+        for (const permission of validated(permissions)) {
+          grant(permission);
+        }
+      },
+      revoke: (permissions) => {
+        for (const permission of validated(permissions)) {
+          granted.delete(permissionKey(permission));
+        }
+      },
+      closeApp: () => {
+        if (isRevocationScheduled) {
+          granted.clear();
+          isRevocationScheduled = false;
+        }
+      },
+    },
+    revokeAll: () => {
+      if (revocation === "scheduled") {
+        isRevocationScheduled = true;
+      } else {
+        granted.clear();
+      }
+
+      return revocation;
+    },
+    answerPermissionSheet: (permissions) => {
+      for (const permission of permissions) {
+        if (!granted.has(permissionKey(permission)) && allows(permission)) {
+          grant(permission);
+        }
+      }
+    },
+  };
+}
+
 const writableDataTypes = [
   "steps",
   "distance",
@@ -192,6 +277,7 @@ function createNitroHealthMock(options = {}) {
   const profile = createProfile(profileName);
   const storedSamples = Object.fromEntries(writableDataTypes.map((dataType) => [dataType, []]));
   const identityCounters = Object.fromEntries(writableDataTypes.map((dataType) => [dataType, 0]));
+  const healthConnect = createHealthConnectState(profileName, options.permissions);
   const currentAvailability = () => mock.getAvailability();
 
   const unavailableAvailability = () => {
@@ -208,6 +294,14 @@ function createNitroHealthMock(options = {}) {
     return Promise.resolve(value);
   };
 
+  const permissionStatus = (permission) => {
+    if (profileName === "observer") {
+      return permission.accessType === "read" ? "unverifiable" : "notDetermined";
+    }
+
+    return healthConnect.isGranted(permission) ? "granted" : "notGranted";
+  };
+
   const getPermissionStatusResult = (permissions) => {
     const validationError = validatePermissions(permissions);
 
@@ -218,13 +312,7 @@ function createNitroHealthMock(options = {}) {
 
     const statuses = permissions.map((permission) => ({
       permission,
-      status:
-        availability !== undefined ||
-        (profileName === "observer" && permission.accessType === "read")
-          ? "unverifiable"
-          : profileName === "observer"
-            ? "notDetermined"
-            : "notGranted",
+      status: availability === undefined ? permissionStatus(permission) : "unverifiable",
     }));
 
     if (availability !== undefined) {
@@ -397,6 +485,7 @@ function createNitroHealthMock(options = {}) {
 
   const mock = {
     ownOrigin: { ...mockOrigin },
+    healthConnect: healthConnect.handle,
     getAvailability: createMockFunction(() => profile.availability),
     performAvailabilityRecovery: createMockFunction(() =>
       Promise.resolve({ status: "unavailable", reason: "no-recovery-action" }),
@@ -461,7 +550,7 @@ function createNitroHealthMock(options = {}) {
         });
       }
 
-      return Promise.resolve({ status: "completed" });
+      return Promise.resolve({ status: healthConnect.revokeAll() });
     }),
     configureBackgroundChanges: createMockFunction((configuration) => {
       if (!Array.isArray(configuration?.dataTypes) || configuration.dataTypes.length === 0) {
@@ -698,13 +787,19 @@ function createNitroHealthMock(options = {}) {
     ),
     getPermissionStatuses: createMockFunction(getPermissionStatusResult),
     requestAuthorization: createMockFunction(async (permissions) => {
-      const result = await getPermissionStatusResult(permissions);
+      const current = await getPermissionStatusResult(permissions);
 
-      if (result.status === "unavailable") {
-        return result;
+      if (current.status === "unavailable") {
+        return current;
       }
 
-      return { status: "completed", statuses: result.statuses };
+      if (profileName !== "observer") {
+        healthConnect.answerPermissionSheet(permissions);
+      }
+
+      const { statuses } = await getPermissionStatusResult(permissions);
+
+      return { status: "completed", statuses };
     }),
   };
 
