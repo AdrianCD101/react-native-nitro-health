@@ -6,36 +6,28 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
 internal class PermissionRequestCoordinator(
-    private val launchTimeoutMs: Long = DEFAULT_LAUNCH_TIMEOUT_MS,
-    private val createRequestId: () -> String = { UUID.randomUUID().toString() }
+    private val launchTimeoutMs: Long = DEFAULT_LAUNCH_TIMEOUT_MS
 ) {
     private val requestMutex = Mutex()
     @Volatile
     private var pendingRequest: PendingPermissionRequest? = null
 
     fun markStarted(requestId: String?): Boolean {
-        val request = pendingRequest
-        if (requestId == null || request?.id != requestId) {
-            return false
-        }
+        val request = matchingPendingRequest(requestId) ?: return false
         request.started.complete(Unit)
         return true
     }
 
     fun completeRequest(requestId: String?, grantedPermissions: Set<String>) {
-        val request = pendingRequest
-        if (requestId != null && request?.id == requestId) {
-            request.started.complete(Unit)
-            request.result.complete(grantedPermissions)
-        }
+        val request = matchingPendingRequest(requestId) ?: return
+        request.started.complete(Unit)
+        request.result.complete(grantedPermissions)
     }
 
-    fun failRequest(requestId: String, error: Exception) {
-        val request = pendingRequest
-        if (request?.id == requestId) {
-            request.started.complete(Unit)
-            request.result.completeExceptionally(error)
-        }
+    fun failRequest(requestId: String?, error: Exception) {
+        val request = matchingPendingRequest(requestId) ?: return
+        request.started.complete(Unit)
+        request.result.completeExceptionally(error)
     }
 
     suspend fun requestPermissions(
@@ -49,7 +41,7 @@ internal class PermissionRequestCoordinator(
                 return@withLock requestedPermissions
             }
 
-            val request = PendingPermissionRequest(id = createRequestId())
+            val request = PendingPermissionRequest(id = UUID.randomUUID().toString())
             pendingRequest = request
             try {
                 launchPrompt(request.id, missingPermissions)
@@ -69,6 +61,14 @@ internal class PermissionRequestCoordinator(
                 }
             }
         }
+    }
+
+    private fun matchingPendingRequest(requestId: String?): PendingPermissionRequest? {
+        val request = pendingRequest
+        if (requestId == null || request?.id != requestId) {
+            return null
+        }
+        return request
     }
 
     companion object {

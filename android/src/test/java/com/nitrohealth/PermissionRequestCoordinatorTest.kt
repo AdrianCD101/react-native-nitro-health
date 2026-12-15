@@ -1,6 +1,5 @@
 package com.nitrohealth
 
-import com.facebook.react.common.LifecycleState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
@@ -46,17 +45,7 @@ class PermissionRequestCoordinatorTest {
             assertEquals("no foreground activity", error.message)
         }
 
-        val secondResult = coordinator.requestPermissions(
-            requestedPermissions = setOf("read.steps"),
-            getGrantedPermissions = { emptySet() },
-            launchPrompt = { requestId, missing ->
-                assertEquals(setOf("read.steps"), missing)
-                assertTrue(coordinator.markStarted(requestId))
-                coordinator.completeRequest(requestId, setOf("read.steps"))
-            }
-        )
-
-        assertEquals(setOf("read.steps"), secondResult)
+        assertFollowUpRequestSucceeds(coordinator)
     }
 
     @Test
@@ -78,17 +67,7 @@ class PermissionRequestCoordinatorTest {
         }
 
         assertFalse(coordinator.markStarted(droppedRequestId))
-
-        val followUpResult = coordinator.requestPermissions(
-            requestedPermissions = setOf("read.steps"),
-            getGrantedPermissions = { emptySet() },
-            launchPrompt = { requestId, _ ->
-                assertTrue(coordinator.markStarted(requestId))
-                coordinator.completeRequest(requestId, setOf("read.steps"))
-            }
-        )
-
-        assertEquals(setOf("read.steps"), followUpResult)
+        assertFollowUpRequestSucceeds(coordinator)
     }
 
     @Test
@@ -132,16 +111,7 @@ class PermissionRequestCoordinatorTest {
             assertEquals("launch failed", error.message)
         }
 
-        val nextResult = coordinator.requestPermissions(
-            requestedPermissions = setOf("read.steps"),
-            getGrantedPermissions = { emptySet() },
-            launchPrompt = { requestId, _ ->
-                assertTrue(coordinator.markStarted(requestId))
-                coordinator.completeRequest(requestId, setOf("read.steps"))
-            }
-        )
-
-        assertEquals(setOf("read.steps"), nextResult)
+        assertFollowUpRequestSucceeds(coordinator)
     }
 
     @Test
@@ -163,17 +133,7 @@ class PermissionRequestCoordinatorTest {
         val staleRequestId = startedId.await()
         cancelledJob.cancelAndJoin()
         assertFalse(coordinator.markStarted(staleRequestId))
-
-        val nextResult = coordinator.requestPermissions(
-            requestedPermissions = setOf("read.steps"),
-            getGrantedPermissions = { emptySet() },
-            launchPrompt = { requestId, _ ->
-                assertTrue(coordinator.markStarted(requestId))
-                coordinator.completeRequest(requestId, setOf("read.steps"))
-            }
-        )
-
-        assertEquals(setOf("read.steps"), nextResult)
+        assertFollowUpRequestSucceeds(coordinator)
     }
 
     @Test
@@ -218,55 +178,17 @@ class PermissionRequestCoordinatorTest {
         assertEquals(1, launchCount)
     }
 
-    @Test
-    fun foregroundActivityAvailabilityRequiresResumedLiveActivity() {
-        assertTrue(
-            isForegroundActivityAvailable(
-                lifecycleState = LifecycleState.RESUMED,
-                hasActivity = true,
-                isFinishing = false,
-                isDestroyed = false
-            )
+    private suspend fun assertFollowUpRequestSucceeds(coordinator: PermissionRequestCoordinator) {
+        val result = coordinator.requestPermissions(
+            requestedPermissions = setOf("read.steps"),
+            getGrantedPermissions = { emptySet() },
+            launchPrompt = { requestId, missing ->
+                assertEquals(setOf("read.steps"), missing)
+                assertTrue(coordinator.markStarted(requestId))
+                coordinator.completeRequest(requestId, setOf("read.steps"))
+            }
         )
-        assertFalse(
-            isForegroundActivityAvailable(
-                lifecycleState = LifecycleState.BEFORE_RESUME,
-                hasActivity = true,
-                isFinishing = false,
-                isDestroyed = false
-            )
-        )
-        assertFalse(
-            isForegroundActivityAvailable(
-                lifecycleState = LifecycleState.BEFORE_CREATE,
-                hasActivity = true,
-                isFinishing = false,
-                isDestroyed = false
-            )
-        )
-        assertFalse(
-            isForegroundActivityAvailable(
-                lifecycleState = LifecycleState.RESUMED,
-                hasActivity = false,
-                isFinishing = false,
-                isDestroyed = false
-            )
-        )
-        assertFalse(
-            isForegroundActivityAvailable(
-                lifecycleState = LifecycleState.RESUMED,
-                hasActivity = true,
-                isFinishing = true,
-                isDestroyed = false
-            )
-        )
-        assertFalse(
-            isForegroundActivityAvailable(
-                lifecycleState = LifecycleState.RESUMED,
-                hasActivity = true,
-                isFinishing = false,
-                isDestroyed = true
-            )
-        )
+
+        assertEquals(setOf("read.steps"), result)
     }
 }

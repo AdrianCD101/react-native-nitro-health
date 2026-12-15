@@ -13,10 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class NitroHealthPermissionActivity : ComponentActivity() {
-    private var pendingResult: Set<String>? = null
-    private var hasCompletedResult = false
-    private var hostResumeContext: ReactApplicationContext? = null
-    private var hostResumeListener: LifecycleEventListener? = null
+    private var state: PermissionActivityState = PermissionActivityState.AwaitingPrompt
 
     private val requestPermissions = registerForActivityResult(
         HealthPermissionsRequestContract()
@@ -39,7 +36,7 @@ class NitroHealthPermissionActivity : ComponentActivity() {
 
         val permissions = intent.getStringArrayListExtra(EXTRA_PERMISSIONS)?.toSet().orEmpty()
         if (permissions.isEmpty()) {
-            finishRequestWithResult(emptySet())
+            complete(emptySet())
             finish()
             return
         }
@@ -47,8 +44,7 @@ class NitroHealthPermissionActivity : ComponentActivity() {
         try {
             requestPermissions.launch(permissions)
         } catch (error: Exception) {
-            clearHostResumeListener()
-            hasCompletedResult = true
+            state = PermissionActivityState.Completed
             coordinator.failRequest(requestId, error)
             finish()
         }
@@ -56,24 +52,24 @@ class NitroHealthPermissionActivity : ComponentActivity() {
 
     override fun onStop() {
         if (isFinishing) {
-            finishRequestWithResult(pendingResult ?: emptySet())
+            completeWithCurrentResult()
         }
         super.onStop()
     }
 
     override fun onDestroy() {
-        clearHostResumeListener()
         if (isFinishing) {
-            finishRequestWithResult(pendingResult ?: emptySet())
+            completeWithCurrentResult()
+        } else {
+            clearHostResumeListener()
         }
         super.onDestroy()
     }
 
     private fun deliverResultAndFinish(grantedPermissions: Set<String>) {
-        pendingResult = grantedPermissions
         val reactContext = NitroModules.applicationContext
         if (reactContext == null || reactContext.lifecycleState == LifecycleState.RESUMED) {
-            finishRequestWithResult(grantedPermissions)
+            complete(grantedPermissions)
             finish()
             return
         }
@@ -82,37 +78,48 @@ class NitroHealthPermissionActivity : ComponentActivity() {
         // LifecycleState.RESUMED; onStop/onDestroy still complete if the app leaves the foreground.
         val listener = object : LifecycleEventListener {
             override fun onHostResume() {
-                finishRequestWithResult(pendingResult ?: emptySet())
+                complete(grantedPermissions)
             }
 
             override fun onHostPause() = Unit
 
             override fun onHostDestroy() {
-                finishRequestWithResult(pendingResult ?: emptySet())
+                complete(grantedPermissions)
             }
         }
-        hostResumeContext = reactContext
-        hostResumeListener = listener
+        state = PermissionActivityState.WaitingForHostResume(
+            result = grantedPermissions,
+            unregisterListener = { reactContext.removeLifecycleEventListener(listener) }
+        )
         reactContext.addLifecycleEventListener(listener)
         finish()
     }
 
-    private fun finishRequestWithResult(result: Set<String>) {
-        clearHostResumeListener()
-        if (hasCompletedResult) {
+    private fun completeWithCurrentResult() {
+        when (val current = state) {
+            PermissionActivityState.AwaitingPrompt -> complete(emptySet())
+            is PermissionActivityState.WaitingForHostResume -> complete(current.result)
+            PermissionActivityState.Completed -> Unit
+        }
+    }
+
+    private fun complete(result: Set<String>) {
+        val previous = state
+        if (previous is PermissionActivityState.Completed) {
             return
         }
-        hasCompletedResult = true
-        pendingResult = null
+        state = PermissionActivityState.Completed
+        if (previous is PermissionActivityState.WaitingForHostResume) {
+            previous.unregisterListener()
+        }
         coordinator.completeRequest(requestId(), result)
     }
 
     private fun clearHostResumeListener() {
-        val listener = hostResumeListener ?: return
-        val context = hostResumeContext
-        hostResumeListener = null
-        hostResumeContext = null
-        context?.removeLifecycleEventListener(listener)
+        val current = state
+        if (current is PermissionActivityState.WaitingForHostResume) {
+            current.unregisterListener()
+        }
     }
 
     private fun requestId(): String? = intent.getStringExtra(EXTRA_REQUEST_ID)
