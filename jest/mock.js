@@ -288,12 +288,308 @@ const makeBodyMassFields = (sample) => {
   return { startDate: date, endDate: date, kilograms };
 };
 
+const statisticsMetricsByDataType = {
+  steps: ["sum"],
+  distance: ["sum"],
+  activeEnergyBurned: ["sum"],
+  basalEnergyBurned: ["sum"],
+  totalEnergyBurned: ["sum"],
+  hydration: ["sum"],
+  floorsClimbed: ["sum"],
+  heartRate: ["avg", "min", "max"],
+  restingHeartRate: ["avg", "min", "max"],
+  height: ["avg", "min", "max"],
+  bodyMass: ["avg", "min", "max"],
+  sleep: ["duration"],
+  workout: ["duration"],
+  nutritionEnergyConsumed: ["sum"],
+  nutritionProtein: ["sum"],
+  nutritionTotalCarbohydrate: ["sum"],
+  nutritionTotalFat: ["sum"],
+  nutritionDietaryFiber: ["sum"],
+  nutritionSugar: ["sum"],
+  nutritionSodium: ["sum"],
+};
+
+const statisticsMetrics = new Set(Object.values(statisticsMetricsByDataType).flat());
+const statisticsBuckets = new Set(["hour", "day", "week", "month"]);
+
+function queryTimeMs(value, name) {
+  const timeMs = typeof value?.getTime === "function" ? value.getTime() : Number.NaN;
+
+  if (!Number.isFinite(timeMs)) {
+    throw new Error(`A valid ${name} is required`);
+  }
+
+  return timeMs;
+}
+
+function makeStatisticsRange(query) {
+  const startMs = queryTimeMs(query.startDate, "startDate");
+  const endMs = queryTimeMs(query.endDate, "endDate");
+
+  if (startMs >= endMs) {
+    throw new Error("startDate must be before endDate");
+  }
+
+  if (!statisticsBuckets.has(query.bucket)) {
+    throw new Error("bucket must be one of: hour, day, week, month");
+  }
+
+  return { startMs, endMs };
+}
+
+function makeStatisticsMetrics(dataType, metrics) {
+  if (!Array.isArray(metrics) || metrics.length === 0) {
+    throw new Error("At least one metric is required");
+  }
+
+  const unknownMetric = metrics.find((metric) => !statisticsMetrics.has(metric));
+
+  if (unknownMetric !== undefined) {
+    throw new Error(`Unsupported statistics metric: ${unknownMetric}`);
+  }
+
+  const supportedMetrics = statisticsMetricsByDataType[dataType] || [];
+
+  if (supportedMetrics.length === 0) {
+    throw new Error(`readStatistics does not support the '${dataType}' data type`);
+  }
+
+  const unsupportedMetric = metrics.find((metric) => !supportedMetrics.includes(metric));
+
+  if (unsupportedMetric !== undefined) {
+    throw new Error(
+      `Metric '${unsupportedMetric}' is not supported for '${dataType}' (supported: ${supportedMetrics.join(", ")})`,
+    );
+  }
+
+  return [...new Set(metrics)];
+}
+
+function resolveStatisticsTimeZone(timeZone) {
+  if (timeZone === undefined) {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  }
+
+  if (typeof timeZone !== "string" || timeZone.trim() === "") {
+    throw new Error("timeZone must be a non-empty IANA time-zone identifier");
+  }
+
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone }).resolvedOptions();
+  } catch {
+    throw new Error(
+      `readStatistics: timeZone is not a valid IANA time-zone identifier: ${timeZone}`,
+    );
+  }
+
+  return timeZone;
+}
+
+const statisticsValueFields = {
+  steps: "count",
+  distance: "distanceMeters",
+  activeEnergyBurned: "kilocalories",
+  hydration: "milliliters",
+  floorsClimbed: "floors",
+  heartRate: "bpm",
+  restingHeartRate: "bpm",
+  height: "meters",
+  bodyMass: "kilograms",
+  nutritionEnergyConsumed: "energyKilocalories",
+  nutritionProtein: "proteinGrams",
+  nutritionTotalCarbohydrate: "totalCarbohydrateGrams",
+  nutritionTotalFat: "totalFatGrams",
+  nutritionDietaryFiber: "dietaryFiberGrams",
+  nutritionSugar: "sugarGrams",
+  nutritionSodium: "sodiumMilligrams",
+};
+
+function zonedWallClock(timeMs, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(new Date(timeMs));
+  const part = (type) => Number(parts.find((candidate) => candidate.type === type).value);
+
+  return {
+    year: part("year"),
+    month: part("month") - 1,
+    day: part("day"),
+    hour: part("hour"),
+    minute: part("minute"),
+    second: part("second"),
+    millisecond: new Date(timeMs).getUTCMilliseconds(),
+  };
+}
+
+const wallClockAsUtcMs = (wallClock) =>
+  Date.UTC(
+    wallClock.year,
+    wallClock.month,
+    wallClock.day,
+    wallClock.hour,
+    wallClock.minute,
+    wallClock.second,
+    wallClock.millisecond,
+  );
+
+const zoneOffsetMs = (timeMs, timeZone) =>
+  wallClockAsUtcMs(zonedWallClock(timeMs, timeZone)) - timeMs;
+
+function zonedTimeMs(wallClock, timeZone) {
+  const asUtcMs = wallClockAsUtcMs(wallClock);
+  const guessMs = asUtcMs - zoneOffsetMs(asUtcMs, timeZone);
+
+  return asUtcMs - zoneOffsetMs(guessMs, timeZone);
+}
+
+function nextBucketStartMs(startMs, bucket, timeZone) {
+  if (bucket === "hour") {
+    return startMs + 3_600_000;
+  }
+
+  const wallClock = zonedWallClock(startMs, timeZone);
+
+  if (bucket === "month") {
+    const lastDayOfNextMonth = new Date(
+      Date.UTC(wallClock.year, wallClock.month + 2, 0),
+    ).getUTCDate();
+
+    return zonedTimeMs(
+      {
+        ...wallClock,
+        month: wallClock.month + 1,
+        day: Math.min(wallClock.day, lastDayOfNextMonth),
+      },
+      timeZone,
+    );
+  }
+
+  return zonedTimeMs({ ...wallClock, day: wallClock.day + (bucket === "week" ? 7 : 1) }, timeZone);
+}
+
+// Mirrors the native collection queries: buckets anchor at the query start and the last one
+// is cut at the query end.
+function enumerateStatisticsBuckets(startMs, endMs, bucket, timeZone) {
+  const buckets = [];
+  let bucketStartMs = startMs;
+
+  while (bucketStartMs < endMs) {
+    const nextStartMs = nextBucketStartMs(bucketStartMs, bucket, timeZone);
+    buckets.push({ startMs: bucketStartMs, endMs: Math.min(nextStartMs, endMs) });
+    bucketStartMs = nextStartMs;
+  }
+
+  return buckets;
+}
+
+// Like HealthKit's collection queries, an interval sample counts toward each bucket in
+// proportion to the time it overlaps.
+function shareInBucket(sample, bucket) {
+  const { start, end, instant } = sampleBounds(sample);
+
+  if (instant) {
+    return start >= bucket.startMs && start < bucket.endMs ? 1 : 0;
+  }
+
+  const overlapMs = Math.min(end, bucket.endMs) - Math.max(start, bucket.startMs);
+
+  return overlapMs > 0 ? overlapMs / (end - start) : 0;
+}
+
+function sumInBucket(samples, valueField, bucket) {
+  let sum;
+
+  for (const sample of samples) {
+    const share = shareInBucket(sample, bucket);
+
+    if (share > 0 && typeof sample[valueField] === "number") {
+      sum = (sum ?? 0) + sample[valueField] * share;
+    }
+  }
+
+  return sum;
+}
+
+function pointMetricInBucket(metric, samples, valueField, bucket) {
+  const values = samples
+    .filter((sample) => shareInBucket(sample, bucket) > 0)
+    .map((sample) => sample[valueField]);
+
+  if (values.length === 0) {
+    return undefined;
+  }
+
+  if (metric === "min") {
+    return Math.min(...values);
+  }
+
+  if (metric === "max") {
+    return Math.max(...values);
+  }
+
+  return values.reduce((total, value) => total + value, 0) / values.length;
+}
+
+// Overlapping intervals merge first, so time recorded by several sessions counts once.
+function durationSecondsInBucket(samples, bucket) {
+  const intervals = samples
+    .map((sample) => sampleBounds(sample))
+    .map(({ start, end }) => [Math.max(start, bucket.startMs), Math.min(end, bucket.endMs)])
+    .filter(([start, end]) => end > start)
+    .sort(([left], [right]) => left - right);
+  let totalMs = 0;
+  let mergedEndMs = -Infinity;
+
+  for (const [start, end] of intervals) {
+    totalMs += Math.max(0, end - Math.max(start, mergedEndMs));
+    mergedEndMs = Math.max(mergedEndMs, end);
+  }
+
+  return totalMs === 0 ? undefined : totalMs / 1000;
+}
+
+function metricInBucket(metric, samples, valueField, bucket) {
+  if (metric === "sum") {
+    return sumInBucket(samples, valueField, bucket);
+  }
+
+  if (metric === "duration") {
+    return durationSecondsInBucket(samples, bucket);
+  }
+
+  return pointMetricInBucket(metric, samples, valueField, bucket);
+}
+
+function statisticsInBucket(samples, valueField, metrics, bucket) {
+  const statistics = {};
+
+  for (const metric of metrics) {
+    const value = metricInBucket(metric, samples, valueField, bucket);
+
+    if (value !== undefined) {
+      statistics[metric] = value;
+    }
+  }
+
+  return statistics;
+}
+
 function createNitroHealthMock(options = {}) {
   const profileName = options.profile || "polling";
   const profile = createProfile(profileName);
   const storedSamples = Object.fromEntries(writableDataTypes.map((dataType) => [dataType, []]));
   const identityCounters = Object.fromEntries(writableDataTypes.map((dataType) => [dataType, 0]));
   const permissionState = createPermissionState(profileName, options.permissions);
+  const distanceScope = profileName === "observer" ? "walking-running" : "activity-unspecified";
   const currentAvailability = () => mock.getAvailability();
 
   const unavailableAvailability = () => {
@@ -489,6 +785,38 @@ function createNitroHealthMock(options = {}) {
       : { samples };
   };
 
+  const readStatisticsBuckets = (dataType, query) => {
+    const { startMs, endMs } = makeStatisticsRange(query);
+    const metrics = makeStatisticsMetrics(dataType, query.metrics);
+    const timeZone = resolveStatisticsTimeZone(query.timeZone);
+
+    if (unavailableAvailability() !== undefined) {
+      throw new Error("Health data is not available");
+    }
+
+    const samples = dataType.startsWith("nutrition")
+      ? storedSamples.nutrition
+      : (storedSamples[dataType] ?? []);
+    const valueField = statisticsValueFields[dataType];
+    const scope = dataType === "distance" ? { scope: distanceScope } : {};
+
+    return enumerateStatisticsBuckets(startMs, endMs, query.bucket, timeZone).flatMap((bucket) => {
+      const statistics = statisticsInBucket(samples, valueField, metrics, bucket);
+
+      return Object.keys(statistics).length === 0
+        ? []
+        : [
+            {
+              startDate: new Date(bucket.startMs),
+              endDate: new Date(bucket.endMs),
+              ...statistics,
+              ...scope,
+              timeZone,
+            },
+          ];
+    });
+  };
+
   const readSamples = (dataType, query) => rejectWhenUnavailable(makeSamplePage(dataType, query));
 
   const mock = {
@@ -679,7 +1007,9 @@ function createNitroHealthMock(options = {}) {
     readOxygenSaturation: createMockFunction((query) => readSamples("oxygenSaturation", query)),
     readHeight: createMockFunction((query) => readSamples("height", query)),
     readVo2Max: createMockFunction((query) => readSamples("vo2Max", query)),
-    readStatistics: createMockFunction(() => rejectWhenUnavailable([])),
+    readStatistics: createMockFunction((dataType, query) =>
+      Promise.resolve().then(() => readStatisticsBuckets(dataType, query)),
+    ),
     readSleepSamples: createMockFunction((query) => readSamples("sleep", query)),
     readWorkouts: createMockFunction((query) => readSamples("workout", query)),
     readNutrition: createMockFunction((query) => readSamples("nutrition", query)),
@@ -695,12 +1025,9 @@ function createNitroHealthMock(options = {}) {
           delete fields.sync;
           delete fields.scope;
 
-          return {
-            ...fields,
-            scope: profileName === "observer" ? "walking-running" : "activity-unspecified",
-          };
+          return { ...fields, scope: distanceScope };
         },
-        { storedScope: profileName === "observer" ? "walking-running" : "activity-unspecified" },
+        { storedScope: distanceScope },
       ),
     ),
     saveActiveEnergyBurned: createMockFunction((samples) =>

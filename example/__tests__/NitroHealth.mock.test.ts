@@ -625,3 +625,268 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
     });
   });
 });
+
+describe("NitroHealth Jest mock statistics", () => {
+  const timeZone = "America/New_York";
+
+  beforeEach(() => {
+    resetNitroHealthMock();
+  });
+
+  it("follows daylight saving time and splits a sample across the buckets it spans", async () => {
+    await NitroHealth.saveSteps([
+      {
+        startDate: new Date("2026-03-08T04:30:00.000Z"),
+        endDate: new Date("2026-03-08T05:30:00.000Z"),
+        count: 100,
+      },
+    ]);
+
+    await expect(
+      NitroHealth.readStatistics("steps", {
+        startDate: new Date("2026-03-07T05:00:00.000Z"),
+        endDate: new Date("2026-03-10T04:00:00.000Z"),
+        bucket: "day",
+        metrics: ["sum"],
+        timeZone,
+      }),
+    ).resolves.toEqual([
+      {
+        startDate: new Date("2026-03-07T05:00:00.000Z"),
+        endDate: new Date("2026-03-08T05:00:00.000Z"),
+        sum: 50,
+        timeZone,
+      },
+      {
+        startDate: new Date("2026-03-08T05:00:00.000Z"),
+        endDate: new Date("2026-03-09T04:00:00.000Z"),
+        sum: 50,
+        timeZone,
+      },
+    ]);
+  });
+
+  it("reports avg, min and max of point samples in hour buckets", async () => {
+    await NitroHealth.saveHeartRate([
+      { date: new Date("2026-01-01T10:10:00.000Z"), bpm: 60 },
+      { date: new Date("2026-01-01T10:50:00.000Z"), bpm: 80 },
+      { date: new Date("2026-01-01T12:00:00.000Z"), bpm: 90 },
+    ]);
+
+    await expect(
+      NitroHealth.readStatistics("heartRate", {
+        startDate: new Date("2026-01-01T10:00:00.000Z"),
+        endDate: new Date("2026-01-01T13:00:00.000Z"),
+        bucket: "hour",
+        metrics: ["avg", "min", "max"],
+        timeZone,
+      }),
+    ).resolves.toEqual([
+      {
+        startDate: new Date("2026-01-01T10:00:00.000Z"),
+        endDate: new Date("2026-01-01T11:00:00.000Z"),
+        avg: 70,
+        min: 60,
+        max: 80,
+        timeZone,
+      },
+      {
+        startDate: new Date("2026-01-01T12:00:00.000Z"),
+        endDate: new Date("2026-01-01T13:00:00.000Z"),
+        avg: 90,
+        min: 90,
+        max: 90,
+        timeZone,
+      },
+    ]);
+  });
+
+  it("steps month buckets by calendar month in the query time zone", async () => {
+    await NitroHealth.saveBodyMass([
+      { date: new Date("2026-02-01T12:00:00.000Z"), kilograms: 70 },
+      { date: new Date("2026-02-20T12:00:00.000Z"), kilograms: 72 },
+    ]);
+
+    await expect(
+      NitroHealth.readStatistics("bodyMass", {
+        startDate: new Date("2026-01-15T05:00:00.000Z"),
+        endDate: new Date("2026-03-15T04:00:00.000Z"),
+        bucket: "month",
+        metrics: ["avg"],
+        timeZone,
+      }),
+    ).resolves.toEqual([
+      {
+        startDate: new Date("2026-01-15T05:00:00.000Z"),
+        endDate: new Date("2026-02-15T05:00:00.000Z"),
+        avg: 70,
+        timeZone,
+      },
+      {
+        startDate: new Date("2026-02-15T05:00:00.000Z"),
+        endDate: new Date("2026-03-15T04:00:00.000Z"),
+        avg: 72,
+        timeZone,
+      },
+    ]);
+  });
+
+  it("reports sleep and workout duration per bucket, counting overlapping time once", async () => {
+    await NitroHealth.saveSleepSessions([
+      {
+        startDate: new Date("2026-01-01T06:00:00.000Z"),
+        endDate: new Date("2026-01-01T10:00:00.000Z"),
+      },
+      {
+        startDate: new Date("2026-01-01T09:00:00.000Z"),
+        endDate: new Date("2026-01-01T11:00:00.000Z"),
+      },
+      {
+        startDate: new Date("2026-01-02T06:00:00.000Z"),
+        endDate: new Date("2026-01-02T07:00:00.000Z"),
+      },
+    ]);
+    await NitroHealth.saveWorkout({
+      startDate: new Date("2026-01-01T15:00:00.000Z"),
+      endDate: new Date("2026-01-01T15:30:00.000Z"),
+      activityType: "running",
+    });
+    const query = {
+      startDate: new Date("2026-01-01T05:00:00.000Z"),
+      endDate: new Date("2026-01-03T05:00:00.000Z"),
+      bucket: "day" as const,
+      metrics: ["duration" as const],
+      timeZone,
+    };
+
+    await expect(NitroHealth.readStatistics("sleep", query)).resolves.toEqual([
+      {
+        startDate: new Date("2026-01-01T05:00:00.000Z"),
+        endDate: new Date("2026-01-02T05:00:00.000Z"),
+        duration: 5 * 3600,
+        timeZone,
+      },
+      {
+        startDate: new Date("2026-01-02T05:00:00.000Z"),
+        endDate: new Date("2026-01-03T05:00:00.000Z"),
+        duration: 3600,
+        timeZone,
+      },
+    ]);
+    await expect(NitroHealth.readStatistics("workout", query)).resolves.toEqual([
+      {
+        startDate: new Date("2026-01-01T05:00:00.000Z"),
+        endDate: new Date("2026-01-02T05:00:00.000Z"),
+        duration: 1800,
+        timeZone,
+      },
+    ]);
+  });
+
+  it("adds the profile's distance scope and sums nutrients from saved nutrition", async () => {
+    const observer = createNitroHealthMock({ profile: "observer" });
+    const walk = {
+      startDate: new Date("2026-01-01T15:00:00.000Z"),
+      endDate: new Date("2026-01-01T16:00:00.000Z"),
+      scope: "walking-running" as const,
+      distanceMeters: 1000,
+    };
+    await NitroHealth.saveDistance([walk]);
+    await observer.saveDistance([walk]);
+    await NitroHealth.saveNutrition([
+      { ...interval, proteinGrams: 20, energyKilocalories: 300 },
+      { ...interval, proteinGrams: 10 },
+    ]);
+    const query = {
+      startDate: new Date("2026-01-01T05:00:00.000Z"),
+      endDate: new Date("2026-01-02T05:00:00.000Z"),
+      bucket: "day" as const,
+      metrics: ["sum" as const],
+      timeZone,
+    };
+    const day = { startDate: query.startDate, endDate: query.endDate, timeZone };
+
+    await expect(NitroHealth.readStatistics("distance", query)).resolves.toEqual([
+      { ...day, sum: 1000, scope: "activity-unspecified" },
+    ]);
+    await expect(observer.readStatistics("distance", query)).resolves.toEqual([
+      { ...day, sum: 1000, scope: "walking-running" },
+    ]);
+    await expect(NitroHealth.readStatistics("nutritionProtein", query)).resolves.toEqual([
+      { ...day, sum: 30 },
+    ]);
+    await expect(NitroHealth.readStatistics("basalEnergyBurned", query)).resolves.toEqual([]);
+  });
+
+  it("rejects the queries the real API rejects", async () => {
+    const query = {
+      startDate: new Date("2026-01-01T05:00:00.000Z"),
+      endDate: new Date("2026-01-02T05:00:00.000Z"),
+      bucket: "day" as const,
+      metrics: ["sum" as const],
+      timeZone,
+    };
+
+    await expect(
+      NitroHealth.readStatistics("steps", { ...query, metrics: ["avg"] }),
+    ).rejects.toThrow("Metric 'avg' is not supported for 'steps' (supported: sum)");
+    await expect(NitroHealth.readStatistics("bloodPressure", query)).rejects.toThrow(
+      "readStatistics does not support the 'bloodPressure' data type",
+    );
+    await expect(NitroHealth.readStatistics("steps", { ...query, metrics: [] })).rejects.toThrow(
+      "At least one metric is required",
+    );
+    await expect(
+      NitroHealth.readStatistics("steps", { ...query, endDate: query.startDate }),
+    ).rejects.toThrow("startDate must be before endDate");
+    await expect(
+      NitroHealth.readStatistics("steps", { ...query, timeZone: "Mars/Olympus_Mons" }),
+    ).rejects.toThrow("readStatistics: timeZone is not a valid IANA time-zone identifier");
+    await expect(
+      createNitroHealthMock({ profile: "unavailable" }).readStatistics("steps", query),
+    ).rejects.toThrow("Health data is not available");
+  });
+
+  it("sums saved steps into day buckets anchored at the query start in the query time zone", async () => {
+    await NitroHealth.saveSteps([
+      {
+        startDate: new Date("2026-01-01T15:00:00.000Z"),
+        endDate: new Date("2026-01-01T16:00:00.000Z"),
+        count: 100,
+      },
+      {
+        startDate: new Date("2026-01-01T20:00:00.000Z"),
+        endDate: new Date("2026-01-01T21:00:00.000Z"),
+        count: 50,
+      },
+      {
+        startDate: new Date("2026-01-03T15:00:00.000Z"),
+        endDate: new Date("2026-01-03T16:00:00.000Z"),
+        count: 7,
+      },
+    ]);
+
+    await expect(
+      NitroHealth.readStatistics("steps", {
+        startDate: new Date("2026-01-01T05:00:00.000Z"),
+        endDate: new Date("2026-01-03T17:00:00.000Z"),
+        bucket: "day",
+        metrics: ["sum"],
+        timeZone,
+      }),
+    ).resolves.toEqual([
+      {
+        startDate: new Date("2026-01-01T05:00:00.000Z"),
+        endDate: new Date("2026-01-02T05:00:00.000Z"),
+        sum: 150,
+        timeZone,
+      },
+      {
+        startDate: new Date("2026-01-03T05:00:00.000Z"),
+        endDate: new Date("2026-01-03T17:00:00.000Z"),
+        sum: 7,
+        timeZone,
+      },
+    ]);
+  });
+});
