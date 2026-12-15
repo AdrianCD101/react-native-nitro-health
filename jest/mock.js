@@ -332,11 +332,13 @@ function makeStatisticsRange(query) {
     throw new Error("startDate must be before endDate");
   }
 
-  if (!statisticsBuckets.has(query.bucket)) {
+  return { startMs, endMs };
+}
+
+function assertStatisticsBucket(bucket) {
+  if (!statisticsBuckets.has(bucket)) {
     throw new Error("bucket must be one of: hour, day, week, month");
   }
-
-  return { startMs, endMs };
 }
 
 function makeStatisticsMetrics(dataType, metrics) {
@@ -444,11 +446,17 @@ const wallClockAsUtcMs = (wallClock) =>
 const zoneOffsetMs = (timeMs, timeZone) =>
   wallClockAsUtcMs(zonedWallClock(timeMs, timeZone)) - timeMs;
 
+// A local time that a DST change skips moves forward by the gap, and a repeated one resolves to
+// its first occurrence, as Foundation and java.time do.
 function zonedTimeMs(wallClock, timeZone) {
   const asUtcMs = wallClockAsUtcMs(wallClock);
-  const guessMs = asUtcMs - zoneOffsetMs(asUtcMs, timeZone);
+  const offsetBeforeMs = zoneOffsetMs(asUtcMs - 86_400_000, timeZone);
+  const offsetAfterMs = zoneOffsetMs(asUtcMs + 86_400_000, timeZone);
+  const matches = [asUtcMs - offsetBeforeMs, asUtcMs - offsetAfterMs].filter(
+    (timeMs) => wallClockAsUtcMs(zonedWallClock(timeMs, timeZone)) === asUtcMs,
+  );
 
-  return asUtcMs - zoneOffsetMs(guessMs, timeZone);
+  return matches.length === 0 ? asUtcMs - offsetBeforeMs : Math.min(...matches);
 }
 
 function nextBucketStartMs(startMs, bucket, timeZone) {
@@ -505,42 +513,26 @@ function shareInBucket(sample, bucket) {
   return overlapMs > 0 ? overlapMs / (end - start) : 0;
 }
 
-function sumInBucket(samples, valueField, bucket) {
+function sumInBucket(samples, valueOf, bucket) {
   let sum;
 
   for (const sample of samples) {
     const share = shareInBucket(sample, bucket);
+    const value = valueOf(sample);
 
-    if (share > 0 && typeof sample[valueField] === "number") {
-      sum = (sum ?? 0) + sample[valueField] * share;
+    if (share > 0 && typeof value === "number") {
+      sum = (sum ?? 0) + value * share;
     }
   }
 
   return sum;
 }
 
-function pointMetricInBucket(metric, samples, valueField, bucket) {
-  const values = samples
-    .filter((sample) => shareInBucket(sample, bucket) > 0)
-    .map((sample) => sample[valueField]);
+const valuesInBucket = (samples, valueField, bucket) =>
+  samples.filter((sample) => shareInBucket(sample, bucket) > 0).map((sample) => sample[valueField]);
 
-  if (values.length === 0) {
-    return undefined;
-  }
-
-  if (metric === "min") {
-    return Math.min(...values);
-  }
-
-  if (metric === "max") {
-    return Math.max(...values);
-  }
-
-  return values.reduce((total, value) => total + value, 0) / values.length;
-}
-
-// Overlapping intervals merge first, so time recorded by several sessions counts once.
-function durationSecondsInBucket(samples, bucket) {
+// Overlapping sleep sessions merge first, so time recorded by several sessions counts once.
+function mergedDurationSecondsInBucket(samples, bucket) {
   const intervals = samples
     .map((sample) => sampleBounds(sample))
     .map(({ start, end }) => [Math.max(start, bucket.startMs), Math.min(end, bucket.endMs)])
@@ -557,23 +549,42 @@ function durationSecondsInBucket(samples, bucket) {
   return totalMs === 0 ? undefined : totalMs / 1000;
 }
 
-function metricInBucket(metric, samples, valueField, bucket) {
-  if (metric === "sum") {
-    return sumInBucket(samples, valueField, bucket);
-  }
+const sampleDurationSeconds = (sample) => {
+  const { start, end } = sampleBounds(sample);
 
-  if (metric === "duration") {
-    return durationSecondsInBucket(samples, bucket);
-  }
+  return (end - start) / 1000;
+};
 
-  return pointMetricInBucket(metric, samples, valueField, bucket);
-}
+const ifAny = (values, aggregate) => (values.length === 0 ? undefined : aggregate(values));
 
-function statisticsInBucket(samples, valueField, metrics, bucket) {
+// HealthKit sums workouts as they are, without merging overlaps.
+const statisticsMetricCalculators = {
+  sum: (samples, dataType, bucket) =>
+    sumInBucket(samples, (sample) => sample[statisticsValueFields[dataType]], bucket),
+  avg: (samples, dataType, bucket) =>
+    ifAny(
+      valuesInBucket(samples, statisticsValueFields[dataType], bucket),
+      (values) => values.reduce((total, value) => total + value, 0) / values.length,
+    ),
+  min: (samples, dataType, bucket) =>
+    ifAny(valuesInBucket(samples, statisticsValueFields[dataType], bucket), (values) =>
+      Math.min(...values),
+    ),
+  max: (samples, dataType, bucket) =>
+    ifAny(valuesInBucket(samples, statisticsValueFields[dataType], bucket), (values) =>
+      Math.max(...values),
+    ),
+  duration: (samples, dataType, bucket) =>
+    dataType === "sleep"
+      ? mergedDurationSecondsInBucket(samples, bucket)
+      : sumInBucket(samples, sampleDurationSeconds, bucket),
+};
+
+function statisticsInBucket(samples, dataType, metrics, bucket) {
   const statistics = {};
 
   for (const metric of metrics) {
-    const value = metricInBucket(metric, samples, valueField, bucket);
+    const value = statisticsMetricCalculators[metric](samples, dataType, bucket);
 
     if (value !== undefined) {
       statistics[metric] = value;
@@ -581,6 +592,35 @@ function statisticsInBucket(samples, valueField, metrics, bucket) {
   }
 
   return statistics;
+}
+
+function makeStatisticsBuckets({ storedSamples, distanceScope }, dataType, query) {
+  const { startMs, endMs } = makeStatisticsRange(query);
+  assertStatisticsBucket(query.bucket);
+  const metrics = makeStatisticsMetrics(dataType, query.metrics);
+  const timeZone = resolveStatisticsTimeZone(query.timeZone);
+  const samples = dataType.startsWith("nutrition")
+    ? storedSamples.nutrition
+    : (storedSamples[dataType] ?? []);
+  const scope = dataType === "distance" ? { scope: distanceScope } : {};
+
+  return enumerateStatisticsBuckets(startMs, endMs, query.bucket, timeZone).flatMap((bucket) => {
+    const statistics = statisticsInBucket(samples, dataType, metrics, bucket);
+
+    if (Object.keys(statistics).length === 0) {
+      return [];
+    }
+
+    return [
+      {
+        startDate: new Date(bucket.startMs),
+        endDate: new Date(bucket.endMs),
+        ...statistics,
+        ...scope,
+        timeZone,
+      },
+    ];
+  });
 }
 
 function createNitroHealthMock(options = {}) {
@@ -785,38 +825,6 @@ function createNitroHealthMock(options = {}) {
       : { samples };
   };
 
-  const readStatisticsBuckets = (dataType, query) => {
-    const { startMs, endMs } = makeStatisticsRange(query);
-    const metrics = makeStatisticsMetrics(dataType, query.metrics);
-    const timeZone = resolveStatisticsTimeZone(query.timeZone);
-
-    if (unavailableAvailability() !== undefined) {
-      throw new Error("Health data is not available");
-    }
-
-    const samples = dataType.startsWith("nutrition")
-      ? storedSamples.nutrition
-      : (storedSamples[dataType] ?? []);
-    const valueField = statisticsValueFields[dataType];
-    const scope = dataType === "distance" ? { scope: distanceScope } : {};
-
-    return enumerateStatisticsBuckets(startMs, endMs, query.bucket, timeZone).flatMap((bucket) => {
-      const statistics = statisticsInBucket(samples, valueField, metrics, bucket);
-
-      return Object.keys(statistics).length === 0
-        ? []
-        : [
-            {
-              startDate: new Date(bucket.startMs),
-              endDate: new Date(bucket.endMs),
-              ...statistics,
-              ...scope,
-              timeZone,
-            },
-          ];
-    });
-  };
-
   const readSamples = (dataType, query) => rejectWhenUnavailable(makeSamplePage(dataType, query));
 
   const mock = {
@@ -1008,7 +1016,9 @@ function createNitroHealthMock(options = {}) {
     readHeight: createMockFunction((query) => readSamples("height", query)),
     readVo2Max: createMockFunction((query) => readSamples("vo2Max", query)),
     readStatistics: createMockFunction((dataType, query) =>
-      Promise.resolve().then(() => readStatisticsBuckets(dataType, query)),
+      Promise.resolve()
+        .then(() => makeStatisticsBuckets({ storedSamples, distanceScope }, dataType, query))
+        .then(rejectWhenUnavailable),
     ),
     readSleepSamples: createMockFunction((query) => readSamples("sleep", query)),
     readWorkouts: createMockFunction((query) => readSamples("workout", query)),
