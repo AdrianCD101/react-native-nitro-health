@@ -277,7 +277,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return Promise.async {
             HealthConnectClient.getOrCreate(context).permissionController.revokeAllPermissions()
             NativePermissionWorkflowResult(
-                status = NativePermissionWorkflowStatus.COMPLETED,
+                status = resolvePermissionRevocationStatus(Build.VERSION.SDK_INT),
                 actionKind = null,
                 destination = null,
                 availability = null

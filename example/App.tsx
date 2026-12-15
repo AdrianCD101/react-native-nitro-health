@@ -511,6 +511,8 @@ function App(): React.JSX.Element {
 
       if (result.status === "completed") {
         setWorkflowMessage("All health permissions revoked");
+      } else if (result.status === "scheduled") {
+        setWorkflowMessage("Health permissions are revoked once the app's process ends");
       } else if (result.status === "user-action-required") {
         setWorkflowMessage(`Revoke manually in ${result.action.destination}`);
       } else {

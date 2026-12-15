@@ -208,6 +208,12 @@ describe("NitroHealth workflow and permission contract", () => {
     });
   });
 
+  it("reports a revocation that waits for the app process to end as scheduled", async () => {
+    mockNitroHealth.revokeAllPermissions.mockResolvedValueOnce({ status: "scheduled" });
+
+    await expect(NitroHealth.revokeAllPermissions()).resolves.toEqual({ status: "scheduled" });
+  });
+
   it("returns one current state for each permission in input order", async () => {
     const permissions: Array<HealthPermission> = [
       { accessType: "read", dataType: "steps" },

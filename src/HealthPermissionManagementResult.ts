@@ -37,6 +37,15 @@ export type HealthPermissionRevocationResult =
       status: "completed";
     }
   | {
+      /**
+       * Revocation is queued and takes effect once every process of the app has ended. Until
+       * then, {@linkcode NitroHealth.getPermissionStatuses} keeps reporting the permissions as
+       * granted, and a running foreground service postpones the revocation. Call
+       * {@linkcode NitroHealth.managePermissions} to let the user revoke them immediately.
+       */
+      status: "scheduled";
+    }
+  | {
       /** Revocation requires the user to act in a system application. */
       status: "user-action-required";
       /** Manual permission-management action. */
