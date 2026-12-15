@@ -1343,7 +1343,27 @@ The `unavailable` profile keeps the same state but reports every permission as `
 
 The mock is stateful for its basic save/read path: saves append samples, later matching reads return them with generated identities, profile-specific stored recording methods, and device provenance, and pagination operates over that in-memory storage. Omitted devices remain absent in every profile. The polling profile also omits explicit unknown-only devices, while retaining useful manufacturer or model details and normalizing a missing type to `unknown`; the observer profile retains manufacturer and model only. The mock is intentionally append-only: it does not emulate sync-version replacement or change-token history, and its delete methods are workflow stubs rather than a native ownership model, so they do not remove stored samples. `resetNitroHealthMock()` creates fresh storage, clears previously saved samples, and revokes every permission. It also replaces `healthConnect`, so read it again after each reset.
 
-Default reads start as empty pages, statistics return empty results, `createChangesToken()` returns `mock-changes-token`, and `getChanges()` returns an empty successful page. The mock enforces workflow-level requirements such as non-empty permission, background, write, and deletion inputs, but deliberately does not duplicate every sample-field validator from the facade.
+Default reads start as empty pages, `readHeartRateStatistics()` returns an empty result, `createChangesToken()` returns `mock-changes-token`, and `getChanges()` returns an empty successful page. The mock enforces workflow-level requirements such as non-empty permission, background, write, and deletion inputs, but deliberately does not duplicate every sample-field validator from the facade.
+
+`readStatistics()` computes statistics from the samples saved through the mock's `save*` methods, the way the native queries do: buckets start at `startDate`, `day`, `week` and `month` buckets follow the calendar in `query.timeZone` (so a day can last 23 or 25 hours), the last bucket ends at `endDate`, and buckets with no data are left out. A sample that spans several buckets counts toward each in proportion to the time it overlaps. Overlapping sleep sessions count once, and each counts in full because the mock doesn't keep sleep stages; workouts add up even when they overlap, as on iOS. The nutrient statistics-only types sum the matching field of saved `nutrition` samples, and `basalEnergyBurned` and `totalEnergyBurned` return no buckets because the mock stores no samples for them. Saves work whether or not permissions are granted, so a test can seed history with them directly:
+
+```ts
+await NitroHealth.saveSteps([
+  {
+    startDate: new Date("2026-01-01T15:00:00.000Z"),
+    endDate: new Date("2026-01-01T16:00:00.000Z"),
+    count: 100,
+  },
+]);
+
+await NitroHealth.readStatistics("steps", {
+  startDate: new Date("2026-01-01T05:00:00.000Z"),
+  endDate: new Date("2026-01-02T05:00:00.000Z"),
+  bucket: "day",
+  metrics: ["sum"],
+  timeZone: "America/New_York",
+}); // [{ startDate, endDate, sum: 100, timeZone: "America/New_York" }]
+```
 
 ## Breaking Migration
 
