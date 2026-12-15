@@ -241,7 +241,12 @@ export interface NitroHealth {
   ): Promise<HealthAvailabilityRecoveryResult>;
   /** Returns runtime capability and additional-access states. */
   getCapabilities(): Promise<HealthCapabilitiesResult>;
-  /** Requests optional background or historical read access when requestable. */
+  /**
+   * Requests optional background or historical read access when requestable.
+   *
+   * On Android, rejects when a Health Connect permission prompt is needed and the app has no
+   * foreground Activity.
+   */
   requestAdditionalAccess(
     access: HealthAdditionalAccess,
   ): Promise<RequestHealthAdditionalAccessResult>;
@@ -275,7 +280,12 @@ export interface NitroHealth {
   getPermissionStatuses(
     permissions: Array<HealthPermission>,
   ): Promise<HealthPermissionStatusResult>;
-  /** Runs authorization and returns one observable post-request state per permission. */
+  /**
+   * Runs authorization and returns one observable post-request state per permission.
+   *
+   * On Android, rejects when missing permissions require the Health Connect permission prompt and
+   * the app has no foreground Activity.
+   */
   requestAuthorization(permissions: Array<HealthPermission>): Promise<HealthAuthorizationResult>;
   readSteps(query: HealthDateRangeQuery): Promise<HealthSamplePage<StepSample>>;
   readDistance(query: HealthDateRangeQuery): Promise<HealthSamplePage<DistanceSample>>;
