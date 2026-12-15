@@ -133,7 +133,7 @@ if (capabilities.status === "available" && capabilities.historyRead === "not-gra
 }
 ```
 
-`requestAdditionalAccess()` returns `{ access, status }` after the request, or an `unavailable` result carrying health availability. Android opens permission UI only from `not-granted`; `not-declared`, `unsupported`, and already granted states return without prompting. Both access types return `included` on iOS.
+`requestAdditionalAccess()` returns `{ access, status }` after the request, or an `unavailable` result carrying health availability. Android opens permission UI only from `not-granted`, and rejects if no foreground Activity is available to host the prompt; `not-declared`, `unsupported`, and already granted states return without prompting. Both access types return `included` on iOS.
 
 ## Permissions
 
@@ -182,6 +182,7 @@ Per-entry statuses are `granted`, `notGranted`, `notDetermined`, and `unverifiab
 - Android reports `granted` or `notGranted` when Health Connect is available. Health Connect does not distinguish a denial from access that was never requested.
 - HealthKit never discloses read authorization, so every iOS read entry is `unverifiable`, before and after authorization. iOS write entries can be `granted`, `notGranted`, or `notDetermined`.
 - When health data is unavailable, `getPermissionStatuses()` and `requestAuthorization()` return `status: 'unavailable'`, include the typed `availability`, and mark every requested entry `unverifiable`.
+- On Android, `requestAuthorization()` rejects if missing permissions require the Health Connect prompt while the app has no foreground Activity; a later foreground call can present the prompt normally.
 
 On Android, a missing read permission causes reads to reject. On iOS, reads reject until authorization has been requested at least once; after the user responds, a denied HealthKit read resolves with empty results because denial is indistinguishable from no data. Missing write permission is detectable and rejects on both platforms.
 
