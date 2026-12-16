@@ -1,0 +1,22 @@
+# Installed by `bun install` (the prepare script).
+
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: bunx oxlint --no-error-on-unmatched-pattern {staged_files}
+    format:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,md}"
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  commands:
+    commitlint:
+      run: bunx commitlint --edit {1}
+
+pre-push:
+  commands:
+    typecheck:
+      run: bun run typecheck && bun run typecheck:example

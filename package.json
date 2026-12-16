@@ -88,6 +88,7 @@
     "test:ios:native": "swift test",
     "typecheck": "tsc --noEmit",
     "typecheck:example": "tsc -p example",
+    "prepare": "lefthook install",
     "clean": "git clean -dfX",
     "release": "semantic-release",
     "build": "node verify-codegen.js && bun run typecheck && bob build",
@@ -96,27 +97,30 @@
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.3.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/jest": "^30.0.0",
-    "@types/react": "19.2.15",
+    "@types/react": "19.3.3",
     "conventional-changelog-conventionalcommits": "^9.1.0",
-    "nitrogen": "^0.36.5",
+    "lefthook": "^2.3.1",
+    "nitrogen": "^0.37.2",
     "oxfmt": "^0.83.0",
     "oxlint": "1.98.0",
-    "react": "19.2.6",
-    "react-native": "0.86.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
     "react-native-builder-bob": "^0.43.0",
-    "react-native-nitro-modules": "^0.36.5",
+    "react-native-nitro-modules": "^0.37.2",
     "semantic-release": "^25.0.3",
-    "tsrs": "^7.1.0-rc.4",
+    "tsrs": "^7.1.0-rc.5",
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
-    "react-native-nitro-modules": "*"
+    "react-native-nitro-modules": ">=0.37.2"
   },
   "patchedDependencies": {
-    "@react-native-harness/platform-apple@1.4.1": "patches/@react-native-harness%2Fplatform-apple@1.4.1.patch"
+    "@react-native-harness/platform-apple@1.7.0": "patches/@react-native-harness%2Fplatform-apple@1.7.0.patch"
   },
   "react-native-builder-bob": {
     "source": "src",

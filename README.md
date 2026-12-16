@@ -9,6 +9,7 @@ Cross-platform HealthKit and Health Connect access for React Native, built with 
 ## Requirements
 
 - React Native 0.76 or newer
+- `react-native-nitro-modules` 0.37.2 or newer
 - Node.js 18 or newer
 - iOS 16 or newer
 - Android 9 (API 28) or newer with Health Connect available
