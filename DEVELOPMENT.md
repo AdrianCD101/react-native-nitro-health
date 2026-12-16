@@ -246,7 +246,7 @@ The iOS Harness run intentionally does not test denied HealthKit reads or writes
 
 Harness filters platform-specific files by the `*.ios.harness.ts` and `*.android.harness.ts` suffixes. Since Harness 1.5, filtered files are left out of the run rather than reported as skipped. Android leaves out the iOS observer file; iOS leaves out the two Android-only permission/prerequisite files.
 
-CI runs in separate `.github/workflows/harness-android.yml` and `.github/workflows/harness-ios.yml` workflows. Android pins API 36 with the Pixel 7 profile and builds the x86_64 APK. iOS runs on GitHub's `xcode-27` image with the config's default device. Android runs for relevant pull requests and `main` pushes. The iOS Harness runs only on demand through workflow dispatch, because macOS runners are the expensive part of CI; for pull requests and `main` pushes, `.github/workflows/ios-build.yml` compiles the iOS app on Xcode 26 instead.
+CI runs in separate `.github/workflows/harness-android.yml` and `.github/workflows/harness-ios.yml` workflows. Android pins API 36 with the Pixel 7 profile and builds the x86_64 APK. iOS runs on GitHub's `xcode-27` image with the config's default device. Android runs for relevant pull requests and `main` pushes. The iOS Harness runs only on demand through workflow dispatch; for pull requests and `main` pushes, `.github/workflows/ios-build.yml` compiles the iOS app on Xcode 26 instead.
 
 ## Manual Device Cases
 

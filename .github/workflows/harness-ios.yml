@@ -3,7 +3,6 @@ name: Run React Native Harness iOS
 permissions:
   contents: read
 
-# Runs only on demand: macOS runners are the expensive part of CI.
 on:
   workflow_dispatch:
 
