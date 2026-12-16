@@ -1,0 +1,80 @@
+name: iOS build
+
+permissions:
+  contents: read
+
+# Compiles the example app, and with it the library, on Xcode 26.
+# Build only: the iOS Harness runs the suites, on demand.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/ios-build.yml"
+      - "ios/**"
+      - "nitrogen/**"
+      - "example/ios/**"
+      - "example/package.json"
+      - "example/Gemfile"
+      - "example/Gemfile.lock"
+      - "example/react-native.config.js"
+      - "*.podspec"
+      - "package.json"
+      - "bun.lock"
+      - "nitro.json"
+      - "react-native.config.js"
+  pull_request:
+    paths:
+      - ".github/workflows/ios-build.yml"
+      - "ios/**"
+      - "nitrogen/**"
+      - "example/ios/**"
+      - "example/package.json"
+      - "example/Gemfile"
+      - "example/Gemfile.lock"
+      - "example/react-native.config.js"
+      - "*.podspec"
+      - "package.json"
+      - "bun.lock"
+      - "nitro.json"
+      - "react-native.config.js"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iOS app (Xcode 26)
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Select Xcode 26
+        run: sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
+
+      - name: Install Pods
+        working-directory: example
+        run: bun run pod
+
+      - name: Build iOS app
+        working-directory: example/ios
+        run: |
+          set -o pipefail && xcodebuild \
+            CC=clang CPLUSPLUS=clang++ LD=clang LDPLUSPLUS=clang++ \
+            -derivedDataPath build -UseModernBuildSystem=YES \
+            -workspace NitroHealthExample.xcworkspace \
+            -scheme NitroHealthExample \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            build \
+            CODE_SIGNING_ALLOWED=NO

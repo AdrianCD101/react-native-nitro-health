@@ -54,3 +54,7 @@ updates:
         patterns:
           - "nitrogen"
           - "react-native-nitro-modules"
+      oxlint:
+        patterns:
+          - "oxlint"
+          - "@oxlint/*"
