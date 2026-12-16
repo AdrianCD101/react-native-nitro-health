@@ -3,39 +3,8 @@ name: Run React Native Harness iOS
 permissions:
   contents: read
 
+# Runs only on demand: macOS runners are the expensive part of CI.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/harness-ios.yml"
-      - "example/**"
-      - "android/**"
-      - "ios/**"
-      - "cpp/**"
-      - "src/**"
-      - "nitrogen/**"
-      - "*.podspec"
-      - "package.json"
-      - "bun.lock"
-      - "react-native.config.js"
-      - "nitro.json"
-      - "patches/**"
-  pull_request:
-    paths:
-      - ".github/workflows/harness-ios.yml"
-      - "example/**"
-      - "android/**"
-      - "ios/**"
-      - "cpp/**"
-      - "src/**"
-      - "nitrogen/**"
-      - "*.podspec"
-      - "package.json"
-      - "bun.lock"
-      - "react-native.config.js"
-      - "nitro.json"
-      - "patches/**"
   workflow_dispatch:
 
 concurrency:
@@ -47,11 +16,11 @@ jobs:
     name: Test iOS Harness
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "24"
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -74,7 +43,7 @@ jobs:
             build
 
       - name: Run React Native Harness
-        uses: callstackincubator/react-native-harness@v1.7.0
+        uses: callstackincubator/react-native-harness@840a8aed6c0566c613dd19dad52c489e97116ae4 # v1.7.0
         with:
           app: ios/build/Build/Products/Debug-iphonesimulator/NitroHealthExample.app
           runner: ios

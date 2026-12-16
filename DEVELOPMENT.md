@@ -181,7 +181,7 @@ bun run harness:ios
 
 Harness does not build the app. Build and install it before local runs; CI supplies the built app through the Harness action. Rebuild after native or generated changes before rerunning it.
 
-The Harness config and workflows mirror `react-native-nitro-file-manager`; keep the two repositories in sync. This repository differs only in its app names, `permissions: true` with the HealthKit authorization setup, the 30-second test timeout, a 10-minute `platformReadyTimeout`, the `patches/**` workflow trigger, an iOS workflow that also runs on pull requests and `main` pushes, and an iOS build that keeps code signing on so the simulator app has its HealthKit entitlement. Android uses `Pixel_10` (API 37, `pixel_10` profile), and iOS uses `iPhone 18 Pro` on iOS 27.2. Android is the default runner. Both platforms have a five-minute bridge timeout and a ten-minute platform-ready timeout, which covers the simulator or emulator boot; a fresh iOS 27 simulator in CI took over four minutes to boot. Android snapshots are enabled in CI only.
+The Harness config and workflows mirror `react-native-nitro-file-manager`; keep the two repositories in sync. This repository differs only in its app names, `permissions: true` with the HealthKit authorization setup, the 30-second test timeout, a 10-minute `platformReadyTimeout`, the `patches/**` workflow trigger, and an iOS Harness build that keeps code signing on so the simulator app has its HealthKit entitlement. The CI and release workflows mirror file-manager too, except for the `Check Package` job name, which the `Protect main` ruleset requires, and file-manager's published-types and package-contents steps, which have no scripts here yet. Android uses `Pixel_10` (API 37, `pixel_10` profile), and iOS uses `iPhone 18 Pro` on iOS 27.2. Android is the default runner. Both platforms have a five-minute bridge timeout and a ten-minute platform-ready timeout, which covers the simulator or emulator boot; a fresh iOS 27 simulator in CI took over four minutes to boot. Android snapshots are enabled in CI only.
 
 Override local device names when needed:
 
@@ -246,7 +246,7 @@ The iOS Harness run intentionally does not test denied HealthKit reads or writes
 
 Harness filters platform-specific files by the `*.ios.harness.ts` and `*.android.harness.ts` suffixes. Since Harness 1.5, filtered files are left out of the run rather than reported as skipped. Android leaves out the iOS observer file; iOS leaves out the two Android-only permission/prerequisite files.
 
-CI runs in separate `.github/workflows/harness-android.yml` and `.github/workflows/harness-ios.yml` workflows. Android pins API 36 with the Pixel 7 profile and builds the x86_64 APK. iOS runs on GitHub's `xcode-27` image with the config's default device. Both run for relevant pull requests and `main` pushes, and both can also be started through workflow dispatch.
+CI runs in separate `.github/workflows/harness-android.yml` and `.github/workflows/harness-ios.yml` workflows. Android pins API 36 with the Pixel 7 profile and builds the x86_64 APK. iOS runs on GitHub's `xcode-27` image with the config's default device. Android runs for relevant pull requests and `main` pushes. The iOS Harness runs only on demand through workflow dispatch, because macOS runners are the expensive part of CI; for pull requests and `main` pushes, `.github/workflows/ios-build.yml` compiles the iOS app on Xcode 26 instead.
 
 ## Manual Device Cases
 

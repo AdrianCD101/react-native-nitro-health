@@ -7,7 +7,12 @@ const rules = [
   { type: "chore", release: "patch", title: "🛠️ Other changes" },
 ];
 
-const sortMap = Object.fromEntries(rules.map((rule, index) => [rule.title, index]));
+// A hidden type appears in the notes only when the commit is breaking, and never triggers a release.
+const noteOnlyTypes = [{ type: "build", title: "🏗️ Build", effect: "hidden" }];
+
+const sections = [...rules, ...noteOnlyTypes];
+
+const sortMap = Object.fromEntries(sections.map((rule, index) => [rule.title, index]));
 
 /**
  * @type {import('semantic-release').GlobalConfig}
@@ -30,9 +35,10 @@ module.exports = {
       {
         preset: "conventionalcommits",
         presetConfig: {
-          types: rules.map(({ type, title }) => ({
+          types: sections.map(({ type, title, effect }) => ({
             type,
             section: title,
+            effect,
           })),
         },
         writerOpts: {
