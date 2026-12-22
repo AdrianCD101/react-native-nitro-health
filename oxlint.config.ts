@@ -38,7 +38,7 @@ export default defineConfig({
   plugins: ["jest"],
   settings: {
     react: {
-      version: "19.2.6",
+      version: "19.3.0",
     },
   },
   globals: {
