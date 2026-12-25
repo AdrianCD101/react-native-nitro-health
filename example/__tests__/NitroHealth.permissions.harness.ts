@@ -9,7 +9,7 @@ import {
   totalEnergyReadPermission,
 } from "./support/harnessSupport";
 
-const permissionStatuses = new Set(["granted", "notGranted", "notDetermined", "unverifiable"]);
+const permissionStatuses = new Set(["granted", "not-granted", "not-determined", "unverifiable"]);
 
 describe("NitroHealth permissions (native)", () => {
   it("returns one exact typed availability variant", () => {
@@ -75,12 +75,12 @@ describe("NitroHealth permissions (native)", () => {
 
     if (Platform.OS === "ios") {
       expect(result.statuses[0]?.status).toBe("unverifiable");
-      expect(["granted", "notGranted", "notDetermined", "unverifiable"]).toContain(
+      expect(["granted", "not-granted", "not-determined", "unverifiable"]).toContain(
         result.statuses[1]?.status,
       );
     } else {
       expect(
-        result.statuses.every((entry) => ["granted", "notGranted"].includes(entry.status)),
+        result.statuses.every((entry) => ["granted", "not-granted"].includes(entry.status)),
       ).toBe(true);
     }
   });

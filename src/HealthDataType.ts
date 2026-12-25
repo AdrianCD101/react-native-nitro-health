@@ -9,30 +9,30 @@ import type { StatisticsMetricsByDataType } from "./StatisticsMetricFor";
  */
 export type HealthDataType =
   | "steps"
-  | "heartRate"
-  | "bloodPressure"
-  | "bloodGlucose"
-  | "bodyTemperature"
-  | "respiratoryRate"
-  | "bodyFat"
-  | "leanBodyMass"
-  | "basalBodyTemperature"
-  | "restingHeartRate"
-  | "heartRateVariability"
+  | "heart-rate"
+  | "blood-pressure"
+  | "blood-glucose"
+  | "body-temperature"
+  | "respiratory-rate"
+  | "body-fat"
+  | "lean-body-mass"
+  | "basal-body-temperature"
+  | "resting-heart-rate"
+  | "heart-rate-variability"
   | "distance"
-  | "activeEnergyBurned"
+  | "active-energy-burned"
   | "hydration"
-  | "floorsClimbed"
-  | "oxygenSaturation"
+  | "floors-climbed"
+  | "oxygen-saturation"
   | "height"
-  | "vo2Max"
+  | "vo2-max"
   | "sleep"
-  | "bodyMass"
+  | "body-mass"
   | "workout"
   | "nutrition";
 
 /** Health data type that can be written portably. */
-export type WritableHealthDataType = Exclude<HealthDataType, "heartRateVariability">;
+export type WritableHealthDataType = Exclude<HealthDataType, "heart-rate-variability">;
 
 /**
  * Health data type supported by change tracking and background change delivery.
@@ -48,7 +48,7 @@ export type ChangeTrackedHealthDataType = HealthDataType;
  * Health Connect stores basal metabolic rate rather than basal-energy intervals, so neither type
  * supports portable raw reads or writes — only bucketed sums.
  */
-export type StatisticsOnlyHealthDataType = "basalEnergyBurned" | "totalEnergyBurned";
+export type StatisticsOnlyHealthDataType = "basal-energy-burned" | "total-energy-burned";
 
 /**
  * Per-nutrient statistics-only types backed by the same records as `nutrition`: they support
@@ -57,17 +57,17 @@ export type StatisticsOnlyHealthDataType = "basalEnergyBurned" | "totalEnergyBur
  * through `nutrition`.
  */
 export type NutritionStatisticsDataType =
-  | "nutritionEnergyConsumed"
-  | "nutritionProtein"
-  | "nutritionTotalCarbohydrate"
-  | "nutritionTotalFat"
-  | "nutritionDietaryFiber"
-  | "nutritionSugar"
-  | "nutritionSodium";
+  | "nutrition-energy-consumed"
+  | "nutrition-protein"
+  | "nutrition-total-carbohydrate"
+  | "nutrition-total-fat"
+  | "nutrition-dietary-fiber"
+  | "nutrition-sugar"
+  | "nutrition-sodium";
 
 /**
  * Data type accepted by {@linkcode NitroHealth.readStatistics}. Data types without statistics, such
- * as `bloodPressure`, are not part of it.
+ * as `blood-pressure`, are not part of it.
  *
  * @see {@linkcode StatisticsMetricFor}
  */

@@ -108,12 +108,12 @@ describe("NitroHealth saves (native)", () => {
             {
               startDate: saveInterval.startDate,
               endDate: new Date(saveInterval.startDate.getTime() + 20 * 60 * 1000),
-              stage: "asleepCore",
+              stage: "asleep-core",
             },
             {
               startDate: new Date(saveInterval.startDate.getTime() + 10 * 60 * 1000),
               endDate: saveInterval.endDate,
-              stage: "asleepDeep",
+              stage: "asleep-deep",
             },
           ],
         },
@@ -294,11 +294,11 @@ describe("NitroHealth saves (native)", () => {
 
   it("round-trips saved body mass through native code when authorized", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "bodyMass" },
-      { accessType: "read", dataType: "bodyMass" },
+      { accessType: "write", dataType: "body-mass" },
+      { accessType: "read", dataType: "body-mass" },
     ]);
 
-    await NitroHealth.deleteRecordsByTimeRange("bodyMass", saveReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("body-mass", saveReadRange);
 
     try {
       await NitroHealth.saveBodyMass([{ date: saveInterval.startDate, kilograms: 72.5 }]);
@@ -309,7 +309,7 @@ describe("NitroHealth saves (native)", () => {
 
       expect(page.samples.some((sample) => sample.kilograms === 72.5)).toBe(true);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bodyMass", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-mass", saveReadRange);
     }
   });
 
@@ -351,11 +351,11 @@ describe("NitroHealth saves (native)", () => {
 
   it("round-trips saved heart rate through native code when authorized", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "heartRate" },
-      { accessType: "read", dataType: "heartRate" },
+      { accessType: "write", dataType: "heart-rate" },
+      { accessType: "read", dataType: "heart-rate" },
     ]);
 
-    await NitroHealth.deleteRecordsByTimeRange("heartRate", saveReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("heart-rate", saveReadRange);
 
     try {
       await NitroHealth.saveHeartRate([{ date: saveInterval.startDate, bpm: 123 }]);
@@ -366,7 +366,7 @@ describe("NitroHealth saves (native)", () => {
 
       expect(page.samples.some((sample) => sample.bpm === 123)).toBe(true);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("heartRate", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("heart-rate", saveReadRange);
     }
   });
 
@@ -392,12 +392,12 @@ describe("NitroHealth saves (native)", () => {
             {
               startDate: saveInterval.startDate,
               endDate: middleDate,
-              stage: "asleepCore",
+              stage: "asleep-core",
             },
             {
               startDate: middleDate,
               endDate: saveInterval.endDate,
-              stage: "asleepDeep",
+              stage: "asleep-deep",
             },
           ],
         },
@@ -426,7 +426,7 @@ describe("NitroHealth saves (native)", () => {
         page.samples.some(
           (sample) =>
             sample.kind === "stage" &&
-            sample.stage === "asleepCore" &&
+            sample.stage === "asleep-core" &&
             sample.startDate.getTime() === saveInterval.startDate.getTime() &&
             sample.endDate.getTime() === middleDate.getTime(),
         ),
@@ -435,7 +435,7 @@ describe("NitroHealth saves (native)", () => {
         page.samples.some(
           (sample) =>
             sample.kind === "stage" &&
-            sample.stage === "asleepDeep" &&
+            sample.stage === "asleep-deep" &&
             sample.startDate.getTime() === middleDate.getTime() &&
             sample.endDate.getTime() === saveInterval.endDate.getTime(),
         ),
@@ -539,11 +539,11 @@ describe("NitroHealth saves (native)", () => {
 
     it("stores the device zone when timeZone is omitted", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "bloodGlucose" },
-        { accessType: "read", dataType: "bloodGlucose" },
+        { accessType: "write", dataType: "blood-glucose" },
+        { accessType: "read", dataType: "blood-glucose" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-glucose", saveReadRange);
 
       try {
         await NitroHealth.saveBloodGlucose([
@@ -575,7 +575,7 @@ describe("NitroHealth saves (native)", () => {
           }
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("blood-glucose", saveReadRange);
       }
     });
   });
@@ -583,11 +583,11 @@ describe("NitroHealth saves (native)", () => {
   describe("resting heart rate", () => {
     it("round-trips saved resting heart rate through native code when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "restingHeartRate" },
-        { accessType: "read", dataType: "restingHeartRate" },
+        { accessType: "write", dataType: "resting-heart-rate" },
+        { accessType: "read", dataType: "resting-heart-rate" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("restingHeartRate", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("resting-heart-rate", saveReadRange);
 
       try {
         await NitroHealth.saveRestingHeartRate([{ date: saveInterval.startDate, bpm: 58 }]);
@@ -598,7 +598,7 @@ describe("NitroHealth saves (native)", () => {
 
         expect(page.samples.some((sample) => sample.bpm === 58)).toBe(true);
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("restingHeartRate", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("resting-heart-rate", saveReadRange);
       }
     });
   });
@@ -609,13 +609,13 @@ describe("NitroHealth saves (native)", () => {
     // tolerance absorbs floating-point round-trip error; the value must still land in 0-100.
     it("round-trips saved oxygen saturation through native code when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "oxygenSaturation" },
-        { accessType: "read", dataType: "oxygenSaturation" },
+        { accessType: "write", dataType: "oxygen-saturation" },
+        { accessType: "read", dataType: "oxygen-saturation" },
       ]);
 
       const savedPercentage = 97.5;
 
-      await NitroHealth.deleteRecordsByTimeRange("oxygenSaturation", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("oxygen-saturation", saveReadRange);
 
       try {
         await NitroHealth.saveOxygenSaturation([
@@ -634,7 +634,7 @@ describe("NitroHealth saves (native)", () => {
         expect(match?.percentage).toBeGreaterThanOrEqual(0);
         expect(match?.percentage).toBeLessThanOrEqual(100);
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("oxygenSaturation", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("oxygen-saturation", saveReadRange);
       }
     });
   });
@@ -645,11 +645,11 @@ describe("NitroHealth saves (native)", () => {
     // sample carrying BOTH values under a single record identity — never two half-readings.
     it("round-trips a saved reading as one sample with both values when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "bloodPressure" },
-        { accessType: "read", dataType: "bloodPressure" },
+        { accessType: "write", dataType: "blood-pressure" },
+        { accessType: "read", dataType: "blood-pressure" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("bloodPressure", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-pressure", saveReadRange);
 
       try {
         await NitroHealth.saveBloodPressure([
@@ -659,8 +659,8 @@ describe("NitroHealth saves (native)", () => {
             diastolicMmHg: 76,
             metadata: {
               android: {
-                bodyPosition: "sitting_down",
-                measurementLocation: "left_upper_arm",
+                bodyPosition: "sitting-down",
+                measurementLocation: "left-upper-arm",
               },
             },
           },
@@ -680,15 +680,15 @@ describe("NitroHealth saves (native)", () => {
         if (Platform.OS === "android") {
           expect(matches[0]?.metadata).toEqual({
             android: {
-              bodyPosition: "sitting_down",
-              measurementLocation: "left_upper_arm",
+              bodyPosition: "sitting-down",
+              measurementLocation: "left-upper-arm",
             },
           });
         } else {
           expect(matches[0]?.metadata).toBeUndefined();
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("bloodPressure", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("blood-pressure", saveReadRange);
       }
     });
   });
@@ -777,11 +777,11 @@ describe("NitroHealth saves (native)", () => {
   describe("blood glucose", () => {
     it("round-trips a saved reading in mmol/L when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "bloodGlucose" },
-        { accessType: "read", dataType: "bloodGlucose" },
+        { accessType: "write", dataType: "blood-glucose" },
+        { accessType: "read", dataType: "blood-glucose" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-glucose", saveReadRange);
 
       try {
         await NitroHealth.saveBloodGlucose([
@@ -790,9 +790,9 @@ describe("NitroHealth saves (native)", () => {
             millimolesPerLiter: 5.4,
             metadata: {
               android: {
-                specimenSource: "capillary_blood",
+                specimenSource: "capillary-blood",
                 mealType: "breakfast",
-                relationToMeal: "before_meal",
+                relationToMeal: "before-meal",
               },
               ios: { mealTime: "preprandial" },
             },
@@ -814,16 +814,16 @@ describe("NitroHealth saves (native)", () => {
         if (Platform.OS === "android") {
           expect(matches[0]?.metadata).toEqual({
             android: {
-              specimenSource: "capillary_blood",
+              specimenSource: "capillary-blood",
               mealType: "breakfast",
-              relationToMeal: "before_meal",
+              relationToMeal: "before-meal",
             },
           });
         } else {
           expect(matches[0]?.metadata).toEqual({ ios: { mealTime: "preprandial" } });
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("blood-glucose", saveReadRange);
       }
     });
   });
@@ -831,11 +831,11 @@ describe("NitroHealth saves (native)", () => {
   describe("body temperature", () => {
     it("round-trips a saved reading in celsius when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "bodyTemperature" },
-        { accessType: "read", dataType: "bodyTemperature" },
+        { accessType: "write", dataType: "body-temperature" },
+        { accessType: "read", dataType: "body-temperature" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("bodyTemperature", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-temperature", saveReadRange);
 
       try {
         await NitroHealth.saveBodyTemperature([
@@ -867,7 +867,7 @@ describe("NitroHealth saves (native)", () => {
           expect(matches[0]?.metadata).toEqual({ ios: { sensorLocation: "mouth" } });
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("bodyTemperature", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("body-temperature", saveReadRange);
       }
     });
   });
@@ -875,11 +875,11 @@ describe("NitroHealth saves (native)", () => {
   describe("respiratory rate", () => {
     it("round-trips a saved reading in breaths per minute when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "respiratoryRate" },
-        { accessType: "read", dataType: "respiratoryRate" },
+        { accessType: "write", dataType: "respiratory-rate" },
+        { accessType: "read", dataType: "respiratory-rate" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("respiratoryRate", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("respiratory-rate", saveReadRange);
 
       try {
         await NitroHealth.saveRespiratoryRate([
@@ -897,7 +897,7 @@ describe("NitroHealth saves (native)", () => {
         expect(matches.length).toBeGreaterThanOrEqual(1);
         expect(matches[0]?.identity.kind).toBe("record");
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("respiratoryRate", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("respiratory-rate", saveReadRange);
       }
     });
   });
@@ -905,11 +905,11 @@ describe("NitroHealth saves (native)", () => {
   describe("VO2 max", () => {
     it("round-trips a saved reading in ml/kg/min when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "vo2Max" },
-        { accessType: "read", dataType: "vo2Max" },
+        { accessType: "write", dataType: "vo2-max" },
+        { accessType: "read", dataType: "vo2-max" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("vo2Max", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("vo2-max", saveReadRange);
 
       try {
         await NitroHealth.saveVo2Max([
@@ -917,8 +917,8 @@ describe("NitroHealth saves (native)", () => {
             date: saveInterval.startDate,
             millilitersPerKilogramPerMinute: 42.5,
             metadata: {
-              android: { measurementMethod: "multistage_fitness_test" },
-              ios: { testType: "max_exercise" },
+              android: { measurementMethod: "multistage-fitness-test" },
+              ios: { testType: "max-exercise" },
             },
           },
         ]);
@@ -937,13 +937,13 @@ describe("NitroHealth saves (native)", () => {
 
         if (Platform.OS === "android") {
           expect(matches[0]?.metadata).toEqual({
-            android: { measurementMethod: "multistage_fitness_test" },
+            android: { measurementMethod: "multistage-fitness-test" },
           });
         } else {
-          expect(matches[0]?.metadata).toEqual({ ios: { testType: "max_exercise" } });
+          expect(matches[0]?.metadata).toEqual({ ios: { testType: "max-exercise" } });
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("vo2Max", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("vo2-max", saveReadRange);
       }
     });
   });
@@ -953,11 +953,11 @@ describe("NitroHealth saves (native)", () => {
 
     it("round-trips a saved floors interval when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "floorsClimbed" },
-        { accessType: "read", dataType: "floorsClimbed" },
+        { accessType: "write", dataType: "floors-climbed" },
+        { accessType: "read", dataType: "floors-climbed" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("floors-climbed", saveReadRange);
 
       try {
         await NitroHealth.saveFloorsClimbed([
@@ -977,7 +977,7 @@ describe("NitroHealth saves (native)", () => {
         expect(matches).toHaveLength(1);
         expect(matches[0]?.identity.kind).toBe("record");
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("floors-climbed", saveReadRange);
       }
     });
   });
@@ -985,11 +985,11 @@ describe("NitroHealth saves (native)", () => {
   describe("body fat", () => {
     it("round-trips a saved reading in percent when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "bodyFat" },
-        { accessType: "read", dataType: "bodyFat" },
+        { accessType: "write", dataType: "body-fat" },
+        { accessType: "read", dataType: "body-fat" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("bodyFat", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-fat", saveReadRange);
 
       try {
         await NitroHealth.saveBodyFat([{ date: saveInterval.startDate, percentage: 18.5 }]);
@@ -1005,7 +1005,7 @@ describe("NitroHealth saves (native)", () => {
         expect(matches.length).toBeGreaterThanOrEqual(1);
         expect(matches[0]?.identity.kind).toBe("record");
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("bodyFat", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("body-fat", saveReadRange);
       }
     });
   });
@@ -1013,11 +1013,11 @@ describe("NitroHealth saves (native)", () => {
   describe("lean body mass", () => {
     it("round-trips a saved reading in kilograms when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "leanBodyMass" },
-        { accessType: "read", dataType: "leanBodyMass" },
+        { accessType: "write", dataType: "lean-body-mass" },
+        { accessType: "read", dataType: "lean-body-mass" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("leanBodyMass", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("lean-body-mass", saveReadRange);
 
       try {
         await NitroHealth.saveLeanBodyMass([{ date: saveInterval.startDate, kilograms: 55.4 }]);
@@ -1031,7 +1031,7 @@ describe("NitroHealth saves (native)", () => {
         expect(matches.length).toBeGreaterThanOrEqual(1);
         expect(matches[0]?.identity.kind).toBe("record");
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("leanBodyMass", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("lean-body-mass", saveReadRange);
       }
     });
   });
@@ -1039,11 +1039,11 @@ describe("NitroHealth saves (native)", () => {
   describe("basal body temperature", () => {
     it("round-trips a saved reading in celsius when authorized", async () => {
       await requireVerifiedPermissions([
-        { accessType: "write", dataType: "basalBodyTemperature" },
-        { accessType: "read", dataType: "basalBodyTemperature" },
+        { accessType: "write", dataType: "basal-body-temperature" },
+        { accessType: "read", dataType: "basal-body-temperature" },
       ]);
 
-      await NitroHealth.deleteRecordsByTimeRange("basalBodyTemperature", saveReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("basal-body-temperature", saveReadRange);
 
       try {
         await NitroHealth.saveBasalBodyTemperature([
@@ -1072,7 +1072,7 @@ describe("NitroHealth saves (native)", () => {
           expect(matches[0]?.metadata).toEqual({ ios: { sensorLocation: "ear" } });
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("basalBodyTemperature", saveReadRange);
+        await NitroHealth.deleteRecordsByTimeRange("basal-body-temperature", saveReadRange);
       }
     });
   });

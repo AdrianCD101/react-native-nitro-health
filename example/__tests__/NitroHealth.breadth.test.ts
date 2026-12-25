@@ -211,8 +211,8 @@ describe("NitroHealth breadth data types contract", () => {
       expect(result.samples[0].diastolicMmHg).toBe(76);
       expect(result.samples[0].metadata).toEqual({
         android: {
-          bodyPosition: "sitting_down",
-          measurementLocation: "left_upper_arm",
+          bodyPosition: "sitting-down",
+          measurementLocation: "left-upper-arm",
         },
       });
       expect(result.samples[0].origin).toEqual({
@@ -256,9 +256,9 @@ describe("NitroHealth breadth data types contract", () => {
       expect(result.samples[0].millimolesPerLiter).toBe(5.4);
       expect(result.samples[0].metadata).toEqual({
         android: {
-          specimenSource: "capillary_blood",
+          specimenSource: "capillary-blood",
           mealType: "breakfast",
-          relationToMeal: "before_meal",
+          relationToMeal: "before-meal",
         },
       });
       expect(result.samples[0].origin).toEqual({
@@ -301,7 +301,7 @@ describe("NitroHealth breadth data types contract", () => {
       expect(result.samples[0].celsius).toBe(36.6);
       expect(result.samples[0].metadata).toEqual({
         android: { measurementLocation: "mouth" },
-        ios: { sensorLocation: "ear_drum" },
+        ios: { sensorLocation: "ear-drum" },
       });
       expect(result.samples[0].origin).toEqual({
         identifier: "com.example.thermometer",
@@ -548,8 +548,8 @@ describe("NitroHealth breadth data types contract", () => {
       expect(result.samples[0].date.getTime()).toBe(timeMs);
       expect(result.samples[0].millilitersPerKilogramPerMinute).toBe(42.5);
       expect(result.samples[0].metadata).toEqual({
-        android: { measurementMethod: "multistage_fitness_test" },
-        ios: { testType: "max_exercise" },
+        android: { measurementMethod: "multistage-fitness-test" },
+        ios: { testType: "max-exercise" },
       });
       expect(result.samples[0].origin).toEqual({
         identifier: "com.example.tracker",
@@ -671,8 +671,8 @@ describe("NitroHealth breadth data types contract", () => {
           diastolicMmHg: 76,
           metadata: {
             android: {
-              bodyPosition: "sitting_down",
-              measurementLocation: "left_upper_arm",
+              bodyPosition: "sitting-down",
+              measurementLocation: "left-upper-arm",
             },
           },
         },
@@ -699,7 +699,7 @@ describe("NitroHealth breadth data types contract", () => {
           date,
           systolicMmHg: 118,
           diastolicMmHg: 76,
-          metadata: { android: { bodyPosition: "standing_up" } },
+          metadata: { android: { bodyPosition: "standing-up" } },
         },
       ]);
 
@@ -825,9 +825,9 @@ describe("NitroHealth breadth data types contract", () => {
           millimolesPerLiter: 5.4,
           metadata: {
             android: {
-              specimenSource: "capillary_blood",
+              specimenSource: "capillary-blood",
               mealType: "breakfast",
-              relationToMeal: "before_meal",
+              relationToMeal: "before-meal",
             },
             ios: { mealTime: "preprandial" },
           },
@@ -920,8 +920,8 @@ describe("NitroHealth breadth data types contract", () => {
           date,
           celsius: 36.6,
           metadata: {
-            android: { measurementLocation: "temporal_artery" },
-            ios: { sensorLocation: "gastro_intestinal" },
+            android: { measurementLocation: "temporal-artery" },
+            ios: { sensorLocation: "gastro-intestinal" },
           },
         },
       ]);
@@ -1323,8 +1323,8 @@ describe("NitroHealth breadth data types contract", () => {
           date,
           millilitersPerKilogramPerMinute: 42.5,
           metadata: {
-            android: { measurementMethod: "multistage_fitness_test" },
-            ios: { testType: "prediction_step_test" },
+            android: { measurementMethod: "multistage-fitness-test" },
+            ios: { testType: "prediction-step-test" },
           },
         },
       ]);
@@ -1436,13 +1436,13 @@ describe("NitroHealth breadth data types contract", () => {
   });
 
   describe("readStatistics for the new data types", () => {
-    it("accepts avg/min/max for restingHeartRate", async () => {
+    it("accepts avg/min/max for resting-heart-rate", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
       mockNitroHealth.readStatistics.mockResolvedValue([]);
 
       await expect(
-        NitroHealth.readStatistics("restingHeartRate", {
+        NitroHealth.readStatistics("resting-heart-rate", {
           startDate,
           endDate,
           bucket: "day",
@@ -1480,13 +1480,13 @@ describe("NitroHealth breadth data types contract", () => {
       });
     });
 
-    it("accepts sum for floorsClimbed", async () => {
+    it("accepts sum for floors-climbed", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
       mockNitroHealth.readStatistics.mockResolvedValue([]);
 
       await expect(
-        NitroHealth.readStatistics("floorsClimbed", {
+        NitroHealth.readStatistics("floors-climbed", {
           startDate,
           endDate,
           bucket: "day",
@@ -1502,189 +1502,189 @@ describe("NitroHealth breadth data types contract", () => {
       });
     });
 
-    it("rejects 'avg' for floorsClimbed before crossing the native boundary", async () => {
+    it("rejects 'avg' for floors-climbed before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
-        NitroHealth.readStatistics("floorsClimbed", {
+        NitroHealth.readStatistics("floors-climbed", {
           startDate,
           endDate,
           bucket: "day",
           // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`Metric 'avg' is not supported for 'floorsClimbed' (supported: sum)`);
+      ).rejects.toThrow(`Metric 'avg' is not supported for 'floors-climbed' (supported: sum)`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects heartRateVariability entirely before crossing the native boundary", async () => {
+    it("rejects heart-rate-variability entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("heartRateVariability", {
+        NitroHealth.readStatistics("heart-rate-variability", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'heartRateVariability' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'heart-rate-variability' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects bloodPressure entirely before crossing the native boundary", async () => {
+    it("rejects blood-pressure entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("bloodPressure", {
+        NitroHealth.readStatistics("blood-pressure", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'bloodPressure' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'blood-pressure' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects bloodGlucose entirely before crossing the native boundary", async () => {
+    it("rejects blood-glucose entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("bloodGlucose", {
+        NitroHealth.readStatistics("blood-glucose", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'bloodGlucose' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'blood-glucose' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects bodyTemperature entirely before crossing the native boundary", async () => {
+    it("rejects body-temperature entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("bodyTemperature", {
+        NitroHealth.readStatistics("body-temperature", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'bodyTemperature' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'body-temperature' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects respiratoryRate entirely before crossing the native boundary", async () => {
+    it("rejects respiratory-rate entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("respiratoryRate", {
+        NitroHealth.readStatistics("respiratory-rate", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'respiratoryRate' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'respiratory-rate' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects vo2Max entirely before crossing the native boundary", async () => {
+    it("rejects vo2-max entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("vo2Max", {
+        NitroHealth.readStatistics("vo2-max", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'vo2Max' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'vo2-max' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects bodyFat entirely before crossing the native boundary", async () => {
+    it("rejects body-fat entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("bodyFat", {
+        NitroHealth.readStatistics("body-fat", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'bodyFat' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'body-fat' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects leanBodyMass entirely before crossing the native boundary", async () => {
+    it("rejects lean-body-mass entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("leanBodyMass", {
+        NitroHealth.readStatistics("lean-body-mass", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'leanBodyMass' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'lean-body-mass' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects basalBodyTemperature entirely before crossing the native boundary", async () => {
+    it("rejects basal-body-temperature entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("basalBodyTemperature", {
+        NitroHealth.readStatistics("basal-body-temperature", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'basalBodyTemperature' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'basal-body-temperature' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });
 
-    it("rejects oxygenSaturation entirely before crossing the native boundary", async () => {
+    it("rejects oxygen-saturation entirely before crossing the native boundary", async () => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("oxygenSaturation", {
+        NitroHealth.readStatistics("oxygen-saturation", {
           startDate,
           endDate,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'oxygenSaturation' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'oxygen-saturation' data type`);
 
       expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
     });

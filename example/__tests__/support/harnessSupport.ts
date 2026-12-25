@@ -18,19 +18,19 @@ export const distanceReadPermission: Array<HealthPermission> = [
 ];
 
 export const activeEnergyReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "activeEnergyBurned" },
+  { accessType: "read", dataType: "active-energy-burned" },
 ];
 
 export const activeEnergyWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "activeEnergyBurned" },
+  { accessType: "write", dataType: "active-energy-burned" },
 ];
 
 export const basalEnergyReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "basalEnergyBurned" },
+  { accessType: "read", dataType: "basal-energy-burned" },
 ];
 
 export const totalEnergyReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "totalEnergyBurned" },
+  { accessType: "read", dataType: "total-energy-burned" },
 ];
 
 export const hydrationReadPermission: Array<HealthPermission> = [
@@ -42,79 +42,79 @@ export const hydrationWritePermission: Array<HealthPermission> = [
 ];
 
 export const floorsClimbedReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "floorsClimbed" },
+  { accessType: "read", dataType: "floors-climbed" },
 ];
 
 export const floorsClimbedWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "floorsClimbed" },
+  { accessType: "write", dataType: "floors-climbed" },
 ];
 
 export const heartRateReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "heartRate" },
+  { accessType: "read", dataType: "heart-rate" },
 ];
 
 export const bloodPressureReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bloodPressure" },
+  { accessType: "read", dataType: "blood-pressure" },
 ];
 
 export const bloodPressureWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "bloodPressure" },
+  { accessType: "write", dataType: "blood-pressure" },
 ];
 
 export const bloodGlucoseReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bloodGlucose" },
+  { accessType: "read", dataType: "blood-glucose" },
 ];
 
 export const bloodGlucoseWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "bloodGlucose" },
+  { accessType: "write", dataType: "blood-glucose" },
 ];
 
 export const bodyTemperatureReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bodyTemperature" },
+  { accessType: "read", dataType: "body-temperature" },
 ];
 
 export const bodyTemperatureWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "bodyTemperature" },
+  { accessType: "write", dataType: "body-temperature" },
 ];
 
 export const respiratoryRateReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "respiratoryRate" },
+  { accessType: "read", dataType: "respiratory-rate" },
 ];
 
 export const respiratoryRateWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "respiratoryRate" },
+  { accessType: "write", dataType: "respiratory-rate" },
 ];
 
 export const vo2MaxReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "vo2Max" },
+  { accessType: "read", dataType: "vo2-max" },
 ];
 
 export const vo2MaxWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "vo2Max" },
+  { accessType: "write", dataType: "vo2-max" },
 ];
 
 export const bodyFatReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bodyFat" },
+  { accessType: "read", dataType: "body-fat" },
 ];
 
 export const bodyFatWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "bodyFat" },
+  { accessType: "write", dataType: "body-fat" },
 ];
 
 export const leanBodyMassReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "leanBodyMass" },
+  { accessType: "read", dataType: "lean-body-mass" },
 ];
 
 export const leanBodyMassWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "leanBodyMass" },
+  { accessType: "write", dataType: "lean-body-mass" },
 ];
 
 export const basalBodyTemperatureReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "basalBodyTemperature" },
+  { accessType: "read", dataType: "basal-body-temperature" },
 ];
 
 export const basalBodyTemperatureWritePermission: Array<HealthPermission> = [
-  { accessType: "write", dataType: "basalBodyTemperature" },
+  { accessType: "write", dataType: "basal-body-temperature" },
 ];
 
 export const sleepReadPermission: Array<HealthPermission> = [
@@ -126,19 +126,19 @@ export const sleepWritePermission: Array<HealthPermission> = [
 ];
 
 export const bodyMassReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bodyMass" },
+  { accessType: "read", dataType: "body-mass" },
 ];
 
 export const restingHeartRateReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "restingHeartRate" },
+  { accessType: "read", dataType: "resting-heart-rate" },
 ];
 
 export const heartRateVariabilityReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "heartRateVariability" },
+  { accessType: "read", dataType: "heart-rate-variability" },
 ];
 
 export const oxygenSaturationReadPermission: Array<HealthPermission> = [
-  { accessType: "read", dataType: "oxygenSaturation" },
+  { accessType: "read", dataType: "oxygen-saturation" },
 ];
 
 export const heightReadPermission: Array<HealthPermission> = [

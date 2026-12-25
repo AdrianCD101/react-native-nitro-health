@@ -10,17 +10,17 @@
 #include <fbjni/fbjni.h>
 #include "NativeHealthPermissionStatusResult.hpp"
 
-#include "HealthPermissionStatus.hpp"
-#include "JHealthPermissionStatus.hpp"
 #include "JNativeHealthAvailability.hpp"
 #include "JNativeHealthAvailabilityReason.hpp"
 #include "JNativeHealthAvailabilityStatus.hpp"
 #include "JNativeHealthPermission.hpp"
+#include "JNativeHealthPermissionStatus.hpp"
 #include "JNativeHealthPermissionStatusEntry.hpp"
 #include "NativeHealthAvailability.hpp"
 #include "NativeHealthAvailabilityReason.hpp"
 #include "NativeHealthAvailabilityStatus.hpp"
 #include "NativeHealthPermission.hpp"
+#include "NativeHealthPermissionStatus.hpp"
 #include "NativeHealthPermissionStatusEntry.hpp"
 #include <optional>
 #include <string>

@@ -46,14 +46,14 @@ async function drainStepChanges(changesToken: string): Promise<{
 }
 
 async function drainFloorsClimbedChanges(changesToken: string): Promise<{
-  changes: Array<HealthRecordChange<"floorsClimbed">>;
+  changes: Array<HealthRecordChange<"floors-climbed">>;
   changesToken: string;
 }> {
-  const changes: Array<HealthRecordChange<"floorsClimbed">> = [];
+  const changes: Array<HealthRecordChange<"floors-climbed">> = [];
   let currentToken = changesToken;
 
   for (let pageIndex = 0; pageIndex < 20; pageIndex += 1) {
-    const result = await NitroHealth.getChanges("floorsClimbed", currentToken);
+    const result = await NitroHealth.getChanges("floors-climbed", currentToken);
 
     if (result.tokenExpired) {
       throw new Error("Fresh changes token expired unexpectedly");
@@ -236,8 +236,8 @@ describe("NitroHealth changes (native)", () => {
 
   it("observes a saved and then deleted floors-climbed record", async () => {
     const permissions = [
-      { accessType: "read" as const, dataType: "floorsClimbed" as const },
-      { accessType: "write" as const, dataType: "floorsClimbed" as const },
+      { accessType: "read" as const, dataType: "floors-climbed" as const },
+      { accessType: "write" as const, dataType: "floors-climbed" as const },
     ];
 
     await requireVerifiedPermissions(permissions);
@@ -252,10 +252,10 @@ describe("NitroHealth changes (native)", () => {
       endDate: new Date("2003-06-03T09:30:00.000Z"),
     };
 
-    await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", range);
+    await NitroHealth.deleteRecordsByTimeRange("floors-climbed", range);
 
     try {
-      const baselineToken = await NitroHealth.createChangesToken("floorsClimbed");
+      const baselineToken = await NitroHealth.createChangesToken("floors-climbed");
       await NitroHealth.saveFloorsClimbed([
         {
           ...interval,
@@ -283,7 +283,7 @@ describe("NitroHealth changes (native)", () => {
         return;
       }
 
-      await NitroHealth.deleteRecordsByIds("floorsClimbed", [upsert.record]);
+      await NitroHealth.deleteRecordsByIds("floors-climbed", [upsert.record]);
       const afterDelete = await drainFloorsClimbedChanges(afterSave.changesToken);
       expect(
         afterDelete.changes.some(
@@ -291,7 +291,7 @@ describe("NitroHealth changes (native)", () => {
         ),
       ).toBe(true);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", range);
+      await NitroHealth.deleteRecordsByTimeRange("floors-climbed", range);
     }
   });
 

@@ -6,7 +6,7 @@ export type AndroidBodyTemperatureMeasurementLocation =
   | "forehead"
   | "mouth"
   | "rectum"
-  | "temporal_artery"
+  | "temporal-artery"
   | "toe"
   | "ear"
   | "wrist"
@@ -25,12 +25,12 @@ export type IOSBodyTemperatureSensorLocation =
   | "body"
   | "ear"
   | "finger"
-  | "gastro_intestinal"
+  | "gastro-intestinal"
   | "mouth"
   | "rectum"
   | "toe"
-  | "ear_drum"
-  | "temporal_artery"
+  | "ear-drum"
+  | "temporal-artery"
   | "forehead";
 
 /** iOS fields accepted and returned through {@linkcode BodyTemperatureMetadata.ios}. */

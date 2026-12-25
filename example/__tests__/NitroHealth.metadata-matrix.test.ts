@@ -42,25 +42,25 @@ import { NitroHealth } from "react-native-nitro-health";
 
 interface NativeSampleByDataType extends Record<HealthDataType, unknown> {
   steps: NativeStepSample;
-  heartRate: NativeHeartRateSample;
-  bloodPressure: NativeBloodPressureSample;
-  bloodGlucose: NativeBloodGlucoseSample;
-  bodyTemperature: NativeBodyTemperatureSample;
-  respiratoryRate: NativeRespiratoryRateSample;
-  bodyFat: NativeBodyFatSample;
-  leanBodyMass: NativeLeanBodyMassSample;
-  basalBodyTemperature: NativeBasalBodyTemperatureSample;
-  restingHeartRate: NativeRestingHeartRateSample;
-  heartRateVariability: NativeHeartRateVariabilitySample;
+  "heart-rate": NativeHeartRateSample;
+  "blood-pressure": NativeBloodPressureSample;
+  "blood-glucose": NativeBloodGlucoseSample;
+  "body-temperature": NativeBodyTemperatureSample;
+  "respiratory-rate": NativeRespiratoryRateSample;
+  "body-fat": NativeBodyFatSample;
+  "lean-body-mass": NativeLeanBodyMassSample;
+  "basal-body-temperature": NativeBasalBodyTemperatureSample;
+  "resting-heart-rate": NativeRestingHeartRateSample;
+  "heart-rate-variability": NativeHeartRateVariabilitySample;
   distance: NativeDistanceSample;
-  activeEnergyBurned: NativeActiveEnergyBurnedSample;
+  "active-energy-burned": NativeActiveEnergyBurnedSample;
   hydration: NativeHydrationSample;
-  floorsClimbed: NativeFloorsClimbedSample;
-  oxygenSaturation: NativeOxygenSaturationSample;
+  "floors-climbed": NativeFloorsClimbedSample;
+  "oxygen-saturation": NativeOxygenSaturationSample;
   height: NativeHeightSample;
-  vo2Max: NativeVo2MaxSample;
+  "vo2-max": NativeVo2MaxSample;
   sleep: NativeSleepSample;
-  bodyMass: NativeBodyMassSample;
+  "body-mass": NativeBodyMassSample;
   workout: NativeWorkoutSample;
   nutrition: NativeNutritionSample;
 }
@@ -112,21 +112,21 @@ const sampleMetadata = nativeRecordMetadata(
 
 const nativeSamples = {
   steps: { ...sampleMetadata, startTimeMs, endTimeMs, count: 1 },
-  heartRate: { ...sampleMetadata, timeMs: startTimeMs, bpm: 60 },
-  bloodPressure: {
+  "heart-rate": { ...sampleMetadata, timeMs: startTimeMs, bpm: 60 },
+  "blood-pressure": {
     ...sampleMetadata,
     timeMs: startTimeMs,
     systolicMmHg: 120,
     diastolicMmHg: 80,
   },
-  bloodGlucose: { ...sampleMetadata, timeMs: startTimeMs, millimolesPerLiter: 5 },
-  bodyTemperature: { ...sampleMetadata, timeMs: startTimeMs, celsius: 36.5 },
-  respiratoryRate: { ...sampleMetadata, timeMs: startTimeMs, breathsPerMinute: 16 },
-  bodyFat: { ...sampleMetadata, timeMs: startTimeMs, percentage: 20 },
-  leanBodyMass: { ...sampleMetadata, timeMs: startTimeMs, kilograms: 55 },
-  basalBodyTemperature: { ...sampleMetadata, timeMs: startTimeMs, celsius: 36.4 },
-  restingHeartRate: { ...sampleMetadata, timeMs: startTimeMs, bpm: 55 },
-  heartRateVariability: {
+  "blood-glucose": { ...sampleMetadata, timeMs: startTimeMs, millimolesPerLiter: 5 },
+  "body-temperature": { ...sampleMetadata, timeMs: startTimeMs, celsius: 36.5 },
+  "respiratory-rate": { ...sampleMetadata, timeMs: startTimeMs, breathsPerMinute: 16 },
+  "body-fat": { ...sampleMetadata, timeMs: startTimeMs, percentage: 20 },
+  "lean-body-mass": { ...sampleMetadata, timeMs: startTimeMs, kilograms: 55 },
+  "basal-body-temperature": { ...sampleMetadata, timeMs: startTimeMs, celsius: 36.4 },
+  "resting-heart-rate": { ...sampleMetadata, timeMs: startTimeMs, bpm: 55 },
+  "heart-rate-variability": {
     ...sampleMetadata,
     timeMs: startTimeMs,
     milliseconds: 40,
@@ -139,12 +139,12 @@ const nativeSamples = {
     distanceMeters: 100,
     scope: "walkingRunning",
   },
-  activeEnergyBurned: { ...sampleMetadata, startTimeMs, endTimeMs, kilocalories: 10 },
+  "active-energy-burned": { ...sampleMetadata, startTimeMs, endTimeMs, kilocalories: 10 },
   hydration: { ...sampleMetadata, startTimeMs, endTimeMs, milliliters: 250 },
-  floorsClimbed: { ...sampleMetadata, startTimeMs, endTimeMs, floors: 2 },
-  oxygenSaturation: { ...sampleMetadata, timeMs: startTimeMs, percentage: 98 },
+  "floors-climbed": { ...sampleMetadata, startTimeMs, endTimeMs, floors: 2 },
+  "oxygen-saturation": { ...sampleMetadata, timeMs: startTimeMs, percentage: 98 },
   height: { ...sampleMetadata, timeMs: startTimeMs, meters: 1.75 },
-  vo2Max: {
+  "vo2-max": {
     ...sampleMetadata,
     timeMs: startTimeMs,
     millilitersPerKilogramPerMinute: 42,
@@ -156,7 +156,7 @@ const nativeSamples = {
     endTimeMs,
     stageData: "notReported",
   },
-  bodyMass: { ...sampleMetadata, startTimeMs, endTimeMs, kilograms: 70 },
+  "body-mass": { ...sampleMetadata, startTimeMs, endTimeMs, kilograms: 70 },
   nutrition: {
     ...sampleMetadata,
     startTimeMs,
@@ -194,97 +194,101 @@ const readMatrix = {
     },
     change: nativeUpsert("stepSamples", [nativeSamples.steps]),
   },
-  heartRate: {
+  "heart-rate": {
     async read() {
-      mockNitroHealth.readHeartRate.mockResolvedValue({ samples: [nativeSamples.heartRate] });
+      mockNitroHealth.readHeartRate.mockResolvedValue({ samples: [nativeSamples["heart-rate"]] });
 
       return (await NitroHealth.readHeartRate(query)).samples[0];
     },
-    change: nativeUpsert("heartRateSamples", [nativeSamples.heartRate]),
+    change: nativeUpsert("heartRateSamples", [nativeSamples["heart-rate"]]),
   },
-  bloodPressure: {
+  "blood-pressure": {
     async read() {
       mockNitroHealth.readBloodPressure.mockResolvedValue({
-        samples: [nativeSamples.bloodPressure],
+        samples: [nativeSamples["blood-pressure"]],
       });
 
       return (await NitroHealth.readBloodPressure(query)).samples[0];
     },
-    change: nativeUpsert("bloodPressureSamples", [nativeSamples.bloodPressure]),
+    change: nativeUpsert("bloodPressureSamples", [nativeSamples["blood-pressure"]]),
   },
-  bloodGlucose: {
+  "blood-glucose": {
     async read() {
-      mockNitroHealth.readBloodGlucose.mockResolvedValue({ samples: [nativeSamples.bloodGlucose] });
+      mockNitroHealth.readBloodGlucose.mockResolvedValue({
+        samples: [nativeSamples["blood-glucose"]],
+      });
 
       return (await NitroHealth.readBloodGlucose(query)).samples[0];
     },
-    change: nativeUpsert("bloodGlucoseSamples", [nativeSamples.bloodGlucose]),
+    change: nativeUpsert("bloodGlucoseSamples", [nativeSamples["blood-glucose"]]),
   },
-  bodyTemperature: {
+  "body-temperature": {
     async read() {
       mockNitroHealth.readBodyTemperature.mockResolvedValue({
-        samples: [nativeSamples.bodyTemperature],
+        samples: [nativeSamples["body-temperature"]],
       });
 
       return (await NitroHealth.readBodyTemperature(query)).samples[0];
     },
-    change: nativeUpsert("bodyTemperatureSamples", [nativeSamples.bodyTemperature]),
+    change: nativeUpsert("bodyTemperatureSamples", [nativeSamples["body-temperature"]]),
   },
-  respiratoryRate: {
+  "respiratory-rate": {
     async read() {
       mockNitroHealth.readRespiratoryRate.mockResolvedValue({
-        samples: [nativeSamples.respiratoryRate],
+        samples: [nativeSamples["respiratory-rate"]],
       });
 
       return (await NitroHealth.readRespiratoryRate(query)).samples[0];
     },
-    change: nativeUpsert("respiratoryRateSamples", [nativeSamples.respiratoryRate]),
+    change: nativeUpsert("respiratoryRateSamples", [nativeSamples["respiratory-rate"]]),
   },
-  bodyFat: {
+  "body-fat": {
     async read() {
-      mockNitroHealth.readBodyFat.mockResolvedValue({ samples: [nativeSamples.bodyFat] });
+      mockNitroHealth.readBodyFat.mockResolvedValue({ samples: [nativeSamples["body-fat"]] });
 
       return (await NitroHealth.readBodyFat(query)).samples[0];
     },
-    change: nativeUpsert("bodyFatSamples", [nativeSamples.bodyFat]),
+    change: nativeUpsert("bodyFatSamples", [nativeSamples["body-fat"]]),
   },
-  leanBodyMass: {
+  "lean-body-mass": {
     async read() {
-      mockNitroHealth.readLeanBodyMass.mockResolvedValue({ samples: [nativeSamples.leanBodyMass] });
+      mockNitroHealth.readLeanBodyMass.mockResolvedValue({
+        samples: [nativeSamples["lean-body-mass"]],
+      });
 
       return (await NitroHealth.readLeanBodyMass(query)).samples[0];
     },
-    change: nativeUpsert("leanBodyMassSamples", [nativeSamples.leanBodyMass]),
+    change: nativeUpsert("leanBodyMassSamples", [nativeSamples["lean-body-mass"]]),
   },
-  basalBodyTemperature: {
+  "basal-body-temperature": {
     async read() {
       mockNitroHealth.readBasalBodyTemperature.mockResolvedValue({
-        samples: [nativeSamples.basalBodyTemperature],
+        samples: [nativeSamples["basal-body-temperature"]],
       });
 
       return (await NitroHealth.readBasalBodyTemperature(query)).samples[0];
     },
-    change: nativeUpsert("basalBodyTemperatureSamples", [nativeSamples.basalBodyTemperature]),
+    change: nativeUpsert("basalBodyTemperatureSamples", [nativeSamples["basal-body-temperature"]]),
   },
-  restingHeartRate: {
+  "resting-heart-rate": {
     async read() {
       mockNitroHealth.readRestingHeartRate.mockResolvedValue({
-        samples: [nativeSamples.restingHeartRate],
+        samples: [nativeSamples["resting-heart-rate"]],
       });
 
       return (await NitroHealth.readRestingHeartRate(query)).samples[0];
     },
-    change: nativeUpsert("restingHeartRateSamples", [nativeSamples.restingHeartRate]),
+    change: nativeUpsert("restingHeartRateSamples", [nativeSamples["resting-heart-rate"]]),
   },
-  heartRateVariability: {
+  "heart-rate-variability": {
     async read() {
       mockNitroHealth.readHeartRateVariability.mockResolvedValue({
-        samples: [nativeSamples.heartRateVariability],
+        samples: [nativeSamples["heart-rate-variability"]],
       });
 
       return (await NitroHealth.readHeartRateVariability(query)).samples[0];
     },
-    change: nativeUpsert("heartRateVariabilitySamples", [nativeSamples.heartRateVariability]),
+    change: nativeUpsert("heartRateVariabilitySamples", [nativeSamples["heart-rate-variability"]]),
   },
   distance: {
     async read() {
@@ -294,15 +298,15 @@ const readMatrix = {
     },
     change: nativeUpsert("distanceSamples", [nativeSamples.distance]),
   },
-  activeEnergyBurned: {
+  "active-energy-burned": {
     async read() {
       mockNitroHealth.readActiveEnergyBurned.mockResolvedValue({
-        samples: [nativeSamples.activeEnergyBurned],
+        samples: [nativeSamples["active-energy-burned"]],
       });
 
       return (await NitroHealth.readActiveEnergyBurned(query)).samples[0];
     },
-    change: nativeUpsert("activeEnergyBurnedSamples", [nativeSamples.activeEnergyBurned]),
+    change: nativeUpsert("activeEnergyBurnedSamples", [nativeSamples["active-energy-burned"]]),
   },
   hydration: {
     async read() {
@@ -312,25 +316,25 @@ const readMatrix = {
     },
     change: nativeUpsert("hydrationSamples", [nativeSamples.hydration]),
   },
-  floorsClimbed: {
+  "floors-climbed": {
     async read() {
       mockNitroHealth.readFloorsClimbed.mockResolvedValue({
-        samples: [nativeSamples.floorsClimbed],
+        samples: [nativeSamples["floors-climbed"]],
       });
 
       return (await NitroHealth.readFloorsClimbed(query)).samples[0];
     },
-    change: nativeUpsert("floorsClimbedSamples", [nativeSamples.floorsClimbed]),
+    change: nativeUpsert("floorsClimbedSamples", [nativeSamples["floors-climbed"]]),
   },
-  oxygenSaturation: {
+  "oxygen-saturation": {
     async read() {
       mockNitroHealth.readOxygenSaturation.mockResolvedValue({
-        samples: [nativeSamples.oxygenSaturation],
+        samples: [nativeSamples["oxygen-saturation"]],
       });
 
       return (await NitroHealth.readOxygenSaturation(query)).samples[0];
     },
-    change: nativeUpsert("oxygenSaturationSamples", [nativeSamples.oxygenSaturation]),
+    change: nativeUpsert("oxygenSaturationSamples", [nativeSamples["oxygen-saturation"]]),
   },
   height: {
     async read() {
@@ -340,13 +344,13 @@ const readMatrix = {
     },
     change: nativeUpsert("heightSamples", [nativeSamples.height]),
   },
-  vo2Max: {
+  "vo2-max": {
     async read() {
-      mockNitroHealth.readVo2Max.mockResolvedValue({ samples: [nativeSamples.vo2Max] });
+      mockNitroHealth.readVo2Max.mockResolvedValue({ samples: [nativeSamples["vo2-max"]] });
 
       return (await NitroHealth.readVo2Max(query)).samples[0];
     },
-    change: nativeUpsert("vo2MaxSamples", [nativeSamples.vo2Max]),
+    change: nativeUpsert("vo2MaxSamples", [nativeSamples["vo2-max"]]),
   },
   sleep: {
     async read() {
@@ -356,13 +360,13 @@ const readMatrix = {
     },
     change: nativeUpsert("sleepSamples", [nativeSamples.sleep]),
   },
-  bodyMass: {
+  "body-mass": {
     async read() {
-      mockNitroHealth.readBodyMass.mockResolvedValue({ samples: [nativeSamples.bodyMass] });
+      mockNitroHealth.readBodyMass.mockResolvedValue({ samples: [nativeSamples["body-mass"]] });
 
       return (await NitroHealth.readBodyMass(query)).samples[0];
     },
-    change: nativeUpsert("bodyMassSamples", [nativeSamples.bodyMass]),
+    change: nativeUpsert("bodyMassSamples", [nativeSamples["body-mass"]]),
   },
   workout: {
     async read() {
@@ -428,47 +432,47 @@ const writeMatrix = {
     save: () => NitroHealth.saveSteps([{ ...publicWriteMetadata, startDate, endDate, count: 1 }]),
     nativeMetadata: () => mockNitroHealth.saveSteps.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  heartRate: {
+  "heart-rate": {
     save: () => NitroHealth.saveHeartRate([{ ...publicWriteMetadata, date: startDate, bpm: 60 }]),
     nativeMetadata: () => mockNitroHealth.saveHeartRate.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  bloodPressure: {
+  "blood-pressure": {
     save: () =>
       NitroHealth.saveBloodPressure([
         { ...publicWriteMetadata, date: startDate, systolicMmHg: 120, diastolicMmHg: 80 },
       ]),
     nativeMetadata: () => mockNitroHealth.saveBloodPressure.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  bloodGlucose: {
+  "blood-glucose": {
     save: () =>
       NitroHealth.saveBloodGlucose([
         { ...publicWriteMetadata, date: startDate, millimolesPerLiter: 5 },
       ]),
     nativeMetadata: () => mockNitroHealth.saveBloodGlucose.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  bodyTemperature: {
+  "body-temperature": {
     save: () =>
       NitroHealth.saveBodyTemperature([{ ...publicWriteMetadata, date: startDate, celsius: 36.5 }]),
     nativeMetadata: () => mockNitroHealth.saveBodyTemperature.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  respiratoryRate: {
+  "respiratory-rate": {
     save: () =>
       NitroHealth.saveRespiratoryRate([
         { ...publicWriteMetadata, date: startDate, breathsPerMinute: 16 },
       ]),
     nativeMetadata: () => mockNitroHealth.saveRespiratoryRate.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  bodyFat: {
+  "body-fat": {
     save: () =>
       NitroHealth.saveBodyFat([{ ...publicWriteMetadata, date: startDate, percentage: 20 }]),
     nativeMetadata: () => mockNitroHealth.saveBodyFat.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  leanBodyMass: {
+  "lean-body-mass": {
     save: () =>
       NitroHealth.saveLeanBodyMass([{ ...publicWriteMetadata, date: startDate, kilograms: 55 }]),
     nativeMetadata: () => mockNitroHealth.saveLeanBodyMass.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  basalBodyTemperature: {
+  "basal-body-temperature": {
     save: () =>
       NitroHealth.saveBasalBodyTemperature([
         { ...publicWriteMetadata, date: startDate, celsius: 36.4 },
@@ -476,7 +480,7 @@ const writeMatrix = {
     nativeMetadata: () =>
       mockNitroHealth.saveBasalBodyTemperature.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  restingHeartRate: {
+  "resting-heart-rate": {
     save: () =>
       NitroHealth.saveRestingHeartRate([{ ...publicWriteMetadata, date: startDate, bpm: 55 }]),
     nativeMetadata: () => mockNitroHealth.saveRestingHeartRate.mock.calls[0]?.[0][0]?.writeMetadata,
@@ -494,7 +498,7 @@ const writeMatrix = {
       ]),
     nativeMetadata: () => mockNitroHealth.saveDistance.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  activeEnergyBurned: {
+  "active-energy-burned": {
     save: () =>
       NitroHealth.saveActiveEnergyBurned([
         { ...publicWriteMetadata, startDate, endDate, kilocalories: 10 },
@@ -507,12 +511,12 @@ const writeMatrix = {
       NitroHealth.saveHydration([{ ...publicWriteMetadata, startDate, endDate, milliliters: 250 }]),
     nativeMetadata: () => mockNitroHealth.saveHydration.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  floorsClimbed: {
+  "floors-climbed": {
     save: () =>
       NitroHealth.saveFloorsClimbed([{ ...publicWriteMetadata, startDate, endDate, floors: 2 }]),
     nativeMetadata: () => mockNitroHealth.saveFloorsClimbed.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  oxygenSaturation: {
+  "oxygen-saturation": {
     save: () =>
       NitroHealth.saveOxygenSaturation([
         { ...publicWriteMetadata, date: startDate, percentage: 98 },
@@ -523,7 +527,7 @@ const writeMatrix = {
     save: () => NitroHealth.saveHeight([{ ...publicWriteMetadata, date: startDate, meters: 1.75 }]),
     nativeMetadata: () => mockNitroHealth.saveHeight.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  vo2Max: {
+  "vo2-max": {
     save: () =>
       NitroHealth.saveVo2Max([
         { ...publicWriteMetadata, date: startDate, millilitersPerKilogramPerMinute: 42 },
@@ -534,7 +538,7 @@ const writeMatrix = {
     save: () => NitroHealth.saveSleepSessions([{ ...publicWriteMetadata, startDate, endDate }]),
     nativeMetadata: () => mockNitroHealth.saveSleepSessions.mock.calls[0]?.[0][0]?.writeMetadata,
   },
-  bodyMass: {
+  "body-mass": {
     save: () =>
       NitroHealth.saveBodyMass([{ ...publicWriteMetadata, date: startDate, kilograms: 70 }]),
     nativeMetadata: () => mockNitroHealth.saveBodyMass.mock.calls[0]?.[0][0]?.writeMetadata,

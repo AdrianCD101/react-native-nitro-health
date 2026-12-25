@@ -2,41 +2,53 @@ import type {
   StatisticsOnlyHealthDataType,
   ChangeTrackedHealthDataType,
   HealthDataType,
+  NutritionStatisticsDataType,
   WritableHealthDataType,
 } from "../HealthDataType";
 import { HealthError } from "../HealthError";
 import type { HealthPermission } from "../HealthPermission";
 import type { HealthRecordIdentity } from "../HealthSampleIdentity";
+import { renamedMessage } from "./nativeNames";
 
 const HEALTH_DATA_TYPES = new Set<string>([
   "steps",
-  "heartRate",
-  "bloodPressure",
-  "bloodGlucose",
-  "bodyTemperature",
-  "respiratoryRate",
-  "bodyFat",
-  "leanBodyMass",
-  "basalBodyTemperature",
-  "restingHeartRate",
-  "heartRateVariability",
+  "heart-rate",
+  "blood-pressure",
+  "blood-glucose",
+  "body-temperature",
+  "respiratory-rate",
+  "body-fat",
+  "lean-body-mass",
+  "basal-body-temperature",
+  "resting-heart-rate",
+  "heart-rate-variability",
   "distance",
-  "activeEnergyBurned",
+  "active-energy-burned",
   "hydration",
-  "floorsClimbed",
-  "oxygenSaturation",
+  "floors-climbed",
+  "oxygen-saturation",
   "height",
-  "vo2Max",
+  "vo2-max",
   "sleep",
-  "bodyMass",
+  "body-mass",
   "workout",
   "nutrition",
 ] satisfies Array<HealthDataType>);
 
 const STATISTICS_ONLY_DATA_TYPES = new Set<string>([
-  "basalEnergyBurned",
-  "totalEnergyBurned",
+  "basal-energy-burned",
+  "total-energy-burned",
 ] satisfies Array<StatisticsOnlyHealthDataType>);
+
+const NUTRITION_STATISTICS_DATA_TYPES = new Set<string>([
+  "nutrition-energy-consumed",
+  "nutrition-protein",
+  "nutrition-total-carbohydrate",
+  "nutrition-total-fat",
+  "nutrition-dietary-fiber",
+  "nutrition-sugar",
+  "nutrition-sodium",
+] satisfies Array<NutritionStatisticsDataType>);
 
 interface HealthPermissionCandidate {
   accessType?: unknown;
@@ -55,6 +67,21 @@ function isStatisticsOnlyHealthDataType(value: string): value is StatisticsOnlyH
   return STATISTICS_ONLY_DATA_TYPES.has(value);
 }
 
+/** Rejects a data type name from before 0.7 with its new spelling. */
+export function assertNotRenamed(dataType: unknown, prefix = ""): void {
+  const message = renamedMessage(
+    dataType,
+    (name) =>
+      isHealthDataType(name) ||
+      isStatisticsOnlyHealthDataType(name) ||
+      NUTRITION_STATISTICS_DATA_TYPES.has(name),
+  );
+
+  if (message !== undefined) {
+    throw new HealthError("unsupported", `${prefix}${message}`);
+  }
+}
+
 export function assertPermissions(permissions: Array<HealthPermission>): void {
   if (permissions.length === 0) {
     throw new HealthError("invalid-argument", "At least one health permission is required");
@@ -62,6 +89,10 @@ export function assertPermissions(permissions: Array<HealthPermission>): void {
 
   for (const [index, permission] of permissions.entries()) {
     const candidate: unknown = permission;
+
+    if (isHealthPermissionCandidate(candidate)) {
+      assertNotRenamed(candidate.dataType, `permissions[${index}]: `);
+    }
 
     if (
       !isHealthPermissionCandidate(candidate) ||
@@ -75,10 +106,10 @@ export function assertPermissions(permissions: Array<HealthPermission>): void {
       );
     }
 
-    if (candidate.accessType === "write" && candidate.dataType === "heartRateVariability") {
+    if (candidate.accessType === "write" && candidate.dataType === "heart-rate-variability") {
       throw new HealthError(
         "unsupported",
-        `permissions[${index}]: heartRateVariability is read-only`,
+        `permissions[${index}]: heart-rate-variability is read-only`,
       );
     }
 
@@ -96,6 +127,8 @@ export function parseHealthDataTypes(
   label: string,
 ): Array<HealthDataType> {
   return values.map((value, index) => {
+    assertNotRenamed(value, `${label}[${index}]: `);
+
     if (!isHealthDataType(value)) {
       throw new HealthError(
         "unsupported",
@@ -109,8 +142,9 @@ export function parseHealthDataTypes(
 
 export function assertWritableHealthDataType(dataType: WritableHealthDataType): void {
   const candidate: string = dataType;
+  assertNotRenamed(candidate);
 
-  if (!isHealthDataType(candidate) || candidate === "heartRateVariability") {
+  if (!isHealthDataType(candidate) || candidate === "heart-rate-variability") {
     throw new HealthError(
       "unsupported",
       // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- untyped callers can pass a Symbol, which a template literal would throw on
@@ -120,6 +154,8 @@ export function assertWritableHealthDataType(dataType: WritableHealthDataType): 
 }
 
 export function assertChangeTrackedHealthDataType(dataType: HealthDataType): void {
+  assertNotRenamed(dataType);
+
   if (!isHealthDataType(dataType)) {
     throw new HealthError(
       "unsupported",

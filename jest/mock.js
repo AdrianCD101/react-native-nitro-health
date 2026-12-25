@@ -1,4 +1,5 @@
 const { HealthError } = require("../lib/commonjs/HealthError");
+const { renamedMessage } = require("../lib/commonjs/internal/nativeNames");
 
 function createMockFunction(implementation) {
   if (typeof jest !== "undefined" && typeof jest.fn === "function") {
@@ -10,37 +11,40 @@ function createMockFunction(implementation) {
 
 const healthDataTypes = new Set([
   "steps",
-  "heartRate",
-  "bloodPressure",
-  "bloodGlucose",
-  "bodyTemperature",
-  "respiratoryRate",
-  "bodyFat",
-  "leanBodyMass",
-  "basalBodyTemperature",
-  "restingHeartRate",
-  "heartRateVariability",
+  "heart-rate",
+  "blood-pressure",
+  "blood-glucose",
+  "body-temperature",
+  "respiratory-rate",
+  "body-fat",
+  "lean-body-mass",
+  "basal-body-temperature",
+  "resting-heart-rate",
+  "heart-rate-variability",
   "distance",
-  "activeEnergyBurned",
+  "active-energy-burned",
   "hydration",
-  "floorsClimbed",
-  "oxygenSaturation",
+  "floors-climbed",
+  "oxygen-saturation",
   "height",
-  "vo2Max",
+  "vo2-max",
   "sleep",
-  "bodyMass",
+  "body-mass",
   "workout",
   "nutrition",
 ]);
 
-const statisticsOnlyDataTypes = new Set(["basalEnergyBurned", "totalEnergyBurned"]);
+const statisticsOnlyDataTypes = new Set(["basal-energy-burned", "total-energy-burned"]);
 
 function validateDataTypes(values, label) {
   for (const [index, value] of values.entries()) {
     if (!healthDataTypes.has(value)) {
-      return new HealthError(
-        "unsupported",
-        `${label}[${index}]: unsupported health data type '${value}'`,
+      return (
+        renamedDataTypeError(value, `${label}[${index}]: `) ??
+        new HealthError(
+          "unsupported",
+          `${label}[${index}]: unsupported health data type '${value}'`,
+        )
       );
     }
   }
@@ -50,7 +54,10 @@ function validateDataTypes(values, label) {
 
 function validateChangeTrackedDataType(dataType) {
   if (!healthDataTypes.has(dataType)) {
-    return new HealthError("unsupported", `Change tracking is not supported for '${dataType}'`);
+    return (
+      renamedDataTypeError(dataType) ??
+      new HealthError("unsupported", `Change tracking is not supported for '${dataType}'`)
+    );
   }
 
   return undefined;
@@ -69,16 +76,19 @@ function validatePermissions(permissions) {
       (!healthDataTypes.has(permission.dataType) &&
         !statisticsOnlyDataTypes.has(permission.dataType))
     ) {
-      return new HealthError(
-        "invalid-argument",
-        `permissions[${index}]: a supported read or write permission is required`,
+      return (
+        renamedDataTypeError(permission?.dataType, `permissions[${index}]: `) ??
+        new HealthError(
+          "invalid-argument",
+          `permissions[${index}]: a supported read or write permission is required`,
+        )
       );
     }
 
-    if (permission.accessType === "write" && permission.dataType === "heartRateVariability") {
+    if (permission.accessType === "write" && permission.dataType === "heart-rate-variability") {
       return new HealthError(
         "unsupported",
-        `permissions[${index}]: heartRateVariability is read-only`,
+        `permissions[${index}]: heart-rate-variability is read-only`,
       );
     }
 
@@ -118,7 +128,7 @@ function throwObserverHasNoHealthConnect() {
 }
 
 const healthKitPermissionState = {
-  statusOf: (permission) => (permission.accessType === "read" ? "unverifiable" : "notDetermined"),
+  statusOf: (permission) => (permission.accessType === "read" ? "unverifiable" : "not-determined"),
   answerPermissionSheet: () => undefined,
   handle: {
     getGranted: throwObserverHasNoHealthConnect,
@@ -148,7 +158,7 @@ function createHealthConnectPermissionState(permissionOptions = {}) {
   };
 
   return {
-    statusOf: (permission) => (isGranted(permission) ? "granted" : "notGranted"),
+    statusOf: (permission) => (isGranted(permission) ? "granted" : "not-granted"),
     answerPermissionSheet: (permissions) => {
       const allowed = permissions.filter(
         (permission) => !isGranted(permission) && allows(permission),
@@ -203,22 +213,22 @@ function createPermissionState(profileName, permissionOptions) {
 const writableDataTypes = [
   "steps",
   "distance",
-  "activeEnergyBurned",
+  "active-energy-burned",
   "hydration",
-  "floorsClimbed",
-  "bodyMass",
-  "heartRate",
-  "bloodPressure",
-  "bloodGlucose",
-  "bodyTemperature",
-  "respiratoryRate",
-  "bodyFat",
-  "leanBodyMass",
-  "basalBodyTemperature",
-  "restingHeartRate",
-  "oxygenSaturation",
+  "floors-climbed",
+  "body-mass",
+  "heart-rate",
+  "blood-pressure",
+  "blood-glucose",
+  "body-temperature",
+  "respiratory-rate",
+  "body-fat",
+  "lean-body-mass",
+  "basal-body-temperature",
+  "resting-heart-rate",
+  "oxygen-saturation",
   "height",
-  "vo2Max",
+  "vo2-max",
   "sleep",
   "workout",
   "nutrition",
@@ -299,28 +309,36 @@ const sampleBounds = (sample) => {
 const statisticsMetricsByDataType = {
   steps: ["sum"],
   distance: ["sum"],
-  activeEnergyBurned: ["sum"],
-  basalEnergyBurned: ["sum"],
-  totalEnergyBurned: ["sum"],
+  "active-energy-burned": ["sum"],
+  "basal-energy-burned": ["sum"],
+  "total-energy-burned": ["sum"],
   hydration: ["sum"],
-  floorsClimbed: ["sum"],
-  heartRate: ["avg", "min", "max"],
-  restingHeartRate: ["avg", "min", "max"],
+  "floors-climbed": ["sum"],
+  "heart-rate": ["avg", "min", "max"],
+  "resting-heart-rate": ["avg", "min", "max"],
   height: ["avg", "min", "max"],
-  bodyMass: ["avg", "min", "max"],
+  "body-mass": ["avg", "min", "max"],
   sleep: ["duration"],
   workout: ["duration"],
-  nutritionEnergyConsumed: ["sum"],
-  nutritionProtein: ["sum"],
-  nutritionTotalCarbohydrate: ["sum"],
-  nutritionTotalFat: ["sum"],
-  nutritionDietaryFiber: ["sum"],
-  nutritionSugar: ["sum"],
-  nutritionSodium: ["sum"],
+  "nutrition-energy-consumed": ["sum"],
+  "nutrition-protein": ["sum"],
+  "nutrition-total-carbohydrate": ["sum"],
+  "nutrition-total-fat": ["sum"],
+  "nutrition-dietary-fiber": ["sum"],
+  "nutrition-sugar": ["sum"],
+  "nutrition-sodium": ["sum"],
 };
 
 const statisticsMetrics = new Set(Object.values(statisticsMetricsByDataType).flat());
 const statisticsBuckets = new Set(["hour", "day", "week", "month"]);
+
+const dataTypeNames = new Set([...healthDataTypes, ...Object.keys(statisticsMetricsByDataType)]);
+
+function renamedDataTypeError(dataType, prefix = "") {
+  const message = renamedMessage(dataType, (name) => dataTypeNames.has(name));
+
+  return message === undefined ? undefined : new HealthError("unsupported", `${prefix}${message}`);
+}
 
 function validTimeMs(value, message) {
   const timeMs = typeof value?.getTime === "function" ? value.getTime() : Number.NaN;
@@ -365,9 +383,9 @@ function makeStatisticsMetrics(dataType, metrics) {
   const supportedMetrics = statisticsMetricsByDataType[dataType] || [];
 
   if (supportedMetrics.length === 0) {
-    throw new HealthError(
-      "unsupported",
-      `readStatistics does not support the '${dataType}' data type`,
+    throw (
+      renamedDataTypeError(dataType) ??
+      new HealthError("unsupported", `readStatistics does not support the '${dataType}' data type`)
     );
   }
 
@@ -410,20 +428,20 @@ function resolveTimeZone(timeZone, methodName) {
 const statisticsValueFields = {
   steps: "count",
   distance: "distanceMeters",
-  activeEnergyBurned: "kilocalories",
+  "active-energy-burned": "kilocalories",
   hydration: "milliliters",
-  floorsClimbed: "floors",
-  heartRate: "bpm",
-  restingHeartRate: "bpm",
+  "floors-climbed": "floors",
+  "heart-rate": "bpm",
+  "resting-heart-rate": "bpm",
   height: "meters",
-  bodyMass: "kilograms",
-  nutritionEnergyConsumed: "energyKilocalories",
-  nutritionProtein: "proteinGrams",
-  nutritionTotalCarbohydrate: "totalCarbohydrateGrams",
-  nutritionTotalFat: "totalFatGrams",
-  nutritionDietaryFiber: "dietaryFiberGrams",
-  nutritionSugar: "sugarGrams",
-  nutritionSodium: "sodiumMilligrams",
+  "body-mass": "kilograms",
+  "nutrition-energy-consumed": "energyKilocalories",
+  "nutrition-protein": "proteinGrams",
+  "nutrition-total-carbohydrate": "totalCarbohydrateGrams",
+  "nutrition-total-fat": "totalFatGrams",
+  "nutrition-dietary-fiber": "dietaryFiberGrams",
+  "nutrition-sugar": "sugarGrams",
+  "nutrition-sodium": "sodiumMilligrams",
 };
 
 function zonedWallClock(timeMs, timeZone) {
@@ -785,7 +803,7 @@ function createNitroHealthMock(options = {}) {
     identityCounters[dataType] += 1;
     const recordId = `mock-${dataType}-${identityCounters[dataType]}`;
 
-    if (profileName === "polling" && dataType === "heartRate") {
+    if (profileName === "polling" && dataType === "heart-rate") {
       return {
         kind: "record-child",
         id: `${recordId}#0`,
@@ -1092,28 +1110,30 @@ function createNitroHealthMock(options = {}) {
     getChangedDays: createMockFunction((changes, changedDaysOptions) =>
       Promise.resolve().then(() => makeChangedDays(changes, changedDaysOptions)),
     ),
-    readActiveEnergyBurned: createMockFunction((query) => readSamples("activeEnergyBurned", query)),
+    readActiveEnergyBurned: createMockFunction((query) =>
+      readSamples("active-energy-burned", query),
+    ),
     readHydration: createMockFunction((query) => readSamples("hydration", query)),
-    readFloorsClimbed: createMockFunction((query) => readSamples("floorsClimbed", query)),
+    readFloorsClimbed: createMockFunction((query) => readSamples("floors-climbed", query)),
     readSteps: createMockFunction((query) => readSamples("steps", query)),
     readDistance: createMockFunction((query) => readSamples("distance", query)),
-    readBodyMass: createMockFunction((query) => readSamples("bodyMass", query)),
-    readHeartRate: createMockFunction((query) => readSamples("heartRate", query)),
-    readBloodPressure: createMockFunction((query) => readSamples("bloodPressure", query)),
-    readBloodGlucose: createMockFunction((query) => readSamples("bloodGlucose", query)),
-    readBodyTemperature: createMockFunction((query) => readSamples("bodyTemperature", query)),
-    readRespiratoryRate: createMockFunction((query) => readSamples("respiratoryRate", query)),
-    readBodyFat: createMockFunction((query) => readSamples("bodyFat", query)),
-    readLeanBodyMass: createMockFunction((query) => readSamples("leanBodyMass", query)),
+    readBodyMass: createMockFunction((query) => readSamples("body-mass", query)),
+    readHeartRate: createMockFunction((query) => readSamples("heart-rate", query)),
+    readBloodPressure: createMockFunction((query) => readSamples("blood-pressure", query)),
+    readBloodGlucose: createMockFunction((query) => readSamples("blood-glucose", query)),
+    readBodyTemperature: createMockFunction((query) => readSamples("body-temperature", query)),
+    readRespiratoryRate: createMockFunction((query) => readSamples("respiratory-rate", query)),
+    readBodyFat: createMockFunction((query) => readSamples("body-fat", query)),
+    readLeanBodyMass: createMockFunction((query) => readSamples("lean-body-mass", query)),
     readBasalBodyTemperature: createMockFunction((query) =>
-      readSamples("basalBodyTemperature", query),
+      readSamples("basal-body-temperature", query),
     ),
     readHeartRateStatistics: createMockFunction(() => rejectWhenUnavailable({})),
-    readRestingHeartRate: createMockFunction((query) => readSamples("restingHeartRate", query)),
+    readRestingHeartRate: createMockFunction((query) => readSamples("resting-heart-rate", query)),
     readHeartRateVariability: createMockFunction(() => rejectWhenUnavailable({ samples: [] })),
-    readOxygenSaturation: createMockFunction((query) => readSamples("oxygenSaturation", query)),
+    readOxygenSaturation: createMockFunction((query) => readSamples("oxygen-saturation", query)),
     readHeight: createMockFunction((query) => readSamples("height", query)),
-    readVo2Max: createMockFunction((query) => readSamples("vo2Max", query)),
+    readVo2Max: createMockFunction((query) => readSamples("vo2-max", query)),
     readStatistics: createMockFunction((dataType, query) =>
       Promise.resolve()
         .then(() => makeStatisticsBuckets({ storedSamples, distanceScope }, dataType, query))
@@ -1140,25 +1160,29 @@ function createNitroHealthMock(options = {}) {
       ),
     ),
     saveActiveEnergyBurned: createMockFunction((samples) =>
-      saveSamples("activeEnergyBurned", samples),
+      saveSamples("active-energy-burned", samples),
     ),
     saveHydration: createMockFunction((samples) => saveSamples("hydration", samples)),
-    saveFloorsClimbed: createMockFunction((samples) => saveSamples("floorsClimbed", samples)),
-    saveHeartRate: createMockFunction((samples) => saveSamples("heartRate", samples)),
-    saveBloodPressure: createMockFunction((samples) => saveSamples("bloodPressure", samples)),
-    saveBloodGlucose: createMockFunction((samples) => saveSamples("bloodGlucose", samples)),
-    saveBodyTemperature: createMockFunction((samples) => saveSamples("bodyTemperature", samples)),
-    saveRespiratoryRate: createMockFunction((samples) => saveSamples("respiratoryRate", samples)),
-    saveBodyFat: createMockFunction((samples) => saveSamples("bodyFat", samples)),
-    saveLeanBodyMass: createMockFunction((samples) => saveSamples("leanBodyMass", samples)),
+    saveFloorsClimbed: createMockFunction((samples) => saveSamples("floors-climbed", samples)),
+    saveHeartRate: createMockFunction((samples) => saveSamples("heart-rate", samples)),
+    saveBloodPressure: createMockFunction((samples) => saveSamples("blood-pressure", samples)),
+    saveBloodGlucose: createMockFunction((samples) => saveSamples("blood-glucose", samples)),
+    saveBodyTemperature: createMockFunction((samples) => saveSamples("body-temperature", samples)),
+    saveRespiratoryRate: createMockFunction((samples) => saveSamples("respiratory-rate", samples)),
+    saveBodyFat: createMockFunction((samples) => saveSamples("body-fat", samples)),
+    saveLeanBodyMass: createMockFunction((samples) => saveSamples("lean-body-mass", samples)),
     saveBasalBodyTemperature: createMockFunction((samples) =>
-      saveSamples("basalBodyTemperature", samples),
+      saveSamples("basal-body-temperature", samples),
     ),
-    saveBodyMass: createMockFunction((samples) => saveSamples("bodyMass", samples)),
-    saveRestingHeartRate: createMockFunction((samples) => saveSamples("restingHeartRate", samples)),
-    saveOxygenSaturation: createMockFunction((samples) => saveSamples("oxygenSaturation", samples)),
+    saveBodyMass: createMockFunction((samples) => saveSamples("body-mass", samples)),
+    saveRestingHeartRate: createMockFunction((samples) =>
+      saveSamples("resting-heart-rate", samples),
+    ),
+    saveOxygenSaturation: createMockFunction((samples) =>
+      saveSamples("oxygen-saturation", samples),
+    ),
     saveHeight: createMockFunction((samples) => saveSamples("height", samples)),
-    saveVo2Max: createMockFunction((samples) => saveSamples("vo2Max", samples)),
+    saveVo2Max: createMockFunction((samples) => saveSamples("vo2-max", samples)),
     saveSleepSessions: createMockFunction((sessions) => {
       const validationError = validateNonEmpty(sessions, "At least one sleep session is required");
 

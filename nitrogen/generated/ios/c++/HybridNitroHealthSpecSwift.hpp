@@ -262,8 +262,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthPermissionStatusResul
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermissionStatusEntry; }
 // Forward declaration of `NativeHealthPermission` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermission; }
-// Forward declaration of `HealthPermissionStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class HealthPermissionStatus; }
+// Forward declaration of `NativeHealthPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeHealthPermissionStatus; }
 // Forward declaration of `NativeHealthAuthorizationResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; }
 // Forward declaration of `NativeHealthAuthorizationStatus` to properly resolve imports.
@@ -399,7 +399,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeHealthPermissionStatusResult.hpp"
 #include "NativeHealthPermissionStatusEntry.hpp"
 #include "NativeHealthPermission.hpp"
-#include "HealthPermissionStatus.hpp"
+#include "NativeHealthPermissionStatus.hpp"
 #include "NativeHealthAuthorizationResult.hpp"
 #include "NativeHealthAuthorizationStatus.hpp"
 

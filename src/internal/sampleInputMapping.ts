@@ -60,6 +60,7 @@ import type { AndroidVo2MaxMeasurementMethod, IOSVo2MaxTestType } from "../Vo2Ma
 import type { Vo2MaxSampleInput } from "../Vo2MaxSampleInput";
 import type { WorkoutSampleInput } from "../WorkoutSampleInput";
 import type { WritableWorkoutActivityType } from "../WritableWorkoutActivityType";
+import { renamedMessage, toNativeName } from "./nativeNames";
 import { makeNativeWriteMetadata } from "./sampleMetadataMapping";
 import {
   assertSampleBetween,
@@ -122,40 +123,156 @@ const MAX_NUTRIENT_VALUE = 100_000;
 
 const NUTRITION_MEAL_TYPES = new Set<NutritionMealType>(["breakfast", "lunch", "dinner", "snack"]);
 
-const WRITABLE_SLEEP_STAGES = new Set<WritableSleepStage>([
+const BLOOD_PRESSURE_BODY_POSITIONS = {
+  unknown: "unspecified",
+  "standing-up": "standingUp",
+  "sitting-down": "sittingDown",
+  "lying-down": "lyingDown",
+  reclining: "reclining",
+} as const satisfies Record<
+  AndroidBloodPressureBodyPosition,
+  NativeBloodPressureSampleInput["androidBodyPosition"]
+>;
+
+const BLOOD_PRESSURE_MEASUREMENT_LOCATIONS = {
+  unknown: "unspecified",
+  "left-wrist": "leftWrist",
+  "right-wrist": "rightWrist",
+  "left-upper-arm": "leftUpperArm",
+  "right-upper-arm": "rightUpperArm",
+} as const satisfies Record<
+  AndroidBloodPressureMeasurementLocation,
+  NativeBloodPressureSampleInput["androidMeasurementLocation"]
+>;
+
+const BLOOD_GLUCOSE_SPECIMEN_SOURCES = {
+  unknown: "unspecified",
+  "interstitial-fluid": "interstitialFluid",
+  "capillary-blood": "capillaryBlood",
+  plasma: "plasma",
+  serum: "serum",
+  tears: "tears",
+  "whole-blood": "wholeBlood",
+} as const satisfies Record<
+  AndroidBloodGlucoseSpecimenSource,
+  NativeBloodGlucoseSampleInput["androidSpecimenSource"]
+>;
+
+const BLOOD_GLUCOSE_MEAL_TYPES = {
+  unknown: "unspecified",
+  breakfast: "breakfast",
+  lunch: "lunch",
+  dinner: "dinner",
+  snack: "snack",
+} as const satisfies Record<
+  AndroidBloodGlucoseMealType,
+  NativeBloodGlucoseSampleInput["androidMealType"]
+>;
+
+const BLOOD_GLUCOSE_MEAL_RELATIONS = {
+  unknown: "unspecified",
+  general: "general",
+  fasting: "fasting",
+  "before-meal": "beforeMeal",
+  "after-meal": "afterMeal",
+} as const satisfies Record<
+  AndroidBloodGlucoseRelationToMeal,
+  NativeBloodGlucoseSampleInput["androidRelationToMeal"]
+>;
+
+const BLOOD_GLUCOSE_MEAL_TIMES = {
+  preprandial: "preprandial",
+  postprandial: "postprandial",
+} as const satisfies Record<IOSBloodGlucoseMealTime, NativeBloodGlucoseSampleInput["iosMealTime"]>;
+
+const VO2_MAX_MEASUREMENT_METHODS = {
+  other: "other",
+  "metabolic-cart": "metabolicCart",
+  "heart-rate-ratio": "heartRateRatio",
+  "cooper-test": "cooperTest",
+  "multistage-fitness-test": "multistageFitnessTest",
+  "rockport-fitness-test": "rockportFitnessTest",
+} as const satisfies Record<
+  AndroidVo2MaxMeasurementMethod,
+  NativeVo2MaxSampleInput["androidMeasurementMethod"]
+>;
+
+const VO2_MAX_TEST_TYPES = {
+  "max-exercise": "maxExercise",
+  "prediction-sub-max-exercise": "predictionSubMaxExercise",
+  "prediction-non-exercise": "predictionNonExercise",
+  "prediction-step-test": "predictionStepTest",
+} as const satisfies Record<IOSVo2MaxTestType, NativeVo2MaxSampleInput["iosTestType"]>;
+
+const BODY_TEMPERATURE_MEASUREMENT_LOCATIONS = {
+  unknown: "unspecified",
+  armpit: "armpit",
+  finger: "finger",
+  forehead: "forehead",
+  mouth: "mouth",
+  rectum: "rectum",
+  toe: "toe",
+  ear: "ear",
+  wrist: "wrist",
+  vagina: "vagina",
+  "temporal-artery": "temporalArtery",
+} as const satisfies Record<
+  AndroidBodyTemperatureMeasurementLocation,
+  NativeBodyTemperatureSampleInput["androidMeasurementLocation"]
+>;
+
+const BODY_TEMPERATURE_SENSOR_LOCATIONS = {
+  other: "other",
+  armpit: "armpit",
+  body: "body",
+  ear: "ear",
+  finger: "finger",
+  mouth: "mouth",
+  rectum: "rectum",
+  toe: "toe",
+  forehead: "forehead",
+  "gastro-intestinal": "gastroIntestinal",
+  "ear-drum": "earDrum",
+  "temporal-artery": "temporalArtery",
+} as const satisfies Record<
+  IOSBodyTemperatureSensorLocation,
+  NativeBodyTemperatureSampleInput["iosSensorLocation"]
+>;
+
+const WRITABLE_SLEEP_STAGES = new Set<string>([
   "awake",
   "asleep",
-  "asleepCore",
-  "asleepDeep",
-  "asleepREM",
-]);
+  "asleep-core",
+  "asleep-deep",
+  "asleep-rem",
+] satisfies Array<WritableSleepStage>);
 
-const WRITABLE_WORKOUT_ACTIVITY_TYPES = new Set<WritableWorkoutActivityType>([
-  "americanFootball",
-  "australianFootball",
+const WRITABLE_WORKOUT_ACTIVITY_TYPES = new Set<string>([
+  "american-football",
+  "australian-football",
   "badminton",
   "baseball",
   "basketball",
   "boxing",
   "climbing",
   "cricket",
-  "crossTraining",
+  "cross-training",
   "cycling",
   "dance",
-  "discSports",
+  "disc-sports",
   "elliptical",
   "fencing",
   "flexibility",
   "golf",
   "gymnastics",
   "handball",
-  "highIntensityIntervalTraining",
+  "high-intensity-interval-training",
   "hiking",
   "hockey",
-  "martialArts",
-  "mindAndBody",
+  "martial-arts",
+  "mind-and-body",
   "other",
-  "paddleSports",
+  "paddle-sports",
   "pilates",
   "racquetball",
   "rowing",
@@ -165,22 +282,30 @@ const WRITABLE_WORKOUT_ACTIVITY_TYPES = new Set<WritableWorkoutActivityType>([
   "skating",
   "skiing",
   "snowboarding",
-  "snowSports",
+  "snow-sports",
   "soccer",
   "softball",
   "squash",
-  "stairClimbing",
-  "strengthTraining",
+  "stair-climbing",
+  "strength-training",
   "surfing",
   "swimming",
-  "tableTennis",
+  "table-tennis",
   "tennis",
   "volleyball",
   "walking",
-  "waterPolo",
+  "water-polo",
   "wheelchair",
   "yoga",
-]);
+] satisfies Array<WritableWorkoutActivityType>);
+
+function isWritableSleepStage(value: string): boolean {
+  return WRITABLE_SLEEP_STAGES.has(value);
+}
+
+function isWritableWorkoutActivityType(value: string): boolean {
+  return WRITABLE_WORKOUT_ACTIVITY_TYPES.has(value);
+}
 
 function makeSampleInterval(sample: { startDate: Date; endDate: Date }, index: number) {
   const startTimeMs = assertValidSampleDate(sample.startDate, index, "startDate");
@@ -195,54 +320,27 @@ function makeSampleInstant(sample: { date: Date }, index: number): number {
   return assertValidSampleDate(sample.date, index, "date");
 }
 
-function makeNativeBloodPressureBodyPosition(
-  value: AndroidBloodPressureBodyPosition | undefined,
-  index: number,
-): NativeBloodPressureSampleInput["androidBodyPosition"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "unknown":
-      return "unspecified";
-    case "standing_up":
-      return "standingUp";
-    case "sitting_down":
-      return "sittingDown";
-    case "lying_down":
-      return "lyingDown";
-    case "reclining":
-      return "reclining";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.bodyPosition is unsupported`,
-      );
+function makeNativeMetadataValue<Name extends string, Native>(
+  nativeValues: Record<Name, Native>,
+  value: Name | undefined,
+  label: string,
+): Native | undefined {
+  if (value === undefined) {
+    return undefined;
   }
-}
 
-function makeNativeBloodPressureMeasurementLocation(
-  value: AndroidBloodPressureMeasurementLocation | undefined,
-  index: number,
-): NativeBloodPressureSampleInput["androidMeasurementLocation"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "unknown":
-      return "unspecified";
-    case "left_wrist":
-      return "leftWrist";
-    case "right_wrist":
-      return "rightWrist";
-    case "left_upper_arm":
-      return "leftUpperArm";
-    case "right_upper_arm":
-      return "rightUpperArm";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.measurementLocation is unsupported`,
-      );
+  const names = Object.keys(nativeValues);
+
+  if (!names.includes(value)) {
+    const renamed = renamedMessage(value, (name) => names.includes(name));
+
+    throw new HealthError(
+      "invalid-argument",
+      renamed === undefined ? `${label} is unsupported` : `${label}: ${renamed}`,
+    );
   }
+
+  return nativeValues[value];
 }
 
 function makeNativeBloodPressureMetadata(
@@ -289,11 +387,16 @@ function makeNativeBloodPressureMetadata(
     );
   }
 
-  const androidBodyPosition = makeNativeBloodPressureBodyPosition(android.bodyPosition, index);
+  const androidBodyPosition = makeNativeMetadataValue(
+    BLOOD_PRESSURE_BODY_POSITIONS,
+    android.bodyPosition,
+    `samples[${index}]: metadata.android.bodyPosition`,
+  );
 
-  const androidMeasurementLocation = makeNativeBloodPressureMeasurementLocation(
+  const androidMeasurementLocation = makeNativeMetadataValue(
+    BLOOD_PRESSURE_MEASUREMENT_LOCATIONS,
     android.measurementLocation,
-    index,
+    `samples[${index}]: metadata.android.measurementLocation`,
   );
 
   const result: Pick<
@@ -310,97 +413,6 @@ function makeNativeBloodPressureMetadata(
   }
 
   return result;
-}
-
-function makeNativeBloodGlucoseSpecimenSource(
-  value: AndroidBloodGlucoseSpecimenSource | undefined,
-  index: number,
-): NativeBloodGlucoseSampleInput["androidSpecimenSource"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "unknown":
-      return "unspecified";
-    case "interstitial_fluid":
-      return "interstitialFluid";
-    case "capillary_blood":
-      return "capillaryBlood";
-    case "plasma":
-    case "serum":
-    case "tears":
-      return value;
-    case "whole_blood":
-      return "wholeBlood";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.specimenSource is unsupported`,
-      );
-  }
-}
-
-function makeNativeBloodGlucoseMealType(
-  value: AndroidBloodGlucoseMealType | undefined,
-  index: number,
-): NativeBloodGlucoseSampleInput["androidMealType"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "unknown":
-      return "unspecified";
-    case "breakfast":
-    case "lunch":
-    case "dinner":
-    case "snack":
-      return value;
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.mealType is unsupported`,
-      );
-  }
-}
-
-function makeNativeBloodGlucoseRelationToMeal(
-  value: AndroidBloodGlucoseRelationToMeal | undefined,
-  index: number,
-): NativeBloodGlucoseSampleInput["androidRelationToMeal"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "unknown":
-      return "unspecified";
-    case "general":
-    case "fasting":
-      return value;
-    case "before_meal":
-      return "beforeMeal";
-    case "after_meal":
-      return "afterMeal";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.relationToMeal is unsupported`,
-      );
-  }
-}
-
-function makeNativeBloodGlucoseMealTime(
-  value: IOSBloodGlucoseMealTime | undefined,
-  index: number,
-): NativeBloodGlucoseSampleInput["iosMealTime"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "preprandial":
-    case "postprandial":
-      return value;
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.ios.mealTime is unsupported`,
-      );
-  }
 }
 
 function makeNativeBloodGlucoseMetadata(
@@ -446,16 +458,22 @@ function makeNativeBloodGlucoseMetadata(
       );
     }
 
-    const androidSpecimenSource = makeNativeBloodGlucoseSpecimenSource(
+    const androidSpecimenSource = makeNativeMetadataValue(
+      BLOOD_GLUCOSE_SPECIMEN_SOURCES,
       android.specimenSource,
-      index,
+      `samples[${index}]: metadata.android.specimenSource`,
     );
 
-    const androidMealType = makeNativeBloodGlucoseMealType(android.mealType, index);
+    const androidMealType = makeNativeMetadataValue(
+      BLOOD_GLUCOSE_MEAL_TYPES,
+      android.mealType,
+      `samples[${index}]: metadata.android.mealType`,
+    );
 
-    const androidRelationToMeal = makeNativeBloodGlucoseRelationToMeal(
+    const androidRelationToMeal = makeNativeMetadataValue(
+      BLOOD_GLUCOSE_MEAL_RELATIONS,
       android.relationToMeal,
-      index,
+      `samples[${index}]: metadata.android.relationToMeal`,
     );
 
     if (androidSpecimenSource !== undefined) {
@@ -490,7 +508,11 @@ function makeNativeBloodGlucoseMetadata(
       );
     }
 
-    const iosMealTime = makeNativeBloodGlucoseMealTime(ios.mealTime, index);
+    const iosMealTime = makeNativeMetadataValue(
+      BLOOD_GLUCOSE_MEAL_TIMES,
+      ios.mealTime,
+      `samples[${index}]: metadata.ios.mealTime`,
+    );
 
     if (iosMealTime !== undefined) {
       result.iosMealTime = iosMealTime;
@@ -498,55 +520,6 @@ function makeNativeBloodGlucoseMetadata(
   }
 
   return result;
-}
-
-function makeNativeAndroidVo2MaxMeasurementMethod(
-  value: AndroidVo2MaxMeasurementMethod | undefined,
-  index: number,
-): NativeVo2MaxSampleInput["androidMeasurementMethod"] {
-  switch (value) {
-    case undefined:
-    case "other":
-      return value;
-    case "metabolic_cart":
-      return "metabolicCart";
-    case "heart_rate_ratio":
-      return "heartRateRatio";
-    case "cooper_test":
-      return "cooperTest";
-    case "multistage_fitness_test":
-      return "multistageFitnessTest";
-    case "rockport_fitness_test":
-      return "rockportFitnessTest";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.measurementMethod is unsupported`,
-      );
-  }
-}
-
-function makeNativeIOSVo2MaxTestType(
-  value: IOSVo2MaxTestType | undefined,
-  index: number,
-): NativeVo2MaxSampleInput["iosTestType"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "max_exercise":
-      return "maxExercise";
-    case "prediction_sub_max_exercise":
-      return "predictionSubMaxExercise";
-    case "prediction_non_exercise":
-      return "predictionNonExercise";
-    case "prediction_step_test":
-      return "predictionStepTest";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.ios.testType is unsupported`,
-      );
-  }
 }
 
 function makeNativeVo2MaxMetadata(
@@ -591,9 +564,10 @@ function makeNativeVo2MaxMetadata(
       );
     }
 
-    const androidMeasurementMethod = makeNativeAndroidVo2MaxMeasurementMethod(
+    const androidMeasurementMethod = makeNativeMetadataValue(
+      VO2_MAX_MEASUREMENT_METHODS,
       android.measurementMethod,
-      index,
+      `samples[${index}]: metadata.android.measurementMethod`,
     );
 
     if (androidMeasurementMethod !== undefined) {
@@ -620,7 +594,11 @@ function makeNativeVo2MaxMetadata(
       );
     }
 
-    const iosTestType = makeNativeIOSVo2MaxTestType(ios.testType, index);
+    const iosTestType = makeNativeMetadataValue(
+      VO2_MAX_TEST_TYPES,
+      ios.testType,
+      `samples[${index}]: metadata.ios.testType`,
+    );
 
     if (iosTestType !== undefined) {
       result.iosTestType = iosTestType;
@@ -628,66 +606,6 @@ function makeNativeVo2MaxMetadata(
   }
 
   return result;
-}
-
-function makeNativeAndroidBodyTemperatureMeasurementLocation(
-  value: AndroidBodyTemperatureMeasurementLocation | undefined,
-  index: number,
-): NativeBodyTemperatureSampleInput["androidMeasurementLocation"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "unknown":
-      return "unspecified";
-    case "armpit":
-    case "finger":
-    case "forehead":
-    case "mouth":
-    case "rectum":
-    case "toe":
-    case "ear":
-    case "wrist":
-    case "vagina":
-      return value;
-    case "temporal_artery":
-      return "temporalArtery";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.android.measurementLocation is unsupported`,
-      );
-  }
-}
-
-function makeNativeIOSBodyTemperatureSensorLocation(
-  value: IOSBodyTemperatureSensorLocation | undefined,
-  index: number,
-): NativeBodyTemperatureSampleInput["iosSensorLocation"] {
-  switch (value) {
-    case undefined:
-      return undefined;
-    case "other":
-    case "armpit":
-    case "body":
-    case "ear":
-    case "finger":
-    case "mouth":
-    case "rectum":
-    case "toe":
-    case "forehead":
-      return value;
-    case "gastro_intestinal":
-      return "gastroIntestinal";
-    case "ear_drum":
-      return "earDrum";
-    case "temporal_artery":
-      return "temporalArtery";
-    default:
-      throw new HealthError(
-        "invalid-argument",
-        `samples[${index}]: metadata.ios.sensorLocation is unsupported`,
-      );
-  }
 }
 
 function makeNativeBodyTemperatureMetadata(
@@ -736,9 +654,10 @@ function makeNativeBodyTemperatureMetadata(
       );
     }
 
-    const androidMeasurementLocation = makeNativeAndroidBodyTemperatureMeasurementLocation(
+    const androidMeasurementLocation = makeNativeMetadataValue(
+      BODY_TEMPERATURE_MEASUREMENT_LOCATIONS,
       android.measurementLocation,
-      index,
+      `samples[${index}]: metadata.android.measurementLocation`,
     );
 
     if (androidMeasurementLocation !== undefined) {
@@ -765,7 +684,11 @@ function makeNativeBodyTemperatureMetadata(
       );
     }
 
-    const iosSensorLocation = makeNativeIOSBodyTemperatureSensorLocation(ios.sensorLocation, index);
+    const iosSensorLocation = makeNativeMetadataValue(
+      BODY_TEMPERATURE_SENSOR_LOCATIONS,
+      ios.sensorLocation,
+      `samples[${index}]: metadata.ios.sensorLocation`,
+    );
 
     if (iosSensorLocation !== undefined) {
       result.iosSensorLocation = iosSensorLocation;
@@ -1285,17 +1208,23 @@ export function makeNativeSleepSessionInput(
       );
     }
 
-    if (typeof stage.stage !== "string" || !WRITABLE_SLEEP_STAGES.has(stage.stage)) {
+    const renamedStage = renamedMessage(stage.stage, isWritableSleepStage);
+
+    if (renamedStage !== undefined) {
+      throw new HealthError("invalid-argument", `${stagePrefix}${renamedStage}`);
+    }
+
+    if (typeof stage.stage !== "string" || !isWritableSleepStage(stage.stage)) {
       throw new HealthError(
         "invalid-argument",
-        `${stagePrefix}stage must be awake, asleep, asleepCore, asleepDeep, or asleepREM`,
+        `${stagePrefix}stage must be awake, asleep, asleep-core, asleep-deep, or asleep-rem`,
       );
     }
 
     const nativeStage: NativeSleepSessionStageInput = {
       startTimeMs: stageStartTimeMs,
       endTimeMs: stageEndTimeMs,
-      stage: stage.stage,
+      stage: toNativeName(stage.stage),
     };
 
     return { nativeStage, originalIndex: stageIndex };
@@ -1343,9 +1272,15 @@ export function makeNativeWorkoutSampleInput(
   const endTimeMs = dateToTimeMs(workout.endDate, `${prefix}a valid endDate is required`);
   assertStartBeforeEnd(startTimeMs, endTimeMs, prefix);
 
+  const renamedActivity = renamedMessage(workout.activityType, isWritableWorkoutActivityType);
+
+  if (renamedActivity !== undefined) {
+    throw new HealthError("invalid-argument", `${prefix}${renamedActivity}`);
+  }
+
   if (
     typeof workout.activityType !== "string" ||
-    !WRITABLE_WORKOUT_ACTIVITY_TYPES.has(workout.activityType)
+    !isWritableWorkoutActivityType(workout.activityType)
   ) {
     throw new HealthError(
       "invalid-argument",
@@ -1365,7 +1300,7 @@ export function makeNativeWorkoutSampleInput(
   return {
     startTimeMs,
     endTimeMs,
-    activityType: workout.activityType,
+    activityType: toNativeName(workout.activityType),
     displayName: workout.displayName,
     writeMetadata: makeNativeWriteMetadata(workout, "workout"),
   };

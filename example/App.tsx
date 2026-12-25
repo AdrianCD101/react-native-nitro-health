@@ -25,14 +25,14 @@ const writableDataTypeSet = new Set<HealthPermissionDataType>(writableDataTypes)
 const readPermissions: Array<{ dataType: HealthPermissionDataType; label: string }> = [
   { dataType: "steps", label: "Steps" },
   { dataType: "distance", label: "Distance" },
-  { dataType: "activeEnergyBurned", label: "Active Energy" },
-  { dataType: "basalEnergyBurned", label: "Basal Energy" },
-  { dataType: "totalEnergyBurned", label: "Total Energy" },
+  { dataType: "active-energy-burned", label: "Active Energy" },
+  { dataType: "basal-energy-burned", label: "Basal Energy" },
+  { dataType: "total-energy-burned", label: "Total Energy" },
   { dataType: "hydration", label: "Hydration" },
-  { dataType: "floorsClimbed", label: "Floors Climbed" },
-  { dataType: "heartRate", label: "Heart Rate" },
+  { dataType: "floors-climbed", label: "Floors Climbed" },
+  { dataType: "heart-rate", label: "Heart Rate" },
   { dataType: "sleep", label: "Sleep" },
-  { dataType: "bodyMass", label: "Body Mass" },
+  { dataType: "body-mass", label: "Body Mass" },
   { dataType: "workout", label: "Workouts" },
   { dataType: "nutrition", label: "Nutrition" },
 ];
@@ -171,10 +171,10 @@ const readCards = {
       ];
     },
   },
-  activeEnergyBurned: {
+  "active-energy-burned": {
     buttonLabel: "Read daily active energy totals",
     execute: async () => {
-      const buckets = await NitroHealth.readStatistics("activeEnergyBurned", {
+      const buckets = await NitroHealth.readStatistics("active-energy-burned", {
         ...lastDays(7),
         bucket: "day",
         metrics: ["sum"],
@@ -192,10 +192,10 @@ const readCards = {
       ];
     },
   },
-  basalEnergyBurned: {
+  "basal-energy-burned": {
     buttonLabel: "Read daily basal energy totals",
     execute: async () => {
-      const buckets = await NitroHealth.readStatistics("basalEnergyBurned", {
+      const buckets = await NitroHealth.readStatistics("basal-energy-burned", {
         ...lastDays(7),
         bucket: "day",
         metrics: ["sum"],
@@ -213,10 +213,10 @@ const readCards = {
       ];
     },
   },
-  totalEnergyBurned: {
+  "total-energy-burned": {
     buttonLabel: "Read daily total energy totals",
     execute: async () => {
-      const buckets = await NitroHealth.readStatistics("totalEnergyBurned", {
+      const buckets = await NitroHealth.readStatistics("total-energy-burned", {
         ...lastDays(7),
         bucket: "day",
         metrics: ["sum"],
@@ -255,10 +255,10 @@ const readCards = {
       ];
     },
   },
-  floorsClimbed: {
+  "floors-climbed": {
     buttonLabel: "Read daily floors climbed",
     execute: async () => {
-      const buckets = await NitroHealth.readStatistics("floorsClimbed", {
+      const buckets = await NitroHealth.readStatistics("floors-climbed", {
         ...lastDays(7),
         bucket: "day",
         metrics: ["sum"],
@@ -273,7 +273,7 @@ const readCards = {
       ];
     },
   },
-  heartRate: {
+  "heart-rate": {
     buttonLabel: "Read Heart Rate stats",
     execute: async () => {
       const statistics = await NitroHealth.readHeartRateStatistics(lastDays(1));
@@ -308,7 +308,7 @@ const readCards = {
       ];
     },
   },
-  bodyMass: {
+  "body-mass": {
     buttonLabel: "Read body mass",
     execute: async (options) => {
       const page = await NitroHealth.readBodyMass({
@@ -676,7 +676,7 @@ function App(): React.JSX.Element {
           break;
         }
 
-        case "activeEnergyBurned":
+        case "active-energy-burned":
           await NitroHealth.saveActiveEnergyBurned([{ startDate, endDate, kilocalories: 45 }]);
           message = "Saved 45 kcal";
           break;
@@ -684,15 +684,15 @@ function App(): React.JSX.Element {
           await NitroHealth.saveHydration([{ startDate, endDate, milliliters: 250 }]);
           message = "Saved 250 mL hydration";
           break;
-        case "floorsClimbed":
+        case "floors-climbed":
           await NitroHealth.saveFloorsClimbed([{ startDate, endDate, floors: 3 }]);
           message = "Saved 3 floors climbed";
           break;
-        case "heartRate":
+        case "heart-rate":
           await NitroHealth.saveHeartRate([{ date: endDate, bpm: 76 }]);
           message = "Saved a 76 bpm reading";
           break;
-        case "bodyMass":
+        case "body-mass":
           await NitroHealth.saveBodyMass([{ date: endDate, kilograms: 72.5 }]);
           message = "Saved a 72.5 kg measurement";
           break;

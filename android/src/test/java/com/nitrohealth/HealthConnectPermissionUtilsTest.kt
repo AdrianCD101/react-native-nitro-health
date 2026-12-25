@@ -25,7 +25,7 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
-import com.margelo.nitro.nitrohealth.HealthPermissionStatus
+import com.margelo.nitro.nitrohealth.NativeHealthPermissionStatus
 import com.margelo.nitro.nitrohealth.NativeHealthPermission
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -336,9 +336,9 @@ class HealthConnectPermissionUtilsTest {
         assertEquals(permissions.toList(), statuses.map { it.permission })
         assertEquals(
             listOf(
-                HealthPermissionStatus.NOTGRANTED,
-                HealthPermissionStatus.NOTGRANTED,
-                HealthPermissionStatus.GRANTED
+                NativeHealthPermissionStatus.NOTGRANTED,
+                NativeHealthPermissionStatus.NOTGRANTED,
+                NativeHealthPermissionStatus.GRANTED
             ),
             statuses.map { it.status }
         )
@@ -355,7 +355,7 @@ class HealthConnectPermissionUtilsTest {
         )
 
         assertEquals(
-            listOf(HealthPermissionStatus.UNVERIFIABLE, HealthPermissionStatus.UNVERIFIABLE),
+            listOf(NativeHealthPermissionStatus.UNVERIFIABLE, NativeHealthPermissionStatus.UNVERIFIABLE),
             statuses.map { it.status }
         )
     }

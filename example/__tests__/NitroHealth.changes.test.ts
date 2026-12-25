@@ -141,7 +141,7 @@ describe("NitroHealth changes contract", () => {
       tokenExpired: false,
     });
 
-    const result = await NitroHealth.getChanges("heartRate", "current-token");
+    const result = await NitroHealth.getChanges("heart-rate", "current-token");
 
     if (result.tokenExpired) {
       throw new Error("Expected a successful changes result");
@@ -195,7 +195,7 @@ describe("NitroHealth changes contract", () => {
       tokenExpired: false,
     });
 
-    const result = await NitroHealth.getChanges("bloodPressure", "current-token");
+    const result = await NitroHealth.getChanges("blood-pressure", "current-token");
 
     if (result.tokenExpired) {
       throw new Error("Expected a successful changes result");
@@ -207,8 +207,8 @@ describe("NitroHealth changes contract", () => {
         {
           metadata: {
             android: {
-              bodyPosition: "sitting_down",
-              measurementLocation: "left_upper_arm",
+              bodyPosition: "sitting-down",
+              measurementLocation: "left-upper-arm",
             },
           },
         },
@@ -238,7 +238,7 @@ describe("NitroHealth changes contract", () => {
       tokenExpired: false,
     });
 
-    const result = await NitroHealth.getChanges("bloodGlucose", "current-token");
+    const result = await NitroHealth.getChanges("blood-glucose", "current-token");
 
     if (result.tokenExpired) {
       throw new Error("Expected a successful changes result");
@@ -272,7 +272,7 @@ describe("NitroHealth changes contract", () => {
       tokenExpired: false,
     });
 
-    const result = await NitroHealth.getChanges("vo2Max", "current-token");
+    const result = await NitroHealth.getChanges("vo2-max", "current-token");
 
     if (result.tokenExpired) {
       throw new Error("Expected a successful changes result");
@@ -280,7 +280,7 @@ describe("NitroHealth changes contract", () => {
 
     expect(result.changes[0]).toMatchObject({
       type: "upsert",
-      samples: [{ metadata: { android: { measurementMethod: "cooper_test" } } }],
+      samples: [{ metadata: { android: { measurementMethod: "cooper-test" } } }],
     });
   });
 
@@ -306,7 +306,7 @@ describe("NitroHealth changes contract", () => {
       tokenExpired: false,
     });
 
-    const result = await NitroHealth.getChanges("bodyTemperature", "current-token");
+    const result = await NitroHealth.getChanges("body-temperature", "current-token");
 
     if (result.tokenExpired) {
       throw new Error("Expected a successful changes result");
@@ -314,7 +314,7 @@ describe("NitroHealth changes contract", () => {
 
     expect(result.changes[0]).toMatchObject({
       type: "upsert",
-      samples: [{ metadata: { ios: { sensorLocation: "temporal_artery" } } }],
+      samples: [{ metadata: { ios: { sensorLocation: "temporal-artery" } } }],
     });
   });
 
@@ -332,7 +332,7 @@ describe("NitroHealth changes contract", () => {
       tokenExpired: false,
     });
 
-    await expect(NitroHealth.getChanges("heartRate", "current-token")).resolves.toEqual({
+    await expect(NitroHealth.getChanges("heart-rate", "current-token")).resolves.toEqual({
       tokenExpired: false,
       changes: [
         {
@@ -436,7 +436,7 @@ describe("NitroHealth changes contract", () => {
       );
 
     const distance = await NitroHealth.getChanges("distance", "distance-token");
-    const floors = await NitroHealth.getChanges("floorsClimbed", "floors-token");
+    const floors = await NitroHealth.getChanges("floors-climbed", "floors-token");
     const sleep = await NitroHealth.getChanges("sleep", "sleep-token");
     const workout = await NitroHealth.getChanges("workout", "workout-token");
 
@@ -469,7 +469,7 @@ describe("NitroHealth changes contract", () => {
         { kind: "session-envelope", stageData: "reported" },
         {
           kind: "stage",
-          stage: "asleepDeep",
+          stage: "asleep-deep",
           identity: {
             kind: "record-child",
             record: { kind: "record", id: "sleep-record" },

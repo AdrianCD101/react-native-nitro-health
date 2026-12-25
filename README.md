@@ -136,7 +136,7 @@ if (capabilities.status === "available" && capabilities.historyRead === "not-gra
 
 ## Permissions
 
-Supported data types are `steps`, `heartRate`, `bloodPressure`, `bloodGlucose`, `bodyTemperature`, `respiratoryRate`, `bodyFat`, `leanBodyMass`, `basalBodyTemperature`, `restingHeartRate`, `heartRateVariability`, `distance`, `activeEnergyBurned`, `hydration`, `floorsClimbed`, `oxygenSaturation`, `height`, `vo2Max`, `sleep`, `bodyMass`, `workout`, and `nutrition`. Read permissions additionally accept the statistics-only energy types `basalEnergyBurned` and `totalEnergyBurned` (see [Basal and Total Energy](#basal-and-total-energy)); write permissions for them are rejected in JS.
+Supported data types are `steps`, `heart-rate`, `blood-pressure`, `blood-glucose`, `body-temperature`, `respiratory-rate`, `body-fat`, `lean-body-mass`, `basal-body-temperature`, `resting-heart-rate`, `heart-rate-variability`, `distance`, `active-energy-burned`, `hydration`, `floors-climbed`, `oxygen-saturation`, `height`, `vo2-max`, `sleep`, `body-mass`, `workout`, and `nutrition`. Read permissions additionally accept the statistics-only energy types `basal-energy-burned` and `total-energy-burned` (see [Basal and Total Energy](#basal-and-total-energy)); write permissions for them are rejected in JS.
 
 ### Authorization
 
@@ -169,17 +169,17 @@ if (authorization.status === "completed") {
       continue;
     }
 
-    // Handle this specific permission's notGranted, notDetermined, or
+    // Handle this specific permission's not-granted, not-determined, or
     // unverifiable state in app UI.
     console.log(entry.permission, entry.status);
   }
 }
 ```
 
-Per-entry statuses are `granted`, `notGranted`, `notDetermined`, and `unverifiable`.
+Per-entry statuses are `granted`, `not-granted`, `not-determined`, and `unverifiable`.
 
-- Android reports `granted` or `notGranted` when Health Connect is available. Health Connect does not distinguish a denial from access that was never requested.
-- HealthKit never discloses read authorization, so every iOS read entry is `unverifiable`, before and after authorization. iOS write entries can be `granted`, `notGranted`, or `notDetermined`.
+- Android reports `granted` or `not-granted` when Health Connect is available. Health Connect does not distinguish a denial from access that was never requested.
+- HealthKit never discloses read authorization, so every iOS read entry is `unverifiable`, before and after authorization. iOS write entries can be `granted`, `not-granted`, or `not-determined`.
 - When health data is unavailable, `getPermissionStatuses()` and `requestAuthorization()` return `status: 'unavailable'`, include the typed `availability`, and mark every requested entry `unverifiable`.
 - On Android, `requestAuthorization()` rejects with `not-in-foreground` if missing permissions require the Health Connect prompt while the app has no foreground Activity; a later foreground call can present the prompt normally.
 
@@ -236,34 +236,34 @@ On iOS, enable the HealthKit capability and add usage descriptions to the consum
 
 On Android, the consumer app must declare every Health Connect data permission it requests. The library deliberately does not add health data permissions to its own manifest.
 
-| Data type              | Read permission                                         | Write permission                                         |
-| ---------------------- | ------------------------------------------------------- | -------------------------------------------------------- |
-| `steps`                | `android.permission.health.READ_STEPS`                  | `android.permission.health.WRITE_STEPS`                  |
-| `distance`             | `android.permission.health.READ_DISTANCE`               | `android.permission.health.WRITE_DISTANCE`               |
-| `activeEnergyBurned`   | `android.permission.health.READ_ACTIVE_CALORIES_BURNED` | `android.permission.health.WRITE_ACTIVE_CALORIES_BURNED` |
-| `basalEnergyBurned`    | `android.permission.health.READ_BASAL_METABOLIC_RATE`   | Not supported                                            |
-| `totalEnergyBurned`    | `android.permission.health.READ_TOTAL_CALORIES_BURNED`  | Not supported                                            |
-| `hydration`            | `android.permission.health.READ_HYDRATION`              | `android.permission.health.WRITE_HYDRATION`              |
-| `floorsClimbed`        | `android.permission.health.READ_FLOORS_CLIMBED`         | `android.permission.health.WRITE_FLOORS_CLIMBED`         |
-| `heartRate`            | `android.permission.health.READ_HEART_RATE`             | `android.permission.health.WRITE_HEART_RATE`             |
-| `bloodPressure`        | `android.permission.health.READ_BLOOD_PRESSURE`         | `android.permission.health.WRITE_BLOOD_PRESSURE`         |
-| `bloodGlucose`         | `android.permission.health.READ_BLOOD_GLUCOSE`          | `android.permission.health.WRITE_BLOOD_GLUCOSE`          |
-| `bodyTemperature`      | `android.permission.health.READ_BODY_TEMPERATURE`       | `android.permission.health.WRITE_BODY_TEMPERATURE`       |
-| `respiratoryRate`      | `android.permission.health.READ_RESPIRATORY_RATE`       | `android.permission.health.WRITE_RESPIRATORY_RATE`       |
-| `bodyFat`              | `android.permission.health.READ_BODY_FAT`               | `android.permission.health.WRITE_BODY_FAT`               |
-| `leanBodyMass`         | `android.permission.health.READ_LEAN_BODY_MASS`         | `android.permission.health.WRITE_LEAN_BODY_MASS`         |
-| `basalBodyTemperature` | `android.permission.health.READ_BASAL_BODY_TEMPERATURE` | `android.permission.health.WRITE_BASAL_BODY_TEMPERATURE` |
-| `restingHeartRate`     | `android.permission.health.READ_RESTING_HEART_RATE`     | `android.permission.health.WRITE_RESTING_HEART_RATE`     |
-| `heartRateVariability` | `android.permission.health.READ_HEART_RATE_VARIABILITY` | Not supported                                            |
-| `oxygenSaturation`     | `android.permission.health.READ_OXYGEN_SATURATION`      | `android.permission.health.WRITE_OXYGEN_SATURATION`      |
-| `height`               | `android.permission.health.READ_HEIGHT`                 | `android.permission.health.WRITE_HEIGHT`                 |
-| `vo2Max`               | `android.permission.health.READ_VO2_MAX`                | `android.permission.health.WRITE_VO2_MAX`                |
-| `sleep`                | `android.permission.health.READ_SLEEP`                  | `android.permission.health.WRITE_SLEEP`                  |
-| `bodyMass`             | `android.permission.health.READ_WEIGHT`                 | `android.permission.health.WRITE_WEIGHT`                 |
-| `workout`              | `android.permission.health.READ_EXERCISE`               | `android.permission.health.WRITE_EXERCISE`               |
-| `nutrition`            | `android.permission.health.READ_NUTRITION`              | `android.permission.health.WRITE_NUTRITION`              |
+| Data type                | Read permission                                         | Write permission                                         |
+| ------------------------ | ------------------------------------------------------- | -------------------------------------------------------- |
+| `steps`                  | `android.permission.health.READ_STEPS`                  | `android.permission.health.WRITE_STEPS`                  |
+| `distance`               | `android.permission.health.READ_DISTANCE`               | `android.permission.health.WRITE_DISTANCE`               |
+| `active-energy-burned`   | `android.permission.health.READ_ACTIVE_CALORIES_BURNED` | `android.permission.health.WRITE_ACTIVE_CALORIES_BURNED` |
+| `basal-energy-burned`    | `android.permission.health.READ_BASAL_METABOLIC_RATE`   | Not supported                                            |
+| `total-energy-burned`    | `android.permission.health.READ_TOTAL_CALORIES_BURNED`  | Not supported                                            |
+| `hydration`              | `android.permission.health.READ_HYDRATION`              | `android.permission.health.WRITE_HYDRATION`              |
+| `floors-climbed`         | `android.permission.health.READ_FLOORS_CLIMBED`         | `android.permission.health.WRITE_FLOORS_CLIMBED`         |
+| `heart-rate`             | `android.permission.health.READ_HEART_RATE`             | `android.permission.health.WRITE_HEART_RATE`             |
+| `blood-pressure`         | `android.permission.health.READ_BLOOD_PRESSURE`         | `android.permission.health.WRITE_BLOOD_PRESSURE`         |
+| `blood-glucose`          | `android.permission.health.READ_BLOOD_GLUCOSE`          | `android.permission.health.WRITE_BLOOD_GLUCOSE`          |
+| `body-temperature`       | `android.permission.health.READ_BODY_TEMPERATURE`       | `android.permission.health.WRITE_BODY_TEMPERATURE`       |
+| `respiratory-rate`       | `android.permission.health.READ_RESPIRATORY_RATE`       | `android.permission.health.WRITE_RESPIRATORY_RATE`       |
+| `body-fat`               | `android.permission.health.READ_BODY_FAT`               | `android.permission.health.WRITE_BODY_FAT`               |
+| `lean-body-mass`         | `android.permission.health.READ_LEAN_BODY_MASS`         | `android.permission.health.WRITE_LEAN_BODY_MASS`         |
+| `basal-body-temperature` | `android.permission.health.READ_BASAL_BODY_TEMPERATURE` | `android.permission.health.WRITE_BASAL_BODY_TEMPERATURE` |
+| `resting-heart-rate`     | `android.permission.health.READ_RESTING_HEART_RATE`     | `android.permission.health.WRITE_RESTING_HEART_RATE`     |
+| `heart-rate-variability` | `android.permission.health.READ_HEART_RATE_VARIABILITY` | Not supported                                            |
+| `oxygen-saturation`      | `android.permission.health.READ_OXYGEN_SATURATION`      | `android.permission.health.WRITE_OXYGEN_SATURATION`      |
+| `height`                 | `android.permission.health.READ_HEIGHT`                 | `android.permission.health.WRITE_HEIGHT`                 |
+| `vo2-max`                | `android.permission.health.READ_VO2_MAX`                | `android.permission.health.WRITE_VO2_MAX`                |
+| `sleep`                  | `android.permission.health.READ_SLEEP`                  | `android.permission.health.WRITE_SLEEP`                  |
+| `body-mass`              | `android.permission.health.READ_WEIGHT`                 | `android.permission.health.WRITE_WEIGHT`                 |
+| `workout`                | `android.permission.health.READ_EXERCISE`               | `android.permission.health.WRITE_EXERCISE`               |
+| `nutrition`              | `android.permission.health.READ_NUTRITION`              | `android.permission.health.WRITE_NUTRITION`              |
 
-One `nutrition` permission covers every nutrition field. On iOS it fans out to the individual dietary quantity-type authorizations (one system-sheet row per nutrient), and `getPermissionStatuses` folds the write states worst-of: any denied nutrient reports `notGranted` for the whole grant.
+One `nutrition` permission covers every nutrition field. On iOS it fans out to the individual dietary quantity-type authorizations (one system-sheet row per nutrient), and `getPermissionStatuses` folds the write states worst-of: any denied nutrient reports `not-granted` for the whole grant.
 
 Undeclared Health Connect permissions do not appear in the system permission sheet and cannot be granted. The Android privacy-policy rationale activity and provider package query are also consumer-app responsibilities; see `example/android/app/src/main/AndroidManifest.xml` for a complete reference.
 
@@ -396,7 +396,7 @@ All raw reads return `{ samples, nextCursor? }`. Every listed sample also includ
 
 `readNutrition` returns one sample per eating event with the optional fields `foodName`, `mealType`, `energyKilocalories`, `proteinGrams`, `totalCarbohydrateGrams`, `totalFatGrams`, `dietaryFiberGrams`, `sugarGrams`, and `sodiumMilligrams`; absent nutrients are omitted, never zero-filled. Android maps a Health Connect `NutritionRecord` one-to-one. iOS reads food `HKCorrelation`s, so dietary samples written by other apps outside a correlation are not visible to this read. Water is never part of a nutrition entry; `hydration` remains the only water API.
 
-`floorsClimbed` is the portable API name. Android values come from Health Connect floors climbed; iOS values come from HealthKit flights climbed and are exposed unchanged as `floors`. A flight and a building floor are not guaranteed to be physically equivalent.
+`floors-climbed` is the portable API name. Android values come from Health Connect floors climbed; iOS values come from HealthKit flights climbed and are exposed unchanged as `floors`. A flight and a building floor are not guaranteed to be physically equivalent.
 
 ```ts
 const page = await NitroHealth.readSteps({
@@ -486,13 +486,13 @@ interface BloodPressureSample extends HealthSample {
   diastolicMmHg: number;
   metadata?: {
     android?: {
-      bodyPosition?: "unknown" | "standing_up" | "sitting_down" | "lying_down" | "reclining";
+      bodyPosition?: "unknown" | "standing-up" | "sitting-down" | "lying-down" | "reclining";
       measurementLocation?:
         | "unknown"
-        | "left_wrist"
-        | "right_wrist"
-        | "left_upper_arm"
-        | "right_upper_arm";
+        | "left-wrist"
+        | "right-wrist"
+        | "left-upper-arm"
+        | "right-upper-arm";
     };
   };
 }
@@ -510,8 +510,8 @@ await NitroHealth.saveBloodPressure([
     diastolicMmHg: 76,
     metadata: {
       android: {
-        bodyPosition: "sitting_down",
-        measurementLocation: "left_upper_arm",
+        bodyPosition: "sitting-down",
+        measurementLocation: "left-upper-arm",
       },
     },
   },
@@ -530,14 +530,14 @@ interface BloodGlucoseSample extends HealthSample {
     android?: {
       specimenSource?:
         | "unknown"
-        | "interstitial_fluid"
-        | "capillary_blood"
+        | "interstitial-fluid"
+        | "capillary-blood"
         | "plasma"
         | "serum"
         | "tears"
-        | "whole_blood";
+        | "whole-blood";
       mealType?: "unknown" | "breakfast" | "lunch" | "dinner" | "snack";
-      relationToMeal?: "unknown" | "general" | "fasting" | "before_meal" | "after_meal";
+      relationToMeal?: "unknown" | "general" | "fasting" | "before-meal" | "after-meal";
     };
     ios?: {
       mealTime?: "preprandial" | "postprandial";
@@ -554,7 +554,7 @@ await NitroHealth.saveBloodGlucose([
     date: new Date(),
     millimolesPerLiter: 4.9,
     metadata: {
-      android: { relationToMeal: "fasting", specimenSource: "capillary_blood" },
+      android: { relationToMeal: "fasting", specimenSource: "capillary-blood" },
       ios: { mealTime: "preprandial" },
     },
   },
@@ -579,7 +579,7 @@ type AndroidBodyTemperatureMeasurementLocation =
   | "forehead"
   | "mouth"
   | "rectum"
-  | "temporal_artery"
+  | "temporal-artery"
   | "toe"
   | "ear"
   | "wrist"
@@ -591,12 +591,12 @@ type IOSBodyTemperatureSensorLocation =
   | "body"
   | "ear"
   | "finger"
-  | "gastro_intestinal"
+  | "gastro-intestinal"
   | "mouth"
   | "rectum"
   | "toe"
-  | "ear_drum"
-  | "temporal_artery"
+  | "ear-drum"
+  | "temporal-artery"
   | "forehead";
 ```
 
@@ -680,24 +680,24 @@ interface Vo2MaxSample extends HealthSample {
     android?: {
       measurementMethod?:
         | "other"
-        | "metabolic_cart"
-        | "heart_rate_ratio"
-        | "cooper_test"
-        | "multistage_fitness_test"
-        | "rockport_fitness_test";
+        | "metabolic-cart"
+        | "heart-rate-ratio"
+        | "cooper-test"
+        | "multistage-fitness-test"
+        | "rockport-fitness-test";
     };
     ios?: {
       testType?:
-        | "max_exercise"
-        | "prediction_sub_max_exercise"
-        | "prediction_non_exercise"
-        | "prediction_step_test";
+        | "max-exercise"
+        | "prediction-sub-max-exercise"
+        | "prediction-non-exercise"
+        | "prediction-step-test";
     };
   };
 }
 ```
 
-Android maps a Health Connect `Vo2MaxRecord` one-to-one (its `vo2MillilitersPerMinuteKilogram` field is the same unit); iOS stores an `HKQuantitySample` in `ml/(kg·min)`, so neither platform converts the value in JavaScript. Their nonportable classifications remain separate: Health Connect's `measurementMethod` names a test protocol, while HealthKit's `HKMetadataKeyVO2MaxTestType` names a measurement class. Android reads and change upserts always return `metadata.android.measurementMethod`, including `other`; omitted Android writes use `other`. iOS returns `metadata.ios` only when HealthKit stored its test-type key, and omitted iOS writes attach no test type. Writing `prediction_step_test` requires iOS 26 or later. Each platform ignores the other platform's explicitly scoped write field. VO2 max statistics are not supported by `readStatistics()`.
+Android maps a Health Connect `Vo2MaxRecord` one-to-one (its `vo2MillilitersPerMinuteKilogram` field is the same unit); iOS stores an `HKQuantitySample` in `ml/(kg·min)`, so neither platform converts the value in JavaScript. Their nonportable classifications remain separate: Health Connect's `measurementMethod` names a test protocol, while HealthKit's `HKMetadataKeyVO2MaxTestType` names a measurement class. Android reads and change upserts always return `metadata.android.measurementMethod`, including `other`; omitted Android writes use `other`. iOS returns `metadata.ios` only when HealthKit stored its test-type key, and omitted iOS writes attach no test type. Writing `prediction-step-test` requires iOS 26 or later. Each platform ignores the other platform's explicitly scoped write field. VO2 max statistics are not supported by `readStatistics()`.
 
 ```ts
 await NitroHealth.saveVo2Max([
@@ -705,8 +705,8 @@ await NitroHealth.saveVo2Max([
     date: new Date(),
     millilitersPerKilogramPerMinute: 44,
     metadata: {
-      android: { measurementMethod: "multistage_fitness_test" },
-      ios: { testType: "max_exercise" },
+      android: { measurementMethod: "multistage-fitness-test" },
+      ios: { testType: "max-exercise" },
     },
   },
 ]);
@@ -740,7 +740,7 @@ A session envelope has `kind: 'session-envelope'`, bounds, `stageData`, and — 
 - iOS returns every HealthKit `inBed` interval as a session envelope and every other sleep category interval as an independent stage record. HealthKit does not link stages to their envelope, so iOS envelopes always carry `stageData: 'not-reported'` and only appear when the source app wrote an in-bed interval — stage-only apps produce no envelope.
 - A session without stages remains only a session envelope. Nitro Health does not manufacture a synthetic `asleep` stage, and it does not reconstruct sessions from loose iOS stages.
 
-Stages normalize to `awake`, `awakeInBed`, `asleep`, `asleepCore`, `asleepDeep`, `asleepREM`, `outOfBed`, or `unknown`.
+Stages normalize to `awake`, `awake-in-bed`, `asleep`, `asleep-core`, `asleep-deep`, `asleep-rem`, `out-of-bed`, or `unknown`.
 
 ### Workouts
 
@@ -807,7 +807,7 @@ const dailySteps = await NitroHealth.readStatistics("steps", {
   metrics: ["sum"],
 });
 
-const heartRate = await NitroHealth.readStatistics("heartRate", {
+const heartRate = await NitroHealth.readStatistics("heart-rate", {
   startDate,
   endDate,
   bucket: "hour",
@@ -833,38 +833,38 @@ const tokyoDays = await NitroHealth.readStatistics("steps", {
 
 This only matters when a sample's zone differs from the one you query in, for example after the user travels. Hour buckets use the exact instant on both platforms.
 
-| Data type                    | Metrics             | Unit                 |
-| ---------------------------- | ------------------- | -------------------- |
-| `steps`                      | `sum`               | count                |
-| `distance`                   | `sum`               | meters, plus `scope` |
-| `activeEnergyBurned`         | `sum`               | kcal                 |
-| `basalEnergyBurned`          | `sum`               | kcal                 |
-| `totalEnergyBurned`          | `sum`               | kcal                 |
-| `hydration`                  | `sum`               | mL                   |
-| `floorsClimbed`              | `sum`               | count                |
-| `heartRate`                  | `avg`, `min`, `max` | bpm                  |
-| `restingHeartRate`           | `avg`, `min`, `max` | bpm                  |
-| `height`                     | `avg`, `min`, `max` | meters               |
-| `bodyMass`                   | `avg`, `min`, `max` | kg                   |
-| `sleep`                      | `duration`          | seconds              |
-| `workout`                    | `duration`          | seconds              |
-| `nutritionEnergyConsumed`    | `sum`               | kcal                 |
-| `nutritionProtein`           | `sum`               | g                    |
-| `nutritionTotalCarbohydrate` | `sum`               | g                    |
-| `nutritionTotalFat`          | `sum`               | g                    |
-| `nutritionDietaryFiber`      | `sum`               | g                    |
-| `nutritionSugar`             | `sum`               | g                    |
-| `nutritionSodium`            | `sum`               | mg                   |
+| Data type                      | Metrics             | Unit                 |
+| ------------------------------ | ------------------- | -------------------- |
+| `steps`                        | `sum`               | count                |
+| `distance`                     | `sum`               | meters, plus `scope` |
+| `active-energy-burned`         | `sum`               | kcal                 |
+| `basal-energy-burned`          | `sum`               | kcal                 |
+| `total-energy-burned`          | `sum`               | kcal                 |
+| `hydration`                    | `sum`               | mL                   |
+| `floors-climbed`               | `sum`               | count                |
+| `heart-rate`                   | `avg`, `min`, `max` | bpm                  |
+| `resting-heart-rate`           | `avg`, `min`, `max` | bpm                  |
+| `height`                       | `avg`, `min`, `max` | meters               |
+| `body-mass`                    | `avg`, `min`, `max` | kg                   |
+| `sleep`                        | `duration`          | seconds              |
+| `workout`                      | `duration`          | seconds              |
+| `nutrition-energy-consumed`    | `sum`               | kcal                 |
+| `nutrition-protein`            | `sum`               | g                    |
+| `nutrition-total-carbohydrate` | `sum`               | g                    |
+| `nutrition-total-fat`          | `sum`               | g                    |
+| `nutrition-dietary-fiber`      | `sum`               | g                    |
+| `nutrition-sugar`              | `sum`               | g                    |
+| `nutrition-sodium`             | `sum`               | mg                   |
 
 TypeScript accepts only the metrics in this table, and each returned bucket has a value for every metric you list in the call. If you choose metrics at runtime, type them with `StatisticsMetricFor`; their values are then optional:
 
 ```ts
 import type { StatisticsMetricFor } from "react-native-nitro-health";
 
-const metrics: Array<StatisticsMetricFor<"heartRate">> = showRange ? ["min", "max"] : ["avg"];
+const metrics: Array<StatisticsMetricFor<"heart-rate">> = showRange ? ["min", "max"] : ["avg"];
 ```
 
-On iOS, `floorsClimbed` statistics aggregate HealthKit flights climbed. See the raw-read portability note above.
+On iOS, `floors-climbed` statistics aggregate HealthKit flights climbed. See the raw-read portability note above.
 
 `sleep` duration is time asleep per bucket, in seconds, with awake time excluded. Android uses Health Connect's native sleep-duration aggregate. HealthKit has no aggregate for category samples, so iOS computes it from raw intervals: asleep stage intervals are union-merged across sources (each minute counts once even when several apps recorded the same span), and an in-bed interval that no stage sample overlaps counts in full — matching Health Connect's rule for stage-less sessions. Because the platforms aggregate from their own stores, the same person's night can produce slightly different totals per platform when the underlying source data differs.
 
@@ -874,12 +874,12 @@ HRV, oxygen saturation, blood pressure, blood glucose, body temperature, respira
 
 ### Nutrition Statistics
 
-The seven `nutrition*` types (`NutritionStatisticsDataType`) are statistics-only: sum buckets backed by the same records as `nutrition`. They are covered by the `nutrition` permission and are never valid permission entries themselves — requesting `{ dataType: 'nutritionProtein' }` as a permission rejects in JS.
+The seven `nutrition-*` types (`NutritionStatisticsDataType`) are statistics-only: sum buckets backed by the same records as `nutrition`. They are covered by the `nutrition` permission and are never valid permission entries themselves — requesting `{ dataType: 'nutrition-protein' }` as a permission rejects in JS.
 
 Android aggregates the corresponding `NutritionRecord` field. iOS runs statistics over the dietary quantity types, which see the whole store: unlike `readNutrition` (correlations only), these sums **include** loose dietary samples written by other apps outside a food correlation. Water is excluded as everywhere — use `hydration` statistics.
 
 ```ts
-const dailyProtein = await NitroHealth.readStatistics("nutritionProtein", {
+const dailyProtein = await NitroHealth.readStatistics("nutrition-protein", {
   startDate,
   endDate,
   bucket: "day",
@@ -889,16 +889,16 @@ const dailyProtein = await NitroHealth.readStatistics("nutritionProtein", {
 
 ### Basal and Total Energy
 
-`basalEnergyBurned` and `totalEnergyBurned` are statistics-only (`StatisticsOnlyHealthDataType`): they are accepted by `readStatistics()` and read permissions, and nothing else. There are no raw reads, writes, deletes, or change tracking, because the underlying stores disagree about what the raw data is — HealthKit stores basal energy as interval samples and has no total-energy type at all, while Health Connect stores basal metabolic rate (an instantaneous kcal/day rate) and has a first-class total-energy record.
+`basal-energy-burned` and `total-energy-burned` are statistics-only (`StatisticsOnlyHealthDataType`): they are accepted by `readStatistics()` and read permissions, and nothing else. There are no raw reads, writes, deletes, or change tracking, because the underlying stores disagree about what the raw data is — HealthKit stores basal energy as interval samples and has no total-energy type at all, while Health Connect stores basal metabolic rate (an instantaneous kcal/day rate) and has a first-class total-energy record.
 
 Bucketed sums are portable, with per-platform semantics worth knowing before charting them:
 
-- **`basalEnergyBurned`** — iOS sums stored resting-energy samples, so a device with no basal-energy source returns no buckets. Android integrates stored metabolic-rate records over each bucket; when the user has no stored rate, Health Connect estimates one from body measurements, falling back to demographic defaults — a confident-looking number can be a population estimate rather than a reading about this user, and Android will practically always answer where iOS reports nothing.
-- **`totalEnergyBurned`** — Android reads stored total-energy records, deriving from components where none exist. iOS has no total-energy type, so each bucket is composed from active plus basal energy, and a bucket is emitted only when its basal half is present: a setup where an app writes workout energy but nothing writes resting energy returns no buckets rather than passing off the active half as the whole total.
+- **`basal-energy-burned`** — iOS sums stored resting-energy samples, so a device with no basal-energy source returns no buckets. Android integrates stored metabolic-rate records over each bucket; when the user has no stored rate, Health Connect estimates one from body measurements, falling back to demographic defaults — a confident-looking number can be a population estimate rather than a reading about this user, and Android will practically always answer where iOS reports nothing.
+- **`total-energy-burned`** — Android reads stored total-energy records, deriving from components where none exist. iOS has no total-energy type, so each bucket is composed from active plus basal energy, and a bucket is emitted only when its basal half is present: a setup where an app writes workout energy but nothing writes resting energy returns no buckets rather than passing off the active half as the whole total.
 
 Do not compare energy totals across platforms bucket-for-bucket; compare trends within one device. A missing bucket means "no data for this window", never "zero energy burned" — do not backfill it with `0`.
 
-On iOS a `totalEnergyBurned` read permission authorizes both component quantity types (active and basal energy), the same way blood pressure authorizes its two members. On Android the permissions are `READ_BASAL_METABOLIC_RATE` and `READ_TOTAL_CALORIES_BURNED`; see the permission table above.
+On iOS a `total-energy-burned` read permission authorizes both component quantity types (active and basal energy), the same way blood pressure authorizes its two members. On Android the permissions are `READ_BASAL_METABOLIC_RATE` and `READ_TOTAL_CALORIES_BURNED`; see the permission table above.
 
 Buckets anchor at `startDate`. Use local midnight for calendar-day buckets. `week` is a rolling seven-day interval from that anchor. The final bucket is clamped to `endDate`, empty buckets are omitted, and results are ascending. Hour buckets are fixed 3600-second intervals; day, week, and month buckets follow the resolved time zone — the query's `timeZone` when provided, otherwise the device zone at query time — so a day bucket containing a DST transition spans 23 or 25 physical hours. Every bucket echoes the resolved zone as `timeZone`.
 
@@ -1193,19 +1193,19 @@ await NitroHealth.saveSleepSessions([
       {
         startDate: new Date("2026-01-11T03:15:00.000Z"),
         endDate: new Date("2026-01-11T06:30:00.000Z"),
-        stage: "asleepCore",
+        stage: "asleep-core",
       },
       {
         startDate: new Date("2026-01-11T06:30:00.000Z"),
         endDate: new Date("2026-01-11T08:00:00.000Z"),
-        stage: "asleepDeep",
+        stage: "asleep-deep",
       },
     ],
   },
 ]);
 ```
 
-Writable stages are `awake`, `asleep`, `asleepCore`, `asleepDeep`, and `asleepREM`. Stages must have positive duration, stay inside the session, and not overlap. Gaps and adjacent intervals are allowed. `timeZone` is an optional IANA identifier and defaults to the device time zone. Device provenance belongs to the session and is applied to every stored stage; stages do not accept conflicting device fields.
+Writable stages are `awake`, `asleep`, `asleep-core`, `asleep-deep`, and `asleep-rem`. Stages must have positive duration, stay inside the session, and not overlap. Gaps and adjacent intervals are allowed. `timeZone` is an optional IANA identifier and defaults to the device time zone. Device provenance belongs to the session and is applied to every stored stage; stages do not accept conflicting device fields.
 
 Sessions accept optional platform-scoped metadata: `metadata: { android: { title, notes } }` stores the Health Connect session title and notes and is returned on the Android session envelope. HealthKit has no equivalent, so the block is ignored on iOS writes and absent from iOS envelopes.
 
@@ -1293,7 +1293,7 @@ Record-child identities cannot be passed directly. To intentionally delete a chi
 ```ts
 if (heartRateReading.identity.kind === "record-child") {
   // This removes the complete Health Connect HeartRateRecord and every sibling reading.
-  await NitroHealth.deleteRecordsByIds("heartRate", [heartRateReading.identity.record]);
+  await NitroHealth.deleteRecordsByIds("heart-rate", [heartRateReading.identity.record]);
 }
 ```
 
@@ -1419,7 +1419,7 @@ The `polling` profile keeps Health Connect's permission state, and nothing is gr
 
 ```ts
 const steps = { accessType: "read", dataType: "steps" } as const;
-const heartRate = { accessType: "read", dataType: "heartRate" } as const;
+const heartRate = { accessType: "read", dataType: "heart-rate" } as const;
 
 const { healthConnect } = resetNitroHealthMock({
   profile: "polling",
@@ -1444,7 +1444,7 @@ The mock is stateful for its basic save/read path: saves append samples, later m
 
 Default reads start as empty pages, `readHeartRateStatistics()` returns an empty result, `createChangesToken()` returns `mock-changes-token`, and `getChanges()` returns an empty successful page. The mock enforces workflow-level requirements such as non-empty permission, background, write, and deletion inputs, but deliberately does not duplicate every sample-field validator from the facade.
 
-`readStatistics()` computes statistics from the samples saved through the mock's `save*` methods, the way the native queries do: buckets start at `startDate`, `day`, `week` and `month` buckets follow the calendar in `query.timeZone` (so a day can last 23 or 25 hours), the last bucket ends at `endDate`, and buckets with no data are left out. A sample that spans several buckets counts toward each in proportion to the time it overlaps. Overlapping sleep sessions count once, and each counts in full because the mock doesn't keep sleep stages; workouts add up even when they overlap, as on iOS. The nutrient statistics-only types sum the matching field of saved `nutrition` samples, and `basalEnergyBurned` and `totalEnergyBurned` return no buckets because the mock stores no samples for them. Saves work whether or not permissions are granted, so a test can seed history with them directly:
+`readStatistics()` computes statistics from the samples saved through the mock's `save*` methods, the way the native queries do: buckets start at `startDate`, `day`, `week` and `month` buckets follow the calendar in `query.timeZone` (so a day can last 23 or 25 hours), the last bucket ends at `endDate`, and buckets with no data are left out. A sample that spans several buckets counts toward each in proportion to the time it overlaps. Overlapping sleep sessions count once, and each counts in full because the mock doesn't keep sleep stages; workouts add up even when they overlap, as on iOS. The nutrient statistics-only types sum the matching field of saved `nutrition` samples, and `basal-energy-burned` and `total-energy-burned` return no buckets because the mock stores no samples for them. Saves work whether or not permissions are granted, so a test can seed history with them directly:
 
 ```ts
 await NitroHealth.saveSteps([
@@ -1468,10 +1468,24 @@ await NitroHealth.readStatistics("steps", {
 
 0.7 changes names and types across the API. TypeScript flags almost every place to update.
 
+**Names**
+
+Every string value is now kebab-case. A call with an old name rejects, and the message gives the new one: `'heartRate' is now 'heart-rate'`.
+
+| Values              | Before                                | After                                     |
+| ------------------- | ------------------------------------- | ----------------------------------------- |
+| data types          | `heartRate`, `bodyMass`, `vo2Max`     | `heart-rate`, `body-mass`, `vo2-max`      |
+| permission statuses | `notGranted`, `notDetermined`         | `not-granted`, `not-determined`           |
+| sleep stages        | `asleepCore`, `asleepREM`, `outOfBed` | `asleep-core`, `asleep-rem`, `out-of-bed` |
+| workout activities  | `strengthTraining`, `mindAndBody`     | `strength-training`, `mind-and-body`      |
+| sample metadata     | `left_wrist`, `before_meal`           | `left-wrist`, `before-meal`               |
+
+TypeScript can't flag old names that your app stored or gets from a server, so convert those yourself. Changes tokens, pagination cursors and the iOS background configuration from earlier versions keep working.
+
 **Statistics**
 
 - `readStatistics()` no longer compiles for a data type without statistics, or a metric the data type doesn't have. Those calls always rejected.
-- Metrics chosen at runtime need the type `StatisticsMetricFor<"heartRate">` instead of `StatisticsMetric`.
+- Metrics chosen at runtime need the type `StatisticsMetricFor<"heart-rate">` instead of `StatisticsMetric`.
 - A returned bucket has only the metrics you requested, and they are no longer optional. Use the `HealthStatistics` type for code that handles any metric.
 
 | Before                                | After                          |

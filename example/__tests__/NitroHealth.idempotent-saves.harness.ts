@@ -34,33 +34,33 @@ const workoutReadWritePermissions: Array<HealthPermission> = [
 ];
 
 const bloodPressureReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bloodPressure" },
-  { accessType: "write", dataType: "bloodPressure" },
+  { accessType: "read", dataType: "blood-pressure" },
+  { accessType: "write", dataType: "blood-pressure" },
 ];
 
 const bloodGlucoseReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bloodGlucose" },
-  { accessType: "write", dataType: "bloodGlucose" },
+  { accessType: "read", dataType: "blood-glucose" },
+  { accessType: "write", dataType: "blood-glucose" },
 ];
 
 const bodyTemperatureReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bodyTemperature" },
-  { accessType: "write", dataType: "bodyTemperature" },
+  { accessType: "read", dataType: "body-temperature" },
+  { accessType: "write", dataType: "body-temperature" },
 ];
 
 const respiratoryRateReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "respiratoryRate" },
-  { accessType: "write", dataType: "respiratoryRate" },
+  { accessType: "read", dataType: "respiratory-rate" },
+  { accessType: "write", dataType: "respiratory-rate" },
 ];
 
 const vo2MaxReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "vo2Max" },
-  { accessType: "write", dataType: "vo2Max" },
+  { accessType: "read", dataType: "vo2-max" },
+  { accessType: "write", dataType: "vo2-max" },
 ];
 
 const floorsClimbedReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "floorsClimbed" },
-  { accessType: "write", dataType: "floorsClimbed" },
+  { accessType: "read", dataType: "floors-climbed" },
+  { accessType: "write", dataType: "floors-climbed" },
 ];
 
 const hydrationReadWritePermissions: Array<HealthPermission> = [
@@ -69,18 +69,18 @@ const hydrationReadWritePermissions: Array<HealthPermission> = [
 ];
 
 const bodyFatReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "bodyFat" },
-  { accessType: "write", dataType: "bodyFat" },
+  { accessType: "read", dataType: "body-fat" },
+  { accessType: "write", dataType: "body-fat" },
 ];
 
 const leanBodyMassReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "leanBodyMass" },
-  { accessType: "write", dataType: "leanBodyMass" },
+  { accessType: "read", dataType: "lean-body-mass" },
+  { accessType: "write", dataType: "lean-body-mass" },
 ];
 
 const basalBodyTemperatureReadWritePermissions: Array<HealthPermission> = [
-  { accessType: "read", dataType: "basalBodyTemperature" },
-  { accessType: "write", dataType: "basalBodyTemperature" },
+  { accessType: "read", dataType: "basal-body-temperature" },
+  { accessType: "write", dataType: "basal-body-temperature" },
 ];
 
 const nutritionReadWritePermissions: Array<HealthPermission> = [
@@ -491,7 +491,7 @@ describe("NitroHealth idempotent saves (native)", () => {
   it("keeps exactly one blood pressure reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(bloodPressureReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bloodPressure", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("blood-pressure", idempotentReadRange);
 
     try {
       const sample = {
@@ -508,14 +508,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       expect(samples).toHaveLength(1);
       expect(samples[0]?.diastolicMmHg).toBe(91);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bloodPressure", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-pressure", idempotentReadRange);
     }
   });
 
   it("replaces a blood pressure reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(bloodPressureReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bloodPressure", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("blood-pressure", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-bp-higher-version";
@@ -562,7 +562,7 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bloodPressure", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-pressure", idempotentReadRange);
     }
   });
 
@@ -677,12 +677,12 @@ describe("NitroHealth idempotent saves (native)", () => {
           {
             startDate: idempotentInterval.startDate,
             endDate: new Date("2004-06-01T09:15:00.000Z"),
-            stage: "asleepCore" as const,
+            stage: "asleep-core" as const,
           },
           {
             startDate: new Date("2004-06-01T09:15:00.000Z"),
             endDate: idempotentInterval.endDate,
-            stage: "asleepDeep" as const,
+            stage: "asleep-deep" as const,
           },
         ],
         sync: { id: "nitro-health-harness-sleep-retry", version: 1 },
@@ -692,8 +692,8 @@ describe("NitroHealth idempotent saves (native)", () => {
       await NitroHealth.saveSleepSessions([session]);
 
       const samples = await readIdempotentSleepSamples();
-      expect(sleepStageSamples(samples, "asleepCore")).toHaveLength(1);
-      expect(sleepStageSamples(samples, "asleepDeep")).toHaveLength(1);
+      expect(sleepStageSamples(samples, "asleep-core")).toHaveLength(1);
+      expect(sleepStageSamples(samples, "asleep-deep")).toHaveLength(1);
     } finally {
       await NitroHealth.deleteRecordsByTimeRange("sleep", idempotentReadRange);
     }
@@ -714,17 +714,17 @@ describe("NitroHealth idempotent saves (native)", () => {
             {
               startDate: idempotentInterval.startDate,
               endDate: stageBoundary,
-              stage: "asleepCore" as const,
+              stage: "asleep-core" as const,
             },
             {
               startDate: stageBoundary,
               endDate: new Date("2004-06-01T09:20:00.000Z"),
-              stage: "asleepDeep" as const,
+              stage: "asleep-deep" as const,
             },
             {
               startDate: new Date("2004-06-01T09:20:00.000Z"),
               endDate: idempotentInterval.endDate,
-              stage: "asleepREM" as const,
+              stage: "asleep-rem" as const,
             },
           ],
           sync: { id: syncId, version: 1 },
@@ -740,7 +740,7 @@ describe("NitroHealth idempotent saves (native)", () => {
             {
               startDate: idempotentInterval.startDate,
               endDate: stageBoundary,
-              stage: "asleepCore" as const,
+              stage: "asleep-core" as const,
             },
           ],
           sync: { id: syncId, version: 2 },
@@ -748,9 +748,9 @@ describe("NitroHealth idempotent saves (native)", () => {
       ]);
 
       const samples = await readIdempotentSleepSamples();
-      expect(sleepStageSamples(samples, "asleepCore")).toHaveLength(1);
-      expect(sleepStageSamples(samples, "asleepDeep")).toHaveLength(0);
-      expect(sleepStageSamples(samples, "asleepREM")).toHaveLength(0);
+      expect(sleepStageSamples(samples, "asleep-core")).toHaveLength(1);
+      expect(sleepStageSamples(samples, "asleep-deep")).toHaveLength(0);
+      expect(sleepStageSamples(samples, "asleep-rem")).toHaveLength(0);
     } finally {
       await NitroHealth.deleteRecordsByTimeRange("sleep", idempotentReadRange);
     }
@@ -759,7 +759,7 @@ describe("NitroHealth idempotent saves (native)", () => {
   it("keeps exactly one blood glucose reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(bloodGlucoseReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("blood-glucose", idempotentReadRange);
 
     try {
       const sample = {
@@ -774,14 +774,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentBloodGlucose([6.1]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-glucose", idempotentReadRange);
     }
   });
 
   it("replaces a blood glucose reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(bloodGlucoseReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("blood-glucose", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-bg-higher-version";
@@ -825,14 +825,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bloodGlucose", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("blood-glucose", idempotentReadRange);
     }
   });
 
   it("keeps exactly one body temperature reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(bodyTemperatureReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bodyTemperature", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("body-temperature", idempotentReadRange);
 
     try {
       const sample = {
@@ -847,14 +847,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentBodyTemperature([37.1]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bodyTemperature", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-temperature", idempotentReadRange);
     }
   });
 
   it("replaces a body temperature reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(bodyTemperatureReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bodyTemperature", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("body-temperature", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-bt-higher-version";
@@ -898,14 +898,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bodyTemperature", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-temperature", idempotentReadRange);
     }
   });
 
   it("keeps exactly one respiratory rate reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(respiratoryRateReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("respiratoryRate", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("respiratory-rate", idempotentReadRange);
 
     try {
       const sample = {
@@ -920,14 +920,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentRespiratoryRate([16.5]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("respiratoryRate", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("respiratory-rate", idempotentReadRange);
     }
   });
 
   it("replaces a respiratory rate reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(respiratoryRateReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("respiratoryRate", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("respiratory-rate", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-rr-higher-version";
@@ -971,14 +971,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("respiratoryRate", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("respiratory-rate", idempotentReadRange);
     }
   });
 
   it("keeps exactly one VO2 max reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(vo2MaxReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("vo2Max", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("vo2-max", idempotentReadRange);
 
     try {
       const sample = {
@@ -993,14 +993,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentVo2Max([42.5]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("vo2Max", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("vo2-max", idempotentReadRange);
     }
   });
 
   it("replaces a VO2 max reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(vo2MaxReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("vo2Max", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("vo2-max", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-vo2-higher-version";
@@ -1046,14 +1046,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("vo2Max", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("vo2-max", idempotentReadRange);
     }
   });
 
   it("keeps exactly one floors climbed interval when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(floorsClimbedReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("floors-climbed", idempotentReadRange);
 
     try {
       const sample = {
@@ -1068,7 +1068,7 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentFloorsClimbed([11.5]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("floors-climbed", idempotentReadRange);
     }
   });
 
@@ -1097,7 +1097,7 @@ describe("NitroHealth idempotent saves (native)", () => {
   it("replaces a floors climbed interval at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(floorsClimbedReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("floors-climbed", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-floors-higher-version";
@@ -1141,14 +1141,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("floors-climbed", idempotentReadRange);
     }
   });
 
   it("keeps exactly one body fat reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(bodyFatReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bodyFat", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("body-fat", idempotentReadRange);
 
     try {
       const sample = {
@@ -1163,14 +1163,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentBodyFat([18.5]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bodyFat", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-fat", idempotentReadRange);
     }
   });
 
   it("replaces a body fat reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(bodyFatReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("bodyFat", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("body-fat", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-bf-higher-version";
@@ -1214,14 +1214,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("bodyFat", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("body-fat", idempotentReadRange);
     }
   });
 
   it("keeps exactly one lean body mass reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(leanBodyMassReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("leanBodyMass", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("lean-body-mass", idempotentReadRange);
 
     try {
       const sample = {
@@ -1236,14 +1236,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentLeanBodyMass([55.4]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("leanBodyMass", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("lean-body-mass", idempotentReadRange);
     }
   });
 
   it("replaces a lean body mass reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(leanBodyMassReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("leanBodyMass", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("lean-body-mass", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-lbm-higher-version";
@@ -1287,14 +1287,14 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("leanBodyMass", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("lean-body-mass", idempotentReadRange);
     }
   });
 
   it("keeps exactly one basal body temperature reading when the same versioned save is retried", async () => {
     await requireVerifiedPermissions(basalBodyTemperatureReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("basalBodyTemperature", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("basal-body-temperature", idempotentReadRange);
 
     try {
       const sample = {
@@ -1309,14 +1309,14 @@ describe("NitroHealth idempotent saves (native)", () => {
       const samples = await readIdempotentBasalBodyTemperature([36.4]);
       expect(samples).toHaveLength(1);
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("basalBodyTemperature", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("basal-body-temperature", idempotentReadRange);
     }
   });
 
   it("replaces a basal body temperature reading at a higher version with platform-specific identity", async () => {
     await requireVerifiedPermissions(basalBodyTemperatureReadWritePermissions);
 
-    await NitroHealth.deleteRecordsByTimeRange("basalBodyTemperature", idempotentReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("basal-body-temperature", idempotentReadRange);
 
     try {
       const syncId = "nitro-health-harness-bbt-higher-version";
@@ -1360,7 +1360,7 @@ describe("NitroHealth idempotent saves (native)", () => {
         expect(recordId(replacementSample.identity)).not.toBe(recordId(initialSample.identity));
       }
     } finally {
-      await NitroHealth.deleteRecordsByTimeRange("basalBodyTemperature", idempotentReadRange);
+      await NitroHealth.deleteRecordsByTimeRange("basal-body-temperature", idempotentReadRange);
     }
   });
 

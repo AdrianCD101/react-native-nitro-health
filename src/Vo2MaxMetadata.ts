@@ -1,11 +1,11 @@
 /** Test protocol retained by {@linkcode AndroidVo2MaxMetadata.measurementMethod}. */
 export type AndroidVo2MaxMeasurementMethod =
   | "other"
-  | "metabolic_cart"
-  | "heart_rate_ratio"
-  | "cooper_test"
-  | "multistage_fitness_test"
-  | "rockport_fitness_test";
+  | "metabolic-cart"
+  | "heart-rate-ratio"
+  | "cooper-test"
+  | "multistage-fitness-test"
+  | "rockport-fitness-test";
 
 /** Android fields accepted and returned through {@linkcode Vo2MaxMetadata.android}. */
 export interface AndroidVo2MaxMetadata {
@@ -15,16 +15,16 @@ export interface AndroidVo2MaxMetadata {
 
 /** Measurement class retained by {@linkcode IOSVo2MaxMetadata.testType}. */
 export type IOSVo2MaxTestType =
-  | "max_exercise"
-  | "prediction_sub_max_exercise"
-  | "prediction_non_exercise"
-  | "prediction_step_test";
+  | "max-exercise"
+  | "prediction-sub-max-exercise"
+  | "prediction-non-exercise"
+  | "prediction-step-test";
 
 /** iOS fields accepted and returned through {@linkcode Vo2MaxMetadata.ios}. */
 export interface IOSVo2MaxMetadata {
   /**
    * Measurement class stored under HealthKit's VO2 max test-type metadata key.
-   * Writing `prediction_step_test` requires iOS 26 or later.
+   * Writing `prediction-step-test` requires iOS 26 or later.
    */
   testType?: IOSVo2MaxTestType;
 }

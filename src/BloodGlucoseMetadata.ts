@@ -1,12 +1,12 @@
 /** Specimen source retained by {@linkcode AndroidBloodGlucoseMetadata.specimenSource}. */
 export type AndroidBloodGlucoseSpecimenSource =
   | "unknown"
-  | "interstitial_fluid"
-  | "capillary_blood"
+  | "interstitial-fluid"
+  | "capillary-blood"
   | "plasma"
   | "serum"
   | "tears"
-  | "whole_blood";
+  | "whole-blood";
 
 /** Meal type retained by {@linkcode AndroidBloodGlucoseMetadata.mealType}. */
 export type AndroidBloodGlucoseMealType = "unknown" | "breakfast" | "lunch" | "dinner" | "snack";
@@ -16,8 +16,8 @@ export type AndroidBloodGlucoseRelationToMeal =
   | "unknown"
   | "general"
   | "fasting"
-  | "before_meal"
-  | "after_meal";
+  | "before-meal"
+  | "after-meal";
 
 /** Android-only fields accepted and returned through {@linkcode BloodGlucoseMetadata.android}. */
 export interface AndroidBloodGlucoseMetadata {

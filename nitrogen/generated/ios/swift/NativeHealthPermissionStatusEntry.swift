@@ -18,7 +18,7 @@ public extension NativeHealthPermissionStatusEntry {
   /**
    * Create a new instance of `NativeHealthPermissionStatusEntry`.
    */
-  init(permission: NativeHealthPermission, status: HealthPermissionStatus) {
+  init(permission: NativeHealthPermission, status: NativeHealthPermissionStatus) {
     self.init(permission, status)
   }
 
@@ -28,7 +28,7 @@ public extension NativeHealthPermissionStatusEntry {
   }
   
   @inline(__always)
-  var status: HealthPermissionStatus {
+  var status: NativeHealthPermissionStatus {
     return self.__status
   }
 }

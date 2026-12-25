@@ -76,6 +76,7 @@ import {
 } from "./internal/changedDaysMapping";
 import { makeHealthChangesResult } from "./internal/healthChangeMapping";
 import { withHealthErrors } from "./internal/healthErrorBoundary";
+import { toNativeName, toPublicName } from "./internal/nativeNames";
 import {
   makeNativeSampleQuery,
   makeNativeStatisticsQuery,
@@ -153,6 +154,7 @@ import {
   makeHealthCapabilities,
   makeHealthPermissionStatusResult,
   makeIdentityDeleteResult,
+  makeNativeHealthPermission,
   makePermissionManagementResult,
   makePermissionRevocationResult,
   makeTimeRangeDeleteResult,
@@ -189,9 +191,20 @@ let nextChangeNotificationListenerId = 1;
 
 let isDispatchingChangeNotification = false;
 
+function makeNativeDataTypes(
+  dataTypes: Array<ChangeTrackedHealthDataType>,
+  label: string,
+): Array<string> {
+  return [...new Set(parseChangeTrackedHealthDataTypes(dataTypes, label))].map(toNativeName);
+}
+
 function notifyChangeNotificationListeners(dataTypes: Array<string>, deliveryId: string): void {
   const notification: HealthChangeNotification = {
-    dataTypes: [...new Set(parseChangeTrackedHealthDataTypes(dataTypes, "notification.dataTypes"))],
+    dataTypes: [
+      ...new Set(
+        parseChangeTrackedHealthDataTypes(dataTypes.map(toPublicName), "notification.dataTypes"),
+      ),
+    ],
   };
 
   const listeners = [...changeNotificationListeners.values()];
@@ -514,10 +527,10 @@ export interface NitroHealth {
   readVo2Max(query: HealthDateRangeQuery): Promise<HealthSamplePage<Vo2MaxSample>>;
   /**
    * Reads bucketed aggregates. Besides the raw-readable types, accepts the statistics-only
-   * energy types: `basalEnergyBurned` (iOS resting-energy sums; Android integrates stored
-   * metabolic rates, estimating one from body metrics when none exist) and `totalEnergyBurned`
+   * energy types: `basal-energy-burned` (iOS resting-energy sums; Android integrates stored
+   * metabolic rates, estimating one from body metrics when none exist) and `total-energy-burned`
    * (Android stored totals; iOS composes active + basal and omits buckets without basal data),
-   * plus the sum-only nutrition statistics types (`nutritionEnergyConsumed`, `nutritionProtein`, …)
+   * plus the sum-only nutrition statistics types (`nutrition-energy-consumed`, `nutrition-protein`, …)
    * covered by the `nutrition` permission. Missing buckets mean "no data", never zero.
    *
    * @throws {@linkcode HealthError} `invalid-argument`, `unsupported` for a metric the data type
@@ -628,7 +641,7 @@ export interface NitroHealth {
   saveHeight(samples: Array<HeightSampleInput>): Promise<HealthWriteResult>;
   /**
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`, or
-   * `unsupported` on iOS versions before 26 for the `prediction_step_test` test type.
+   * `unsupported` on iOS versions before 26 for the `prediction-step-test` test type.
    */
   saveVo2Max(samples: Array<Vo2MaxSampleInput>): Promise<HealthWriteResult>;
   /**
@@ -728,11 +741,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeBackgroundChangesResult(
       await NitroHealthNative.configureBackgroundChanges(
-        [
-          ...new Set(
-            parseChangeTrackedHealthDataTypes(configuration.dataTypes, "configuration.dataTypes"),
-          ),
-        ],
+        makeNativeDataTypes(configuration.dataTypes, "configuration.dataTypes"),
         configuration.frequency,
       ),
     );
@@ -747,9 +756,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeBackgroundChangesResult(
       await NitroHealthNative.disableBackgroundChanges(
-        dataTypes === "all"
-          ? undefined
-          : [...new Set(parseChangeTrackedHealthDataTypes(dataTypes, "dataTypes"))],
+        dataTypes === "all" ? undefined : makeNativeDataTypes(dataTypes, "dataTypes"),
       ),
     );
   },
@@ -802,7 +809,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
   async createChangesToken(dataType) {
     assertChangeTrackedHealthDataType(dataType);
 
-    return NitroHealthNative.createChangesToken(dataType);
+    return NitroHealthNative.createChangesToken(toNativeName(dataType));
   },
   async getChanges(dataType, changesToken) {
     assertChangeTrackedHealthDataType(dataType);
@@ -810,7 +817,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeHealthChangesResult(
       dataType,
-      await NitroHealthNative.getChanges(dataType, changesToken),
+      await NitroHealthNative.getChanges(toNativeName(dataType), changesToken),
     );
   },
   async getChangedDays(changes, options) {
@@ -825,7 +832,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
     assertPermissions(permissions);
 
     return makeHealthPermissionStatusResult(
-      await NitroHealthNative.getPermissionStatuses(permissions),
+      await NitroHealthNative.getPermissionStatuses(permissions.map(makeNativeHealthPermission)),
       permissions,
     );
   },
@@ -833,7 +840,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
     assertPermissions(permissions);
 
     return makeHealthAuthorizationResult(
-      await NitroHealthNative.requestAuthorization(permissions),
+      await NitroHealthNative.requestAuthorization(permissions.map(makeNativeHealthPermission)),
       permissions,
     );
   },
@@ -958,7 +965,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
   },
   async readStatistics(dataType, query) {
     const statistics = await NitroHealthNative.readStatistics(
-      dataType,
+      toNativeName(dataType),
       makeNativeStatisticsQuery(dataType, query),
     );
 
@@ -1184,7 +1191,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeIdentityDeleteResult(
       await NitroHealthNative.deleteRecordsByIds(
-        dataType,
+        toNativeName(dataType),
         records.map((record) => record.id),
       ),
       records.length,
@@ -1194,7 +1201,10 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
     assertWritableHealthDataType(dataType);
 
     return makeTimeRangeDeleteResult(
-      await NitroHealthNative.deleteRecordsByTimeRange(dataType, makeNativeTimeRangeQuery(query)),
+      await NitroHealthNative.deleteRecordsByTimeRange(
+        toNativeName(dataType),
+        makeNativeTimeRangeQuery(query),
+      ),
     );
   },
 });

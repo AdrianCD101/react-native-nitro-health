@@ -23,7 +23,7 @@ data class NativeHealthPermissionStatusEntry(
   val permission: NativeHealthPermission,
   @DoNotStrip
   @Keep
-  val status: HealthPermissionStatus
+  val status: NativeHealthPermissionStatus
 ) {
   /* primary constructor */
 
@@ -49,7 +49,7 @@ data class NativeHealthPermissionStatusEntry(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(permission: NativeHealthPermission, status: HealthPermissionStatus): NativeHealthPermissionStatusEntry {
+    private fun fromCpp(permission: NativeHealthPermission, status: NativeHealthPermissionStatus): NativeHealthPermissionStatusEntry {
       return NativeHealthPermissionStatusEntry(permission, status)
     }
   }

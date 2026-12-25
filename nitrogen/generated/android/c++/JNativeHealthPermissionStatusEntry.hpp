@@ -10,10 +10,10 @@
 #include <fbjni/fbjni.h>
 #include "NativeHealthPermissionStatusEntry.hpp"
 
-#include "HealthPermissionStatus.hpp"
-#include "JHealthPermissionStatus.hpp"
 #include "JNativeHealthPermission.hpp"
+#include "JNativeHealthPermissionStatus.hpp"
 #include "NativeHealthPermission.hpp"
+#include "NativeHealthPermissionStatus.hpp"
 #include <string>
 
 namespace margelo::nitro::nitrohealth {
@@ -37,8 +37,8 @@ namespace margelo::nitro::nitrohealth {
       static const auto clazz = javaClassStatic();
       static const auto fieldPermission = clazz->getField<JNativeHealthPermission>("permission");
       jni::local_ref<JNativeHealthPermission> permission = this->getFieldValue(fieldPermission);
-      static const auto fieldStatus = clazz->getField<JHealthPermissionStatus>("status");
-      jni::local_ref<JHealthPermissionStatus> status = this->getFieldValue(fieldStatus);
+      static const auto fieldStatus = clazz->getField<JNativeHealthPermissionStatus>("status");
+      jni::local_ref<JNativeHealthPermissionStatus> status = this->getFieldValue(fieldStatus);
       return NativeHealthPermissionStatusEntry(
         permission->toCpp(),
         status->toCpp()
@@ -51,13 +51,13 @@ namespace margelo::nitro::nitrohealth {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeHealthPermissionStatusEntry::javaobject> fromCpp(const NativeHealthPermissionStatusEntry& value) {
-      using JSignature = JNativeHealthPermissionStatusEntry(jni::alias_ref<JNativeHealthPermission>, jni::alias_ref<JHealthPermissionStatus>);
+      using JSignature = JNativeHealthPermissionStatusEntry(jni::alias_ref<JNativeHealthPermission>, jni::alias_ref<JNativeHealthPermissionStatus>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         JNativeHealthPermission::fromCpp(value.permission),
-        JHealthPermissionStatus::fromCpp(value.status)
+        JNativeHealthPermissionStatus::fromCpp(value.status)
       );
     }
   };

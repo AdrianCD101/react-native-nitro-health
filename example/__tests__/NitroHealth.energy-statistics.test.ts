@@ -1,3 +1,4 @@
+import type { NativeHealthPermission } from "../../src/NativeHealthPermission";
 import { mockNitroHealth } from "./support/mockNitroHealth";
 
 jest.mock("react-native-nitro-modules", () => ({
@@ -14,13 +15,13 @@ describe("NitroHealth statistics-only energy statistics contract", () => {
     jest.clearAllMocks();
   });
 
-  it("forwards basalEnergyBurned statistics queries to the Nitro hybrid object", async () => {
+  it("forwards basal-energy-burned statistics queries to the Nitro hybrid object", async () => {
     const startDate = new Date("2026-01-01T00:00:00.000Z");
     const endDate = new Date("2026-01-08T00:00:00.000Z");
     mockNitroHealth.readStatistics.mockResolvedValue([]);
 
     await expect(
-      NitroHealth.readStatistics("basalEnergyBurned", {
+      NitroHealth.readStatistics("basal-energy-burned", {
         startDate,
         endDate,
         bucket: "day",
@@ -36,7 +37,7 @@ describe("NitroHealth statistics-only energy statistics contract", () => {
     });
   });
 
-  it("maps totalEnergyBurned buckets to kilocalorie sums with Date instances", async () => {
+  it("maps total-energy-burned buckets to kilocalorie sums with Date instances", async () => {
     const startDate = new Date("2026-01-01T00:00:00.000Z");
     const endDate = new Date("2026-01-03T00:00:00.000Z");
     const bucketStartMs = startDate.getTime();
@@ -45,7 +46,7 @@ describe("NitroHealth statistics-only energy statistics contract", () => {
       { startTimeMs: bucketStartMs, endTimeMs: bucketEndMs, sum: 2450.5, timeZone: "UTC" },
     ]);
 
-    const result = await NitroHealth.readStatistics("totalEnergyBurned", {
+    const result = await NitroHealth.readStatistics("total-energy-burned", {
       startDate,
       endDate,
       bucket: "day",
@@ -60,36 +61,40 @@ describe("NitroHealth statistics-only energy statistics contract", () => {
     expect(result[0]).not.toHaveProperty("scope");
   });
 
-  it("rejects 'avg' for basalEnergyBurned before crossing the native boundary", async () => {
+  it("rejects 'avg' for basal-energy-burned before crossing the native boundary", async () => {
     await expect(
-      NitroHealth.readStatistics("basalEnergyBurned", {
+      NitroHealth.readStatistics("basal-energy-burned", {
         startDate: new Date("2026-01-01T00:00:00.000Z"),
         endDate: new Date("2026-01-08T00:00:00.000Z"),
         bucket: "day",
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         metrics: ["avg"],
       }),
-    ).rejects.toThrow(`Metric 'avg' is not supported for 'basalEnergyBurned' (supported: sum)`);
+    ).rejects.toThrow(`Metric 'avg' is not supported for 'basal-energy-burned' (supported: sum)`);
 
     expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
   });
 
-  it("rejects 'max' for totalEnergyBurned before crossing the native boundary", async () => {
+  it("rejects 'max' for total-energy-burned before crossing the native boundary", async () => {
     await expect(
-      NitroHealth.readStatistics("totalEnergyBurned", {
+      NitroHealth.readStatistics("total-energy-burned", {
         startDate: new Date("2026-01-01T00:00:00.000Z"),
         endDate: new Date("2026-01-08T00:00:00.000Z"),
         bucket: "day",
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         metrics: ["max"],
       }),
-    ).rejects.toThrow(`Metric 'max' is not supported for 'totalEnergyBurned' (supported: sum)`);
+    ).rejects.toThrow(`Metric 'max' is not supported for 'total-energy-burned' (supported: sum)`);
 
     expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
   });
 
   it("accepts read permissions for both statistics-only energy types", async () => {
     const permissions: Array<HealthPermission> = [
+      { accessType: "read", dataType: "basal-energy-burned" },
+      { accessType: "read", dataType: "total-energy-burned" },
+    ];
+    const nativePermissions: Array<NativeHealthPermission> = [
       { accessType: "read", dataType: "basalEnergyBurned" },
       { accessType: "read", dataType: "totalEnergyBurned" },
     ];
@@ -97,22 +102,25 @@ describe("NitroHealth statistics-only energy statistics contract", () => {
     mockNitroHealth.requestAuthorization.mockResolvedValue({
       status: "completed",
       availability: { status: "available" },
-      statuses: permissions.map((permission) => ({ permission, status: "unverifiable" as const })),
+      statuses: nativePermissions.map((permission) => ({
+        permission,
+        status: "unverifiable" as const,
+      })),
     });
 
     await expect(NitroHealth.requestAuthorization(permissions)).resolves.toEqual({
       status: "completed",
       statuses: permissions.map((permission) => ({ permission, status: "unverifiable" })),
     });
-    expect(mockNitroHealth.requestAuthorization).toHaveBeenCalledWith(permissions);
+    expect(mockNitroHealth.requestAuthorization).toHaveBeenCalledWith(nativePermissions);
   });
 
   it("rejects write permissions for statistics-only energy types before crossing the bridge", async () => {
-    const permissions = [{ accessType: "write", dataType: "totalEnergyBurned" }] as const;
+    const permissions = [{ accessType: "write", dataType: "total-energy-burned" }] as const;
 
     // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
     await expect(NitroHealth.requestAuthorization(permissions)).rejects.toThrow(
-      "permissions[0]: totalEnergyBurned is a statistics-only read type",
+      "permissions[0]: total-energy-burned is a statistics-only read type",
     );
 
     expect(mockNitroHealth.requestAuthorization).not.toHaveBeenCalled();
