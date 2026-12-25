@@ -37,14 +37,21 @@ private fun makeSampleMetadata(
         }
     }
 
-    require(sync.id.isNotBlank()) { "syncId must be a non-empty string" }
-    require(
-        sync.version.isFinite() &&
-            sync.version >= 0.0 &&
-            sync.version <= MAX_SAFE_INTEGER &&
-            sync.version % 1.0 == 0.0
-    ) {
-        "syncVersion must be a non-negative safe integer"
+    if (sync.id.isBlank()) {
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "syncId must be a non-empty string"
+        )
+    }
+    val isSafeVersion = sync.version.isFinite() &&
+        sync.version >= 0.0 &&
+        sync.version <= MAX_SAFE_INTEGER &&
+        sync.version % 1.0 == 0.0
+    if (!isSafeVersion) {
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "syncVersion must be a non-negative safe integer"
+        )
     }
 
     val version = sync.version.toLong()

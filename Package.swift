@@ -20,6 +20,9 @@ let package = Package(
                 "HealthDeleteResultMapping.swift",
                 "HealthChangesToken.swift",
                 "HealthSampleMetadataMapping.swift",
+                "NitroHealthError.swift",
+                "NitroHealthError+fromHealthKit.swift",
+                "NitroHealthErrorCode.swift",
                 "SampleCursorUtils.swift",
                 "SampleUuidParsing.swift",
                 "SleepStageMapping.swift",
@@ -28,6 +31,7 @@ let package = Package(
                 "SyncMetadataNormalization.swift",
                 "TimeZoneMapping.swift",
                 "WorkoutActivityTypeMapping.swift",
+                "ZonedDay.swift",
             ]
         ),
         .testTarget(

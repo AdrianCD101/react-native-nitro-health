@@ -14,6 +14,9 @@ internal fun toHealthConnectPermission(dataType: String, accessType: String): St
     return when (accessType) {
         "read" -> HealthPermission.getReadPermission(recordType)
         "write" -> HealthPermission.getWritePermission(recordType)
-        else -> throw IllegalArgumentException("Unsupported health permission access type: $accessType")
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "Unsupported health permission access type: $accessType"
+        )
     }
 }

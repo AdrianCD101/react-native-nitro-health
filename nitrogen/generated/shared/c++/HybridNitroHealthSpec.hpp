@@ -33,6 +33,10 @@ namespace margelo::nitro::nitrohealth { struct NativeBackgroundChangesResult; }
 namespace margelo::nitro::nitrohealth { enum class BackgroundDeliveryFrequency; }
 // Forward declaration of `NativeHealthChangesResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChangesResult; }
+// Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeStepSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeStepSamplePage; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
@@ -157,6 +161,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 #include <optional>
 #include <functional>
 #include "NativeHealthChangesResult.hpp"
+#include "NativeHealthDaysResult.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeStepSamplePage.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
 #include "NativeDistanceSamplePage.hpp"
@@ -256,6 +262,7 @@ namespace margelo::nitro::nitrohealth {
       virtual bool acknowledgeBackgroundChange(const std::string& deliveryId) = 0;
       virtual std::shared_ptr<Promise<std::string>> createChangesToken(const std::string& dataType) = 0;
       virtual std::shared_ptr<Promise<NativeHealthChangesResult>> getChanges(const std::string& dataType, const std::string& changesToken) = 0;
+      virtual std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) = 0;
       virtual std::shared_ptr<Promise<NativeStepSamplePage>> readSteps(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeDistanceSamplePage>> readDistance(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeActiveEnergyBurnedSamplePage>> readActiveEnergyBurned(const NativeHealthDateRangeQuery& query) = 0;

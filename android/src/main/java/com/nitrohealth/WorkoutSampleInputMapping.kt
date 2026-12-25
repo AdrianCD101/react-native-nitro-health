@@ -7,9 +7,17 @@ import java.time.Instant
 internal fun toExerciseSessionRecord(workout: NativeWorkoutSampleInput): ExerciseSessionRecord {
     val startTime = Instant.ofEpochMilli(workout.startTimeMs.toLong())
     val endTime = Instant.ofEpochMilli(workout.endTimeMs.toLong())
-    require(startTime < endTime) { "workout: startDate must be before endDate" }
-    require(workout.displayName == null || workout.displayName.isNotBlank()) {
-        "workout: displayName must be a non-empty string when provided"
+    if (startTime >= endTime) {
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "workout: startDate must be before endDate"
+        )
+    }
+    if (workout.displayName != null && workout.displayName.isBlank()) {
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "workout: displayName must be a non-empty string when provided"
+        )
     }
 
     val zoneId = resolveIanaZoneId(workout.writeMetadata.timeZone, "workout")

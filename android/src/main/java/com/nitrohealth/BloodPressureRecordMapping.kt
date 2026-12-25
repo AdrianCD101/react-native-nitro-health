@@ -43,7 +43,8 @@ internal fun nativeBloodPressureBodyPosition(value: Int): NativeBloodPressureBod
         BloodPressureRecord.BODY_POSITION_SITTING_DOWN -> NativeBloodPressureBodyPosition.SITTINGDOWN
         BloodPressureRecord.BODY_POSITION_LYING_DOWN -> NativeBloodPressureBodyPosition.LYINGDOWN
         BloodPressureRecord.BODY_POSITION_RECLINING -> NativeBloodPressureBodyPosition.RECLINING
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported blood pressure body position: $value"
         )
     }
@@ -63,7 +64,8 @@ internal fun nativeBloodPressureMeasurementLocation(
             NativeBloodPressureMeasurementLocation.LEFTUPPERARM
         BloodPressureRecord.MEASUREMENT_LOCATION_RIGHT_UPPER_ARM ->
             NativeBloodPressureMeasurementLocation.RIGHTUPPERARM
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported blood pressure measurement location: $value"
         )
     }

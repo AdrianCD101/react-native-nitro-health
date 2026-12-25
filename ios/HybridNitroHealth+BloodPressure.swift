@@ -18,7 +18,7 @@ import NitroModules
 extension HybridNitroHealth {
     func readBloodPressure(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBloodPressureSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let correlationType = try makeBloodPressureCorrelationType()
@@ -47,7 +47,7 @@ extension HybridNitroHealth {
 
     func saveBloodPressure(samples: [NativeBloodPressureSampleInput]) throws -> Promise<NativeHealthWriteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthWriteResult>.async {

@@ -38,7 +38,8 @@ internal fun nativeVo2MaxMeasurementMethod(
             NativeAndroidVo2MaxMeasurementMethod.MULTISTAGEFITNESSTEST
         Vo2MaxRecord.MEASUREMENT_METHOD_ROCKPORT_FITNESS_TEST ->
             NativeAndroidVo2MaxMeasurementMethod.ROCKPORTFITNESSTEST
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported VO2 max measurement method: $value"
         )
     }

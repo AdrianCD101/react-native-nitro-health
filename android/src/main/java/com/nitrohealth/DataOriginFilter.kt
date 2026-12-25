@@ -19,7 +19,10 @@ internal fun makeDataOriginFilter(
     val identifiers = query.originIdentifiers
 
     if (query.ownAppOnly == true && identifiers.isNotEmpty()) {
-        throw IllegalArgumentException("ownAppOnly and originIdentifiers are mutually exclusive")
+        throw NitroHealthException(
+            NitroHealthErrorCode.INTERNAL,
+            "ownAppOnly and originIdentifiers are mutually exclusive"
+        )
     }
 
     if (query.ownAppOnly == true) {

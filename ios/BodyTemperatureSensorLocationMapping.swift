@@ -39,10 +39,9 @@ func nativeBodyTemperatureSensorLocation(
         return nil
     }
     guard let number = value as? NSNumber else {
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [NSLocalizedDescriptionKey: "HealthKit returned a non-numeric body temperature sensor location"]
+        throw NitroHealthError(
+            code: .platformError,
+            message: "HealthKit returned a non-numeric body temperature sensor location"
         )
     }
 
@@ -72,12 +71,9 @@ func nativeBodyTemperatureSensorLocation(
     case HKBodyTemperatureSensorLocation.forehead.rawValue:
         return .forehead
     default:
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [
-                NSLocalizedDescriptionKey: "HealthKit returned unsupported body temperature sensor location: \(number)"
-            ]
+        throw NitroHealthError(
+            code: .platformError,
+            message: "HealthKit returned unsupported body temperature sensor location: \(number)"
         )
     }
 }

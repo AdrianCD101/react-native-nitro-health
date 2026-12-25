@@ -11,10 +11,6 @@ import NitroModules
 
 let healthStore = HKHealthStore()
 
-func permissionError(_ message: String) -> NSError {
-    return NSError(domain: "NitroHealth", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
-}
-
 class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: reads reject with a "not determined" error until authorization has been requested
     // once. After the user responds, HealthKit cannot report read-permission denial (a privacy
@@ -22,7 +18,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // throwing. Callers should gate on requestAuthorization before relying on results.
     func readSteps(query: NativeHealthDateRangeQuery) throws -> Promise<NativeStepSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "steps")
@@ -48,7 +44,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: like readSteps, HealthKit resolves with an empty array when read access is denied.
     func readDistance(query: NativeHealthDateRangeQuery) throws -> Promise<NativeDistanceSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "distance")
@@ -74,7 +70,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: like readSteps, HealthKit resolves with an empty array when read access is denied.
     func readActiveEnergyBurned(query: NativeHealthDateRangeQuery) throws -> Promise<NativeActiveEnergyBurnedSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "activeEnergyBurned")
@@ -100,7 +96,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: like readSteps, HealthKit resolves with an empty array when read access is denied.
     func readHydration(query: NativeHealthDateRangeQuery) throws -> Promise<NativeHydrationSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "hydration")
@@ -125,7 +121,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: like readSteps, HealthKit resolves with an empty array when read access is denied.
     func readFloorsClimbed(query: NativeHealthDateRangeQuery) throws -> Promise<NativeFloorsClimbedSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "floorsClimbed")
@@ -152,7 +148,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // (read-permission denial is not detectable). Heart rate is read in beats per minute.
     func readHeartRate(query: NativeHealthDateRangeQuery) throws -> Promise<NativeHeartRateSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "heartRate")
@@ -177,7 +173,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: like readSteps, HealthKit resolves with an empty array when read access is denied.
     func readBodyMass(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBodyMassSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeBodyMassSamplePage>.async {
@@ -192,7 +188,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Note: like readHeartRate, HealthKit resolves with empty statistics when read access is denied.
     func readHeartRateStatistics(query: NativeHealthTimeRangeQuery) throws -> Promise<NativeHeartRateStatistics> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let quantityType = try makeHealthKitQuantityType(dataType: "heartRate")
@@ -224,7 +220,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // when omitted), which every returned bucket echoes.
     func readStatistics(dataType: String, query: NativeHealthStatisticsQuery) throws -> Promise<[NativeHealthStatistics]> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         if dataType == "totalEnergyBurned" {
@@ -244,7 +240,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         let unit = descriptor.unit
         let options = try makeStatisticsOptions(dataType: dataType, isCumulative: descriptor.isCumulative, metrics: query.metrics)
         guard let bucketComponents = makeBucketIntervalComponents(bucket: query.bucket) else {
-            throw permissionError("Unsupported statistics bucket: \(query.bucket)")
+            throw NitroHealthError(code: .invalidArgument, message: "Unsupported statistics bucket: \(query.bucket)")
         }
 
         let startDate = Date(timeIntervalSince1970: query.startTimeMs / 1000)
@@ -254,8 +250,6 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         let label = descriptor.label
 
         return Promise<[NativeHealthStatistics]>.async {
-            // Resolved inside the promise so an invalid identifier rejects with the
-            // resolver's message rather than Nitro's raw sync-throw rendering.
             let timeZone = try resolveIanaTimeZone(query.timeZone, errorPrefix: "readStatistics")
             let intervalComponents = makeZonedIntervalComponents(bucketComponents, timeZone: timeZone)
             try await self.requireDeterminedReadAuthorization(for: quantityType, label: label)
@@ -315,7 +309,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             metrics: query.metrics
         )
         guard let bucketComponents = makeBucketIntervalComponents(bucket: query.bucket) else {
-            throw permissionError("Unsupported statistics bucket: \(query.bucket)")
+            throw NitroHealthError(code: .invalidArgument, message: "Unsupported statistics bucket: \(query.bucket)")
         }
 
         let unit = HKUnit.kilocalorie()
@@ -324,8 +318,6 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: [])
 
         return Promise<[NativeHealthStatistics]>.async {
-            // Resolved inside the promise so an invalid identifier rejects with the
-            // resolver's message rather than Nitro's raw sync-throw rendering.
             let timeZone = try resolveIanaTimeZone(query.timeZone, errorPrefix: "readStatistics")
             let intervalComponents = makeZonedIntervalComponents(bucketComponents, timeZone: timeZone)
             try await self.requireDeterminedReadAuthorization(
@@ -391,11 +383,11 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // overlap, so this returns raw normalized intervals rather than derived sessions.
     func readSleepSamples(query: NativeHealthDateRangeQuery) throws -> Promise<NativeSleepSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         guard let categoryType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-            throw permissionError("Health data type is not available on this device: sleep")
+            throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: sleep")
         }
 
         return Promise<NativeSleepSamplePage>.async {
@@ -426,7 +418,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
 
     func saveDistance(samples: [NativeDistanceSampleInput]) throws -> Promise<NativeDistanceWriteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeDistanceWriteResult>.async {
@@ -434,8 +426,9 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             try self.requireWriteAuthorization(for: quantityType, label: "distance")
 
             for (index, sample) in samples.enumerated() where sample.scope != .walkingrunning {
-                throw permissionError(
-                    "samples[\(index)].scope must be walkingRunning when saving distance on iOS"
+                throw NitroHealthError(
+                    code: .invalidArgument,
+                    message: "samples[\(index)].scope must be walkingRunning when saving distance on iOS"
                 )
             }
 
@@ -492,7 +485,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         makeSamples: @escaping (HKQuantityType) throws -> [HKQuantitySample]
     ) throws -> Promise<NativeHealthWriteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthWriteResult>.async {
@@ -552,7 +545,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         return Promise<NativeHealthAuthorizationResult>.async {
             let success = try await self.requestHealthKitAuthorization(healthKitTypes: healthKitTypes)
             guard success else {
-                throw permissionError("HealthKit did not complete the authorization request")
+                throw NitroHealthError(code: .platformError, message: "HealthKit did not complete the authorization request")
             }
 
             return NativeHealthAuthorizationResult(
@@ -573,7 +566,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                 read: healthKitTypes.toRead
             ) { success, error in
                 if let error = error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
@@ -592,7 +585,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                 read: healthKitTypes.toRead
             ) { status, error in
                 if let error = error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
@@ -612,7 +605,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         let status = try await getAuthorizationRequestStatus(healthKitTypes: (toShare: [], toRead: objectTypes))
 
         if status == .shouldRequest {
-            throw permissionError("Read authorization is not determined for \(label). Request authorization first.")
+            throw NitroHealthError(code: .permissionRequired, message: "Read authorization is not determined for \(label). Request authorization first.")
         }
     }
 
@@ -623,7 +616,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // Internal (not private) so HybridNitroHealth+Deletes.swift can reuse it.
     func requireWriteAuthorization(for sampleType: HKSampleType, label: String) throws {
         if healthStore.authorizationStatus(for: sampleType) != .sharingAuthorized {
-            throw permissionError("Missing permission to write \(label)")
+            throw NitroHealthError(code: .permissionRequired, message: "Missing permission to write \(label)")
         }
     }
 
@@ -632,13 +625,13 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             healthStore.save(samples) { success, error in
                 if let error = error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
                 guard success else {
                     continuation.resume(
-                        throwing: permissionError("HealthKit did not complete the save")
+                        throwing: NitroHealthError(code: .platformError, message: "HealthKit did not complete the save")
                     )
                     return
                 }
@@ -658,13 +651,13 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                         return
                     }
 
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
                 guard success else {
                     continuation.resume(
-                        throwing: permissionError("HealthKit did not complete the deletion")
+                        throwing: NitroHealthError(code: .platformError, message: "HealthKit did not complete the deletion")
                     )
                     return
                 }
@@ -689,7 +682,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                 sortDescriptors: sortDescriptors
             ) { _, samples, error in
                 if let error = error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
@@ -725,7 +718,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                         return
                     }
 
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
@@ -757,7 +750,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                         return
                     }
 
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
@@ -797,7 +790,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                 status = makeWriteStatus(healthStore.authorizationStatus(for: sampleType))
             }
         default:
-            throw permissionError("Unsupported health permission access type: \(permission.accessType)")
+            throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
         }
 
         return NativeHealthPermissionStatusEntry(permission: permission, status: status)
@@ -846,7 +839,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             // so anything else arriving here is a contract violation worth failing loudly.
             if permission.dataType == "totalEnergyBurned" {
                 guard permission.accessType == "read" else {
-                    throw permissionError("totalEnergyBurned is an aggregate-only read type")
+                    throw NitroHealthError(code: .unsupported, message: "totalEnergyBurned is an aggregate-only read type")
                 }
                 toRead.insert(try makeHealthKitQuantityType(dataType: "activeEnergyBurned"))
                 toRead.insert(try makeHealthKitQuantityType(dataType: "basalEnergyBurned"))
@@ -866,7 +859,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                     toShare.insert(quantityTypes.systolic)
                     toShare.insert(quantityTypes.diastolic)
                 default:
-                    throw permissionError("Unsupported health permission access type: \(permission.accessType)")
+                    throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
                 }
                 continue
             }
@@ -882,7 +875,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                 case "write":
                     quantityTypes.forEach { toShare.insert($0) }
                 default:
-                    throw permissionError("Unsupported health permission access type: \(permission.accessType)")
+                    throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
                 }
                 continue
             }
@@ -895,7 +888,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             case "write":
                 toShare.insert(sampleType)
             default:
-                throw permissionError("Unsupported health permission access type: \(permission.accessType)")
+                throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
             }
         }
 

@@ -1,22 +1,5 @@
 import Foundation
 
-// Nitro stringifies thrown Swift errors with String(describing:), which ignores
-// LocalizedError — CustomStringConvertible is what makes the message reach JS.
-enum WorkoutActivityTypeMappingError: LocalizedError, CustomStringConvertible {
-    case unsupportedWritableType(String)
-
-    var description: String {
-        switch self {
-        case .unsupportedWritableType(let activityType):
-            return "Unsupported writable workout activity type: \(activityType)"
-        }
-    }
-
-    var errorDescription: String? {
-        return description
-    }
-}
-
 enum HealthKitWorkoutActivityMapping: Equatable {
     enum Portability: Equatable {
         case portable
@@ -189,6 +172,10 @@ func healthKitWorkoutActivityRawValue(_ activityType: String) throws -> UInt {
     case "waterPolo": return 54
     case "wheelchair": return 70 // .wheelchairWalkPace
     case "yoga": return 57
-    default: throw WorkoutActivityTypeMappingError.unsupportedWritableType(activityType)
+    default:
+        throw NitroHealthError(
+            code: .invalidArgument,
+            message: "Unsupported writable workout activity type: \(activityType)"
+        )
     }
 }

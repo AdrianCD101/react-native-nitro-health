@@ -303,20 +303,20 @@ class HealthConnectPermissionUtilsTest {
 
     @Test
     fun healthConnectRecordTypeForDataTypeRejectsUnsupportedDataType() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             healthConnectRecordTypeForDataType("notARealDataType")
         }
 
-        assertEquals("Unsupported health data type: notARealDataType", error.message)
+        assertEquals("Unsupported health data type: notARealDataType", error.detail)
     }
 
     @Test
     fun toHealthConnectPermissionRejectsUnsupportedAccessType() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             toHealthConnectPermission("steps", "delete")
         }
 
-        assertEquals("Unsupported health permission access type: delete", error.message)
+        assertEquals("Unsupported health permission access type: delete", error.detail)
     }
 
     @Test

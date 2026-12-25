@@ -138,6 +138,12 @@ namespace margelo::nitro::nitrohealth { enum class NativeWorkoutActivityMapping;
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSample; }
 // Forward declaration of `NativeNutritionMealType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
+// Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
+// Forward declaration of `NativeHealthDay` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDay; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeStepSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeStepSamplePage; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
@@ -333,6 +339,9 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeWorkoutActivityMapping.hpp"
 #include "NativeNutritionSample.hpp"
 #include "NativeNutritionMealType.hpp"
+#include "NativeHealthDaysResult.hpp"
+#include "NativeHealthDay.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeStepSamplePage.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
 #include "NativeDistanceSamplePage.hpp"
@@ -547,6 +556,14 @@ namespace margelo::nitro::nitrohealth {
     }
     inline std::shared_ptr<Promise<NativeHealthChangesResult>> getChanges(const std::string& dataType, const std::string& changesToken) override {
       auto __result = _swiftPart.getChanges(dataType, changesToken);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) override {
+      auto __result = _swiftPart.getDays(ranges, timeZone);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

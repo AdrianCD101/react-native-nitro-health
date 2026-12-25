@@ -65,7 +65,8 @@ private fun nativeSpecimenSource(value: Int): NativeBloodGlucoseSpecimenSource {
         BloodGlucoseRecord.SPECIMEN_SOURCE_TEARS -> NativeBloodGlucoseSpecimenSource.TEARS
         BloodGlucoseRecord.SPECIMEN_SOURCE_WHOLE_BLOOD ->
             NativeBloodGlucoseSpecimenSource.WHOLEBLOOD
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported blood glucose specimen source: $value"
         )
     }
@@ -78,7 +79,8 @@ private fun nativeMealType(value: Int): NativeBloodGlucoseMealType {
         MealType.MEAL_TYPE_LUNCH -> NativeBloodGlucoseMealType.LUNCH
         MealType.MEAL_TYPE_DINNER -> NativeBloodGlucoseMealType.DINNER
         MealType.MEAL_TYPE_SNACK -> NativeBloodGlucoseMealType.SNACK
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported blood glucose meal type: $value"
         )
     }
@@ -94,7 +96,8 @@ private fun nativeRelationToMeal(value: Int): NativeBloodGlucoseRelationToMeal {
             NativeBloodGlucoseRelationToMeal.BEFOREMEAL
         BloodGlucoseRecord.RELATION_TO_MEAL_AFTER_MEAL ->
             NativeBloodGlucoseRelationToMeal.AFTERMEAL
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported blood glucose meal relation: $value"
         )
     }

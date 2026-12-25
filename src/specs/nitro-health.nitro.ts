@@ -31,9 +31,11 @@ import type {
   NativeBackgroundChangesMode,
   NativeHealthCapabilities,
 } from "../NativeHealthCapabilities";
+import type { NativeHealthChangedRange } from "../NativeHealthChangedRange";
 import type { NativeHealthChangesResult } from "../NativeHealthChangesResult";
 import type { NativeHealthDataOrigin } from "../NativeHealthDataOrigin";
 import type { NativeHealthDateRangeQuery } from "../NativeHealthDateRangeQuery";
+import type { NativeHealthDaysResult } from "../NativeHealthDaysResult";
 import type { NativeHealthDeleteResult } from "../NativeHealthDeleteResult";
 import type { NativeHealthPermission } from "../NativeHealthPermission";
 import type { NativeHealthPermissionStatusResult } from "../NativeHealthPermissionStatusResult";
@@ -89,6 +91,10 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   acknowledgeBackgroundChange(deliveryId: string): boolean;
   createChangesToken(dataType: string): Promise<string>;
   getChanges(dataType: string, changesToken: string): Promise<NativeHealthChangesResult>;
+  getDays(
+    ranges: Array<NativeHealthChangedRange>,
+    timeZone?: string,
+  ): Promise<NativeHealthDaysResult>;
   readSteps(query: NativeHealthDateRangeQuery): Promise<NativeStepSamplePage>;
   readDistance(query: NativeHealthDateRangeQuery): Promise<NativeDistanceSamplePage>;
   readActiveEnergyBurned(

@@ -131,6 +131,10 @@ namespace margelo::nitro::nitrohealth { enum class NativeWorkoutActivityMapping;
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSample; }
 // Forward declaration of `NativeNutritionMealType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
+// Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
+// Forward declaration of `NativeHealthDay` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDay; }
 // Forward declaration of `NativeStepSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeStepSamplePage; }
 // Forward declaration of `NativeDistanceSamplePage` to properly resolve imports.
@@ -203,6 +207,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStatus; }
 // Forward declaration of `BackgroundDeliveryFrequency` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class BackgroundDeliveryFrequency; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDateRangeQuery; }
 // Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
@@ -392,6 +398,10 @@ namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 #include <functional>
 #include "JFunc_void.hpp"
 #include <NitroModules/JNICallable.hpp>
+#include "NativeHealthDaysResult.hpp"
+#include "JNativeHealthDaysResult.hpp"
+#include "NativeHealthDay.hpp"
+#include "JNativeHealthDay.hpp"
 #include "NativeStepSamplePage.hpp"
 #include "JNativeStepSamplePage.hpp"
 #include "NativeDistanceSamplePage.hpp"
@@ -465,6 +475,8 @@ namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 #include "BackgroundDeliveryFrequency.hpp"
 #include "JBackgroundDeliveryFrequency.hpp"
 #include "JFunc_void_std__vector_std__string__std__string.hpp"
+#include "NativeHealthChangedRange.hpp"
+#include "JNativeHealthChangedRange.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
 #include "JNativeHealthDateRangeQuery.hpp"
 #include "NativeHealthTimeRangeQuery.hpp"
@@ -732,6 +744,31 @@ namespace margelo::nitro::nitrohealth {
       auto __promise = Promise<NativeHealthChangesResult>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JNativeHealthChangesResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<NativeHealthDaysResult>> JHybridNitroHealthSpec::getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<JNativeHealthChangedRange>> /* ranges */, jni::alias_ref<jni::JString> /* timeZone */)>("getDays");
+    auto __result = method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<JNativeHealthChangedRange>> __array = jni::JArrayClass<JNativeHealthChangedRange>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = JNativeHealthChangedRange::fromCpp(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(ranges), timeZone.has_value() ? jni::make_jstring(timeZone.value()) : nullptr);
+    return [&]() {
+      auto __promise = Promise<NativeHealthDaysResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeHealthDaysResult>(__boxedResult);
         __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {

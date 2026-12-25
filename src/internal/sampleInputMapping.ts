@@ -21,6 +21,7 @@ import type {
 import type { BodyTemperatureSampleInput } from "../BodyTemperatureSampleInput";
 import type { DistanceSampleInput } from "../DistanceSampleInput";
 import type { FloorsClimbedSampleInput } from "../FloorsClimbedSampleInput";
+import { HealthError } from "../HealthError";
 import type { HeartRateSampleInput } from "../HeartRateSampleInput";
 import type { HeightSampleInput } from "../HeightSampleInput";
 import type { HydrationSampleInput } from "../HydrationSampleInput";
@@ -212,7 +213,10 @@ function makeNativeBloodPressureBodyPosition(
     case "reclining":
       return "reclining";
     default:
-      throw new Error(`samples[${index}]: metadata.android.bodyPosition is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.bodyPosition is unsupported`,
+      );
   }
 }
 
@@ -234,7 +238,10 @@ function makeNativeBloodPressureMeasurementLocation(
     case "right_upper_arm":
       return "rightUpperArm";
     default:
-      throw new Error(`samples[${index}]: metadata.android.measurementLocation is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.measurementLocation is unsupported`,
+      );
   }
 }
 
@@ -247,13 +254,16 @@ function makeNativeBloodPressureMetadata(
   }
 
   if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
-    throw new Error(`samples[${index}]: metadata must be an object`);
+    throw new HealthError("invalid-argument", `samples[${index}]: metadata must be an object`);
   }
 
   const unsupportedPlatform = Object.keys(metadata).find((key) => key !== "android");
 
   if (unsupportedPlatform !== undefined) {
-    throw new Error(`samples[${index}]: metadata.${unsupportedPlatform} is unsupported`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: metadata.${unsupportedPlatform} is unsupported`,
+    );
   }
 
   const android = metadata.android;
@@ -263,14 +273,20 @@ function makeNativeBloodPressureMetadata(
   }
 
   if (typeof android !== "object" || android === null || Array.isArray(android)) {
-    throw new Error(`samples[${index}]: metadata.android must be an object`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: metadata.android must be an object`,
+    );
   }
 
   const supportedKeys = new Set(["bodyPosition", "measurementLocation"]);
   const unsupportedKey = Object.keys(android).find((key) => !supportedKeys.has(key));
 
   if (unsupportedKey !== undefined) {
-    throw new Error(`samples[${index}]: metadata.android.${unsupportedKey} is unsupported`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: metadata.android.${unsupportedKey} is unsupported`,
+    );
   }
 
   const androidBodyPosition = makeNativeBloodPressureBodyPosition(android.bodyPosition, index);
@@ -316,7 +332,10 @@ function makeNativeBloodGlucoseSpecimenSource(
     case "whole_blood":
       return "wholeBlood";
     default:
-      throw new Error(`samples[${index}]: metadata.android.specimenSource is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.specimenSource is unsupported`,
+      );
   }
 }
 
@@ -335,7 +354,10 @@ function makeNativeBloodGlucoseMealType(
     case "snack":
       return value;
     default:
-      throw new Error(`samples[${index}]: metadata.android.mealType is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.mealType is unsupported`,
+      );
   }
 }
 
@@ -356,7 +378,10 @@ function makeNativeBloodGlucoseRelationToMeal(
     case "after_meal":
       return "afterMeal";
     default:
-      throw new Error(`samples[${index}]: metadata.android.relationToMeal is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.relationToMeal is unsupported`,
+      );
   }
 }
 
@@ -371,7 +396,10 @@ function makeNativeBloodGlucoseMealTime(
     case "postprandial":
       return value;
     default:
-      throw new Error(`samples[${index}]: metadata.ios.mealTime is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios.mealTime is unsupported`,
+      );
   }
 }
 
@@ -384,14 +412,17 @@ function makeNativeBloodGlucoseMetadata(
   }
 
   if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
-    throw new Error(`samples[${index}]: metadata must be an object`);
+    throw new HealthError("invalid-argument", `samples[${index}]: metadata must be an object`);
   }
 
   const supportedPlatforms = new Set(["android", "ios"]);
   const unsupportedPlatform = Object.keys(metadata).find((key) => !supportedPlatforms.has(key));
 
   if (unsupportedPlatform !== undefined) {
-    throw new Error(`samples[${index}]: metadata.${unsupportedPlatform} is unsupported`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: metadata.${unsupportedPlatform} is unsupported`,
+    );
   }
 
   const result: Partial<NativeBloodGlucoseSampleInput> = {};
@@ -399,14 +430,20 @@ function makeNativeBloodGlucoseMetadata(
 
   if (android !== undefined) {
     if (typeof android !== "object" || android === null || Array.isArray(android)) {
-      throw new Error(`samples[${index}]: metadata.android must be an object`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android must be an object`,
+      );
     }
 
     const supportedKeys = new Set(["specimenSource", "mealType", "relationToMeal"]);
     const unsupportedKey = Object.keys(android).find((key) => !supportedKeys.has(key));
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`samples[${index}]: metadata.android.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.${unsupportedKey} is unsupported`,
+      );
     }
 
     const androidSpecimenSource = makeNativeBloodGlucoseSpecimenSource(
@@ -438,13 +475,19 @@ function makeNativeBloodGlucoseMetadata(
 
   if (ios !== undefined) {
     if (typeof ios !== "object" || ios === null || Array.isArray(ios)) {
-      throw new Error(`samples[${index}]: metadata.ios must be an object`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios must be an object`,
+      );
     }
 
     const unsupportedKey = Object.keys(ios).find((key) => key !== "mealTime");
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`samples[${index}]: metadata.ios.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios.${unsupportedKey} is unsupported`,
+      );
     }
 
     const iosMealTime = makeNativeBloodGlucoseMealTime(ios.mealTime, index);
@@ -476,7 +519,10 @@ function makeNativeAndroidVo2MaxMeasurementMethod(
     case "rockport_fitness_test":
       return "rockportFitnessTest";
     default:
-      throw new Error(`samples[${index}]: metadata.android.measurementMethod is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.measurementMethod is unsupported`,
+      );
   }
 }
 
@@ -496,7 +542,10 @@ function makeNativeIOSVo2MaxTestType(
     case "prediction_step_test":
       return "predictionStepTest";
     default:
-      throw new Error(`samples[${index}]: metadata.ios.testType is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios.testType is unsupported`,
+      );
   }
 }
 
@@ -509,14 +558,17 @@ function makeNativeVo2MaxMetadata(
   }
 
   if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
-    throw new Error(`samples[${index}]: metadata must be an object`);
+    throw new HealthError("invalid-argument", `samples[${index}]: metadata must be an object`);
   }
 
   const supportedPlatforms = new Set(["android", "ios"]);
   const unsupportedPlatform = Object.keys(metadata).find((key) => !supportedPlatforms.has(key));
 
   if (unsupportedPlatform !== undefined) {
-    throw new Error(`samples[${index}]: metadata.${unsupportedPlatform} is unsupported`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: metadata.${unsupportedPlatform} is unsupported`,
+    );
   }
 
   const result: Pick<NativeVo2MaxSampleInput, "androidMeasurementMethod" | "iosTestType"> = {};
@@ -524,13 +576,19 @@ function makeNativeVo2MaxMetadata(
 
   if (android !== undefined) {
     if (typeof android !== "object" || android === null || Array.isArray(android)) {
-      throw new Error(`samples[${index}]: metadata.android must be an object`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android must be an object`,
+      );
     }
 
     const unsupportedKey = Object.keys(android).find((key) => key !== "measurementMethod");
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`samples[${index}]: metadata.android.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.${unsupportedKey} is unsupported`,
+      );
     }
 
     const androidMeasurementMethod = makeNativeAndroidVo2MaxMeasurementMethod(
@@ -547,13 +605,19 @@ function makeNativeVo2MaxMetadata(
 
   if (ios !== undefined) {
     if (typeof ios !== "object" || ios === null || Array.isArray(ios)) {
-      throw new Error(`samples[${index}]: metadata.ios must be an object`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios must be an object`,
+      );
     }
 
     const unsupportedKey = Object.keys(ios).find((key) => key !== "testType");
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`samples[${index}]: metadata.ios.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios.${unsupportedKey} is unsupported`,
+      );
     }
 
     const iosTestType = makeNativeIOSVo2MaxTestType(ios.testType, index);
@@ -588,7 +652,10 @@ function makeNativeAndroidBodyTemperatureMeasurementLocation(
     case "temporal_artery":
       return "temporalArtery";
     default:
-      throw new Error(`samples[${index}]: metadata.android.measurementLocation is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.measurementLocation is unsupported`,
+      );
   }
 }
 
@@ -616,7 +683,10 @@ function makeNativeIOSBodyTemperatureSensorLocation(
     case "temporal_artery":
       return "temporalArtery";
     default:
-      throw new Error(`samples[${index}]: metadata.ios.sensorLocation is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios.sensorLocation is unsupported`,
+      );
   }
 }
 
@@ -629,14 +699,17 @@ function makeNativeBodyTemperatureMetadata(
   }
 
   if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
-    throw new Error(`samples[${index}]: metadata must be an object`);
+    throw new HealthError("invalid-argument", `samples[${index}]: metadata must be an object`);
   }
 
   const supportedPlatforms = new Set(["android", "ios"]);
   const unsupportedPlatform = Object.keys(metadata).find((key) => !supportedPlatforms.has(key));
 
   if (unsupportedPlatform !== undefined) {
-    throw new Error(`samples[${index}]: metadata.${unsupportedPlatform} is unsupported`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: metadata.${unsupportedPlatform} is unsupported`,
+    );
   }
 
   const result: Pick<
@@ -648,13 +721,19 @@ function makeNativeBodyTemperatureMetadata(
 
   if (android !== undefined) {
     if (typeof android !== "object" || android === null || Array.isArray(android)) {
-      throw new Error(`samples[${index}]: metadata.android must be an object`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android must be an object`,
+      );
     }
 
     const unsupportedKey = Object.keys(android).find((key) => key !== "measurementLocation");
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`samples[${index}]: metadata.android.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.android.${unsupportedKey} is unsupported`,
+      );
     }
 
     const androidMeasurementLocation = makeNativeAndroidBodyTemperatureMeasurementLocation(
@@ -671,13 +750,19 @@ function makeNativeBodyTemperatureMetadata(
 
   if (ios !== undefined) {
     if (typeof ios !== "object" || ios === null || Array.isArray(ios)) {
-      throw new Error(`samples[${index}]: metadata.ios must be an object`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios must be an object`,
+      );
     }
 
     const unsupportedKey = Object.keys(ios).find((key) => key !== "sensorLocation");
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`samples[${index}]: metadata.ios.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: metadata.ios.${unsupportedKey} is unsupported`,
+      );
     }
 
     const iosSensorLocation = makeNativeIOSBodyTemperatureSensorLocation(ios.sensorLocation, index);
@@ -712,7 +797,7 @@ export function makeNativeDistanceSampleInput(
   index: number,
 ): NativeDistanceSampleInput {
   if (sample.scope !== "walking-running") {
-    throw new Error(`samples[${index}]: scope must be walking-running`);
+    throw new HealthError("invalid-argument", `samples[${index}]: scope must be walking-running`);
   }
 
   const { startTimeMs, endTimeMs } = makeSampleInterval(sample, index);
@@ -794,16 +879,25 @@ export function makeNativeNutritionSampleInput(
   const { startTimeMs, endTimeMs } = makeSampleInterval(sample, index);
 
   if (NUTRITION_NUTRIENT_FIELDS.every((field) => sample[field] === undefined)) {
-    throw new Error(`samples[${index}]: at least one nutrient value is required`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: at least one nutrient value is required`,
+    );
   }
 
   if (sample.mealType !== undefined && !NUTRITION_MEAL_TYPES.has(sample.mealType)) {
-    throw new Error(`samples[${index}]: mealType must be breakfast, lunch, dinner, or snack`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: mealType must be breakfast, lunch, dinner, or snack`,
+    );
   }
 
   if (sample.foodName !== undefined) {
     if (typeof sample.foodName !== "string" || sample.foodName.trim() === "") {
-      throw new Error(`samples[${index}]: foodName must be a non-empty string`);
+      throw new HealthError(
+        "invalid-argument",
+        `samples[${index}]: foodName must be a non-empty string`,
+      );
     }
   }
 
@@ -1104,13 +1198,16 @@ function makeNativeSleepSessionMetadata(
   const prefix = `sessions[${sessionIndex}]: `;
 
   if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
-    throw new Error(`${prefix}metadata must be an object`);
+    throw new HealthError("invalid-argument", `${prefix}metadata must be an object`);
   }
 
   const unsupportedPlatform = Object.keys(metadata).find((key) => key !== "android");
 
   if (unsupportedPlatform !== undefined) {
-    throw new Error(`${prefix}metadata.${unsupportedPlatform} is unsupported`);
+    throw new HealthError(
+      "invalid-argument",
+      `${prefix}metadata.${unsupportedPlatform} is unsupported`,
+    );
   }
 
   const result: Pick<NativeSleepSessionInput, "androidTitle" | "androidNotes"> = {};
@@ -1118,19 +1215,25 @@ function makeNativeSleepSessionMetadata(
 
   if (android !== undefined) {
     if (typeof android !== "object" || android === null || Array.isArray(android)) {
-      throw new Error(`${prefix}metadata.android must be an object`);
+      throw new HealthError("invalid-argument", `${prefix}metadata.android must be an object`);
     }
 
     const supportedKeys = new Set(["title", "notes"]);
     const unsupportedKey = Object.keys(android).find((key) => !supportedKeys.has(key));
 
     if (unsupportedKey !== undefined) {
-      throw new Error(`${prefix}metadata.android.${unsupportedKey} is unsupported`);
+      throw new HealthError(
+        "invalid-argument",
+        `${prefix}metadata.android.${unsupportedKey} is unsupported`,
+      );
     }
 
     if (android.title !== undefined) {
       if (typeof android.title !== "string" || android.title.trim() === "") {
-        throw new Error(`${prefix}metadata.android.title must be a non-empty string when provided`);
+        throw new HealthError(
+          "invalid-argument",
+          `${prefix}metadata.android.title must be a non-empty string when provided`,
+        );
       }
 
       result.androidTitle = android.title;
@@ -1138,7 +1241,10 @@ function makeNativeSleepSessionMetadata(
 
     if (android.notes !== undefined) {
       if (typeof android.notes !== "string" || android.notes.trim() === "") {
-        throw new Error(`${prefix}metadata.android.notes must be a non-empty string when provided`);
+        throw new HealthError(
+          "invalid-argument",
+          `${prefix}metadata.android.notes must be a non-empty string when provided`,
+        );
       }
 
       result.androidNotes = android.notes;
@@ -1158,7 +1264,7 @@ export function makeNativeSleepSessionInput(
   assertStartBeforeEnd(startTimeMs, endTimeMs, prefix);
 
   if (session.stages !== undefined && !Array.isArray(session.stages)) {
-    throw new Error(`${prefix}stages must be an array when provided`);
+    throw new HealthError("invalid-argument", `${prefix}stages must be an array when provided`);
   }
 
   const indexedStages = (session.stages ?? []).map((stage, stageIndex) => {
@@ -1173,11 +1279,15 @@ export function makeNativeSleepSessionInput(
     assertStartBeforeEnd(stageStartTimeMs, stageEndTimeMs, stagePrefix);
 
     if (stageStartTimeMs < startTimeMs || stageEndTimeMs > endTimeMs) {
-      throw new Error(`${stagePrefix}interval must be contained within its sleep session`);
+      throw new HealthError(
+        "invalid-argument",
+        `${stagePrefix}interval must be contained within its sleep session`,
+      );
     }
 
     if (typeof stage.stage !== "string" || !WRITABLE_SLEEP_STAGES.has(stage.stage)) {
-      throw new Error(
+      throw new HealthError(
+        "invalid-argument",
         `${stagePrefix}stage must be awake, asleep, asleepCore, asleepDeep, or asleepREM`,
       );
     }
@@ -1208,7 +1318,8 @@ export function makeNativeSleepSessionInput(
     }
 
     if (current.nativeStage.startTimeMs < previous.nativeStage.endTimeMs) {
-      throw new Error(
+      throw new HealthError(
+        "invalid-argument",
         `sessions[${sessionIndex}].stages[${current.originalIndex}]: interval overlaps ` +
           `sessions[${sessionIndex}].stages[${previous.originalIndex}]`,
       );
@@ -1236,12 +1347,18 @@ export function makeNativeWorkoutSampleInput(
     typeof workout.activityType !== "string" ||
     !WRITABLE_WORKOUT_ACTIVITY_TYPES.has(workout.activityType)
   ) {
-    throw new Error("workout: activityType is not supported for cross-platform writes");
+    throw new HealthError(
+      "invalid-argument",
+      "workout: activityType is not supported for cross-platform writes",
+    );
   }
 
   if (workout.displayName !== undefined) {
     if (typeof workout.displayName !== "string" || workout.displayName.trim() === "") {
-      throw new Error("workout: displayName must be a non-empty string when provided");
+      throw new HealthError(
+        "invalid-argument",
+        "workout: displayName must be a non-empty string when provided",
+      );
     }
   }
 

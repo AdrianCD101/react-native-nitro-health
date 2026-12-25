@@ -67,6 +67,7 @@ namespace margelo::nitro::nitrohealth {
     bool acknowledgeBackgroundChange(const std::string& deliveryId) override;
     std::shared_ptr<Promise<std::string>> createChangesToken(const std::string& dataType) override;
     std::shared_ptr<Promise<NativeHealthChangesResult>> getChanges(const std::string& dataType, const std::string& changesToken) override;
+    std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) override;
     std::shared_ptr<Promise<NativeStepSamplePage>> readSteps(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<NativeDistanceSamplePage>> readDistance(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<NativeActiveEnergyBurnedSamplePage>> readActiveEnergyBurned(const NativeHealthDateRangeQuery& query) override;

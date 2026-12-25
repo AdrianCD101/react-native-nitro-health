@@ -1,9 +1,12 @@
-import type { HealthPermission } from "react-native-nitro-health";
+import type { HealthPermission, HealthRecordChange } from "react-native-nitro-health";
 import {
+  HealthError,
   NitroHealth,
   createNitroHealthMock,
   resetNitroHealthMock,
 } from "react-native-nitro-health/jest/mock";
+
+import { HealthError as PackageHealthError } from "../../src/HealthError";
 
 const range = {
   startDate: new Date("2026-01-01T00:00:00.000Z"),
@@ -933,5 +936,109 @@ describe("NitroHealth Jest mock statistics", () => {
         timeZone,
       },
     ]);
+  });
+});
+
+describe("NitroHealth Jest mock errors", () => {
+  beforeEach(() => {
+    resetNitroHealthMock();
+  });
+
+  it("exports the package's own HealthError class", () => {
+    expect(HealthError).toBe(PackageHealthError);
+  });
+
+  it("rejects with the same codes as the package", async () => {
+    await expect(NitroHealth.saveSteps([])).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-argument",
+    });
+    await expect(
+      NitroHealth.requestAuthorization([
+        // @ts-expect-error -- untyped callers can pass any data type; the mock must reject it
+        { accessType: "write", dataType: "heartRateVariability" },
+      ]),
+    ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
+    await expect(
+      NitroHealth.readStatistics("steps", { ...range, bucket: "day", metrics: ["avg"] }),
+    ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
+  });
+
+  it("rejects reads and writes with unavailable when health data is unavailable", async () => {
+    const unavailable = createNitroHealthMock({ profile: "unavailable" });
+
+    await expect(unavailable.readSteps(range)).rejects.toMatchObject({
+      name: "HealthError",
+      code: "unavailable",
+    });
+    await expect(unavailable.saveSteps([{ ...interval, count: 1 }])).rejects.toMatchObject({
+      name: "HealthError",
+      code: "unavailable",
+    });
+  });
+});
+
+const makeUpsert = (startDate: string, endDate: string): HealthRecordChange<"steps"> => ({
+  type: "upsert",
+  record: { kind: "record", id: startDate },
+  samples: [
+    {
+      identity: { kind: "record", id: startDate },
+      origin,
+      recordingMethod: "unknown",
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      count: 1,
+    },
+  ],
+});
+
+describe("NitroHealth Jest mock changed days", () => {
+  it("lists each local day once, across a clock change", async () => {
+    await expect(
+      NitroHealth.getChangedDays(
+        [
+          makeUpsert("2026-03-08T12:00:00.000Z", "2026-03-08T13:00:00.000Z"),
+          makeUpsert("2026-03-08T03:00:00.000Z", "2026-03-08T06:00:00.000Z"),
+        ],
+        { timeZone: "America/New_York" },
+      ),
+    ).resolves.toEqual({
+      days: [
+        {
+          date: "2026-03-07",
+          startDate: new Date("2026-03-07T05:00:00.000Z"),
+          endDate: new Date("2026-03-08T05:00:00.000Z"),
+        },
+        {
+          date: "2026-03-08",
+          startDate: new Date("2026-03-08T05:00:00.000Z"),
+          endDate: new Date("2026-03-09T04:00:00.000Z"),
+        },
+      ],
+      hasUndatedChanges: false,
+      timeZone: "America/New_York",
+    });
+  });
+
+  it("leaves out the day a sample ends at and flags deletions", async () => {
+    const result = await NitroHealth.getChangedDays(
+      [
+        makeUpsert("2026-01-01T20:00:00.000Z", "2026-01-02T05:00:00.000Z"),
+        { type: "delete", record: { kind: "record", id: "deleted" } },
+      ],
+      { timeZone: "America/New_York" },
+    );
+
+    expect(result.days.map((day) => day.date)).toEqual(["2026-01-01"]);
+    expect(result.hasUndatedChanges).toBe(true);
+  });
+
+  it("rejects an unknown time zone", async () => {
+    await expect(NitroHealth.getChangedDays([], { timeZone: "Not/A_Zone" })).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-argument",
+      message: "getChangedDays: timeZone is not a valid IANA time-zone identifier: Not/A_Zone",
+    });
   });
 });

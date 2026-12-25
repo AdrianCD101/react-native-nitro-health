@@ -258,13 +258,13 @@ Use a signed physical iPhone with the HealthKit capability and background-delive
 
 - `getAvailability()` and per-entry authorization results, including permanently `unverifiable` read entries.
 - `getCapabilities()` returning observer mode with included background/history access.
-- A build without the background-delivery entitlement still reporting observer capability, with `configureBackgroundChanges()` rejecting because iOS cannot inspect the signed entitlement directly.
+- A build without the background-delivery entitlement still reporting observer capability, with `configureBackgroundChanges()` rejecting with `permission-required`, because iOS cannot inspect the signed entitlement directly.
 - `requestAdditionalAccess('history-read')` and `'background-read'` returning `included` without a separate prompt.
 - `managePermissions()` and `revokeAllPermissions()` returning the manual Health-app action; revoke access in the Health app, resume, and re-read statuses/data.
 - `configureBackgroundChanges()` persistence and bootstrap restoration after an OS-terminated launch, not a user force-quit.
 - A change written by another source while the app is backgrounded.
 - Pending/coalesced notification retention before JavaScript subscribes, followed by a durable token drain.
-- Protected-data behavior while locked, later retry, duplicate hints, and foreground catch-up.
+- Protected-data behavior while locked (reads reject with `unavailable`), later retry, duplicate hints, and foreground catch-up.
 - Per-type disable, disable-all, re-enable, listener removal, and launch with no listener yet attached.
 
 A user force-quit can suppress HealthKit relaunch and is not equivalent to OS termination. True HealthKit server delivery is unavailable on Simulator.
@@ -276,9 +276,9 @@ Use a device/profile with the intended Health Connect provider and feature level
 - Available, provider-install/update recovery, service-unavailable, and unsupported availability states where devices are available.
 - `not-declared`, `not-granted`, `granted`, and `unsupported` background/history capability states.
 - `requestAdditionalAccess('background-read')` and `requestAdditionalAccess('history-read')` with the matching consumer manifest declarations.
-- Calling `requestAuthorization()` (or `requestAdditionalAccess()` from `not-granted`) while the app is backgrounded on Android 10+ rejects promptly instead of hanging, and returning to the foreground and calling it again opens the Health Connect permission sheet.
+- Calling `requestAuthorization()` (or `requestAdditionalAccess()` from `not-granted`) while the app is backgrounded on Android 10+ rejects promptly with `not-in-foreground` instead of hanging, and returning to the foreground and calling it again opens the Health Connect permission sheet.
 - Historical reads inside and outside the default window before grant, after grant, and after revocation.
-- `revokeAllPermissions()` returning `completed` on Android 9 to 13, followed by per-entry `notGranted` statuses and rejected protected operations. On Android 14+ it returns `scheduled`: statuses stay `granted` until every process of the app has ended (swipe the app away from recents with no foreground service running), then report `notGranted`.
+- `revokeAllPermissions()` returning `completed` on Android 9 to 13, followed by per-entry `notGranted` statuses and protected operations that reject with `permission-required`. Harness grants every permission the example declares, so it can't cover this. On Android 14+ it returns `scheduled`: statuses stay `granted` until every process of the app has ended (swipe the app away from recents with no foreground service running), then report `notGranted`.
 - `managePermissions()` opening Health Connect settings.
 - App-owned scheduler behavior across backgrounding, process death, reboot, Doze, and force-stop as appropriate for the consumer scheduler.
 - Record ownership and all-or-nothing delete-by-ID outcomes using missing, foreign, parent, and record-child-derived identities.

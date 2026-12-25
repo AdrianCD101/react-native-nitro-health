@@ -173,7 +173,7 @@ class WorkoutActivityTypeMappingTest {
     @Test
     fun rejectsNonPortableWritableActivities() {
         for (activityType in listOf("archery", "calisthenics", "jumpRope", "underwaterDiving")) {
-            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            org.junit.Assert.assertThrows(NitroHealthException::class.java) {
                 toHealthConnectWorkoutActivityType(activityType)
             }
         }

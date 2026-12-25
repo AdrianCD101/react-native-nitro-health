@@ -18,7 +18,7 @@ import NitroModules
 extension HybridNitroHealth {
     func readNutrition(query: NativeHealthDateRangeQuery) throws -> Promise<NativeNutritionSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let correlationType = try makeNutritionCorrelationType()
@@ -43,7 +43,7 @@ extension HybridNitroHealth {
 
     func saveNutrition(samples: [NativeNutritionSampleInput]) throws -> Promise<NativeHealthWriteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthWriteResult>.async {

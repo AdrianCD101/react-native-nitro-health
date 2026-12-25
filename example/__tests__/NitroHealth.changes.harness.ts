@@ -351,11 +351,76 @@ describe("NitroHealth changes (native)", () => {
     }
   });
 
+  // Hydration, because Health Connect leaves this app's steps out of aggregates in CI.
+  it("returns changed days that match the daily statistics buckets", async () => {
+    await requireVerifiedPermissions([
+      { accessType: "read", dataType: "hydration" },
+      { accessType: "write", dataType: "hydration" },
+    ]);
+
+    const timeZone = "America/New_York";
+    const range = {
+      startDate: new Date("2003-04-05T05:00:00.000Z"),
+      endDate: new Date("2003-04-09T04:00:00.000Z"),
+    };
+
+    const samples = [
+      // New York's clocks went forward on this day, so its bucket is 23 hours long.
+      {
+        timeZone,
+        startDate: new Date("2003-04-06T16:00:00.000Z"),
+        endDate: new Date("2003-04-06T16:30:00.000Z"),
+      },
+      // April 7 in Tokyo and April 6 in New York: Health Connect and HealthKit choose differently.
+      {
+        timeZone: "Asia/Tokyo",
+        startDate: new Date("2003-04-06T23:00:00.000Z"),
+        endDate: new Date("2003-04-06T23:30:00.000Z"),
+      },
+    ];
+
+    for (const sample of samples) {
+      await NitroHealth.deleteRecordsByTimeRange("hydration", range);
+      const baselineToken = await NitroHealth.createChangesToken("hydration");
+
+      try {
+        await NitroHealth.saveHydration([{ ...sample, milliliters: 250 }]);
+        const { changes } = await drainHydrationChanges(baselineToken);
+        const { days, hasUndatedChanges } = await NitroHealth.getChangedDays(changes, { timeZone });
+        const buckets = await NitroHealth.readStatistics("hydration", {
+          ...range,
+          bucket: "day",
+          metrics: ["sum"],
+          timeZone,
+        });
+
+        expect(hasUndatedChanges).toBe(false);
+        expect(days).toHaveLength(1);
+        expect(buckets.map(({ startDate, endDate }) => ({ startDate, endDate }))).toEqual(
+          days.map(({ startDate, endDate }) => ({ startDate, endDate })),
+        );
+      } finally {
+        await NitroHealth.deleteRecordsByTimeRange("hydration", range);
+      }
+    }
+  });
+
+  it("rejects an unknown time zone for changed days", async () => {
+    await expect(NitroHealth.getChangedDays([], { timeZone: "Not/A_Zone" })).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-argument",
+    });
+  });
+
   it("rejects a malformed changes token", async () => {
     await requireVerifiedPermissions([{ accessType: "read", dataType: "steps" }]);
 
+    await expect(NitroHealth.getChanges("steps", "not-a-real-token")).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-changes-token",
+    });
     await expect(NitroHealth.getChanges("steps", "not-a-real-token")).rejects.toThrow(
-      /invalid changes token/i,
+      /^Invalid changes token[^\n]*$/,
     );
   });
 });

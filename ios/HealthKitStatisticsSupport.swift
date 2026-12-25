@@ -197,7 +197,7 @@ func makeHealthDataTypeDescriptor(dataType: String) throws -> HealthDataTypeDesc
             isCumulative: false
         )
     default:
-        throw permissionError("Unsupported health data type: \(dataType)")
+        throw NitroHealthError(code: .unsupported, message: "Unsupported health data type: \(dataType)")
     }
 }
 
@@ -205,7 +205,7 @@ func makeHealthKitQuantityType(dataType: String) throws -> HKQuantityType {
     let descriptor = try makeHealthDataTypeDescriptor(dataType: dataType)
 
     guard let quantityType = HKObjectType.quantityType(forIdentifier: descriptor.identifier) else {
-        throw permissionError("Health data type is not available on this device: \(dataType)")
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: \(dataType)")
     }
 
     return quantityType
@@ -221,26 +221,26 @@ func makeStatisticsOptions(dataType: String, isCumulative: Bool, metrics: [Strin
         switch metric {
         case "sum":
             guard isCumulative else {
-                throw permissionError("Metric 'sum' is not supported for \(dataType)")
+                throw NitroHealthError(code: .unsupported, message: "Metric 'sum' is not supported for \(dataType)")
             }
             options.insert(.cumulativeSum)
         case "avg":
             guard !isCumulative else {
-                throw permissionError("Metric 'avg' is not supported for \(dataType)")
+                throw NitroHealthError(code: .unsupported, message: "Metric 'avg' is not supported for \(dataType)")
             }
             options.insert(.discreteAverage)
         case "min":
             guard !isCumulative else {
-                throw permissionError("Metric 'min' is not supported for \(dataType)")
+                throw NitroHealthError(code: .unsupported, message: "Metric 'min' is not supported for \(dataType)")
             }
             options.insert(.discreteMin)
         case "max":
             guard !isCumulative else {
-                throw permissionError("Metric 'max' is not supported for \(dataType)")
+                throw NitroHealthError(code: .unsupported, message: "Metric 'max' is not supported for \(dataType)")
             }
             options.insert(.discreteMax)
         default:
-            throw permissionError("Unsupported statistics metric: \(metric)")
+            throw NitroHealthError(code: .unsupported, message: "Unsupported statistics metric: \(metric)")
         }
     }
 

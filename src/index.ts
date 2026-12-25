@@ -80,6 +80,8 @@ export type { FloorsClimbedSampleInput } from "./FloorsClimbedSampleInput";
 
 export type { HealthAuthorizationResult } from "./HealthAuthorizationResult";
 
+export type { HealthChangedDays, HealthChangedDaysOptions, HealthDay } from "./HealthChangedDays";
+
 export type { HealthChangesResult } from "./HealthChangesResult";
 
 export type { HealthChangeNotification } from "./HealthChangeNotification";
@@ -105,6 +107,10 @@ export type {
   HealthIdentityDeleteResult,
   HealthTimeRangeDeleteResult,
 } from "./HealthDeleteResult";
+
+export { HealthError } from "./HealthError";
+
+export type { HealthErrorCode } from "./HealthError";
 
 export type { HealthMetricValue } from "./HealthMetricValue";
 

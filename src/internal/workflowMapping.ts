@@ -10,6 +10,7 @@ import type {
   HealthIdentityDeleteResult,
   HealthTimeRangeDeleteResult,
 } from "../HealthDeleteResult";
+import { HealthError } from "../HealthError";
 import type { HealthPermission } from "../HealthPermission";
 import type {
   HealthPermissionManagementResult,
@@ -34,19 +35,25 @@ import type { NativePermissionWorkflowResult } from "../NativePermissionWorkflow
 export function makeHealthAvailability(availability: NativeHealthAvailability): HealthAvailability {
   if (availability.status === "available") {
     if (availability.reason !== undefined || availability.recovery !== undefined) {
-      throw new Error("Available native health service contains unavailable-state fields");
+      throw new HealthError(
+        "internal",
+        "Available native health service contains unavailable-state fields",
+      );
     }
 
     return { status: "available" };
   }
 
   if (availability.status !== "unavailable" || availability.reason === undefined) {
-    throw new Error("Native health availability is incomplete");
+    throw new HealthError("internal", "Native health availability is incomplete");
   }
 
   if (availability.reason === "providerInstallOrUpdateRequired") {
     if (availability.recovery !== "installOrUpdateProvider") {
-      throw new Error("Recoverable native health availability is missing its recovery action");
+      throw new HealthError(
+        "internal",
+        "Recoverable native health availability is missing its recovery action",
+      );
     }
 
     return {
@@ -57,7 +64,10 @@ export function makeHealthAvailability(availability: NativeHealthAvailability): 
   }
 
   if (availability.recovery !== undefined) {
-    throw new Error("Unrecoverable native health availability contains a recovery action");
+    throw new HealthError(
+      "internal",
+      "Unrecoverable native health availability contains a recovery action",
+    );
   }
 
   if (availability.reason === "notSupported") {
@@ -68,7 +78,10 @@ export function makeHealthAvailability(availability: NativeHealthAvailability): 
     return { status: "unavailable", reason: "service-unavailable" };
   }
 
-  throw new Error(`Unsupported native health availability reason: ${String(availability.reason)}`);
+  throw new HealthError(
+    "internal",
+    `Unsupported native health availability reason: ${String(availability.reason)}`,
+  );
 }
 
 export function makeAvailabilityRecoveryResult(
@@ -86,7 +99,10 @@ export function makeAvailabilityRecoveryResult(
     return { status: "unavailable", reason: "destination-unavailable" };
   }
 
-  throw new Error(`Unsupported native availability recovery result: ${String(result)}`);
+  throw new HealthError(
+    "internal",
+    `Unsupported native availability recovery result: ${String(result)}`,
+  );
 }
 
 function makeAdditionalAccessStatus(
@@ -107,7 +123,7 @@ function makeAdditionalAccessStatus(
       return "granted";
   }
 
-  throw new Error(`Unsupported native additional access status: ${nativeStatus}`);
+  throw new HealthError("internal", `Unsupported native additional access status: ${nativeStatus}`);
 }
 
 export function makeHealthCapabilities(capabilities: NativeHealthCapabilities): HealthCapabilities {
@@ -115,7 +131,10 @@ export function makeHealthCapabilities(capabilities: NativeHealthCapabilities): 
 
   if (capabilities.backgroundChangesMode === "observer") {
     if (capabilities.backgroundRead !== "included" || capabilities.historyRead !== "included") {
-      throw new Error("Observer capabilities require included background and historical access");
+      throw new HealthError(
+        "internal",
+        "Observer capabilities require included background and historical access",
+      );
     }
 
     return {
@@ -129,7 +148,8 @@ export function makeHealthCapabilities(capabilities: NativeHealthCapabilities): 
   }
 
   if (capabilities.backgroundChangesMode !== "polling") {
-    throw new Error(
+    throw new HealthError(
+      "internal",
       `Unsupported native background changes mode: ${String(capabilities.backgroundChangesMode)}`,
     );
   }
@@ -160,14 +180,17 @@ export function makeBackgroundChangesResult(
 
   if (result.mode === "observer") {
     if (result.status !== "completed" || result.backgroundRead !== "included") {
-      throw new Error("Native observer background result is inconsistent");
+      throw new HealthError("internal", "Native observer background result is inconsistent");
     }
 
     return { status: "completed", mode: "observer" };
   }
 
   if (result.status !== "userActionRequired") {
-    throw new Error("Native polling background result must require app-owned scheduling");
+    throw new HealthError(
+      "internal",
+      "Native polling background result must require app-owned scheduling",
+    );
   }
 
   return {
@@ -183,20 +206,29 @@ export function makePermissionManagementResult(
 ): HealthPermissionManagementResult {
   if (result.status === "unavailable") {
     if (result.availability === undefined) {
-      throw new Error("Unavailable permission workflow is missing health availability");
+      throw new HealthError(
+        "internal",
+        "Unavailable permission workflow is missing health availability",
+      );
     }
 
     const availability = makeHealthAvailability(result.availability);
 
     if (availability.status === "available") {
-      throw new Error("Unavailable permission workflow contains available health status");
+      throw new HealthError(
+        "internal",
+        "Unavailable permission workflow contains available health status",
+      );
     }
 
     return { status: "unavailable", availability };
   }
 
   if (result.status !== "userActionRequired") {
-    throw new Error("Permission management cannot complete permission changes directly");
+    throw new HealthError(
+      "internal",
+      "Permission management cannot complete permission changes directly",
+    );
   }
 
   if (result.actionKind === "opened" && result.destination === "healthConnectSettings") {
@@ -213,7 +245,7 @@ export function makePermissionManagementResult(
     };
   }
 
-  throw new Error("Native permission-management action is incomplete");
+  throw new HealthError("internal", "Native permission-management action is incomplete");
 }
 
 export function makePermissionRevocationResult(
@@ -229,20 +261,26 @@ export function makePermissionRevocationResult(
 
   if (result.status === "unavailable") {
     if (result.availability === undefined) {
-      throw new Error("Unavailable revocation workflow is missing health availability");
+      throw new HealthError(
+        "internal",
+        "Unavailable revocation workflow is missing health availability",
+      );
     }
 
     const availability = makeHealthAvailability(result.availability);
 
     if (availability.status === "available") {
-      throw new Error("Unavailable revocation workflow contains available health status");
+      throw new HealthError(
+        "internal",
+        "Unavailable revocation workflow contains available health status",
+      );
     }
 
     return { status: "unavailable", availability };
   }
 
   if (result.actionKind !== "manual" || result.destination !== "healthAppPermissions") {
-    throw new Error("Native permission-revocation action is incomplete");
+    throw new HealthError("internal", "Native permission-revocation action is incomplete");
   }
 
   return {
@@ -268,7 +306,10 @@ function makePermissionStatusResult(
   const availability = makeHealthAvailability(result.availability);
 
   if (result.statuses.length !== requestedPermissions.length) {
-    throw new Error("Native permission result does not match the requested permission count");
+    throw new HealthError(
+      "internal",
+      "Native permission result does not match the requested permission count",
+    );
   }
 
   const statuses: Array<HealthPermissionStatusEntry> = result.statuses.map((entry, index) => {
@@ -279,7 +320,10 @@ function makePermissionStatusResult(
       entry.permission.accessType !== requested.accessType ||
       entry.permission.dataType !== requested.dataType
     ) {
-      throw new Error(`Native permission result does not match permissions[${index}]`);
+      throw new HealthError(
+        "internal",
+        `Native permission result does not match permissions[${index}]`,
+      );
     }
 
     if (
@@ -288,7 +332,10 @@ function makePermissionStatusResult(
       entry.status !== "notDetermined" &&
       entry.status !== "unverifiable"
     ) {
-      throw new Error(`Unsupported native permission status at permissions[${index}]`);
+      throw new HealthError(
+        "internal",
+        `Unsupported native permission status at permissions[${index}]`,
+      );
     }
 
     return { permission: requested, status: entry.status };
@@ -299,7 +346,10 @@ function makePermissionStatusResult(
   }
 
   if (!statuses.every(isUnverifiablePermissionStatusEntry)) {
-    throw new Error("Unavailable permission result contains a verifiable permission status");
+    throw new HealthError(
+      "internal",
+      "Unavailable permission result contains a verifiable permission status",
+    );
   }
 
   return {
@@ -330,18 +380,27 @@ export function makeHealthAuthorizationResult(
 
   if (result.status === "completed") {
     if (permissions.status !== "available") {
-      throw new Error("Completed authorization result contains unavailable health status");
+      throw new HealthError(
+        "internal",
+        "Completed authorization result contains unavailable health status",
+      );
     }
 
     return { status: "completed", statuses: permissions.statuses };
   }
 
   if (result.status !== "unavailable") {
-    throw new Error(`Unsupported native authorization status: ${String(result.status)}`);
+    throw new HealthError(
+      "internal",
+      `Unsupported native authorization status: ${String(result.status)}`,
+    );
   }
 
   if (permissions.status !== "unavailable") {
-    throw new Error("Unavailable authorization result contains available health status");
+    throw new HealthError(
+      "internal",
+      "Unavailable authorization result contains available health status",
+    );
   }
 
   return {
@@ -353,7 +412,7 @@ export function makeHealthAuthorizationResult(
 
 function makeKnownDeletedCount(result: NativeHealthDeleteResult): number {
   if (result.status !== "completed" || result.deletedCountStatus !== "known") {
-    throw new Error("Identity deletion did not return an exact completed count");
+    throw new HealthError("internal", "Identity deletion did not return an exact completed count");
   }
 
   if (
@@ -361,7 +420,7 @@ function makeKnownDeletedCount(result: NativeHealthDeleteResult): number {
     !Number.isSafeInteger(result.deletedCount) ||
     result.deletedCount < 0
   ) {
-    throw new Error("Native deletion result has an invalid deleted count");
+    throw new HealthError("internal", "Native deletion result has an invalid deleted count");
   }
 
   return result.deletedCount;
@@ -372,12 +431,15 @@ export function makeIdentityDeleteResult(
   requestedCount: number,
 ): HealthIdentityDeleteResult {
   if (result.status !== "completed") {
-    throw new Error("Identity deletion returned an unsupported native status");
+    throw new HealthError("internal", "Identity deletion returned an unsupported native status");
   }
 
   if (result.deletedCountStatus === "unverifiable") {
     if (result.deletedCount !== undefined) {
-      throw new Error("Unverifiable native deletion result contains a deleted count");
+      throw new HealthError(
+        "internal",
+        "Unverifiable native deletion result contains a deleted count",
+      );
     }
 
     return {
@@ -390,11 +452,14 @@ export function makeIdentityDeleteResult(
   const deletedCount = makeKnownDeletedCount(result);
 
   if (deletedCount === 0) {
-    throw new Error("No caller-owned health records matched the supplied identities");
+    throw new HealthError(
+      "not-found",
+      "No caller-owned health records matched the supplied identities",
+    );
   }
 
   if (deletedCount > requestedCount) {
-    throw new Error("Native deletion count exceeds the requested record count");
+    throw new HealthError("internal", "Native deletion count exceeds the requested record count");
   }
 
   return {
@@ -408,7 +473,7 @@ export function makeTimeRangeDeleteResult(
   result: NativeHealthDeleteResult,
 ): HealthTimeRangeDeleteResult {
   if (result.status !== "completed") {
-    throw new Error("Time-range deletion returned an unsupported native status");
+    throw new HealthError("internal", "Time-range deletion returned an unsupported native status");
   }
 
   if (result.deletedCountStatus === "known") {
@@ -417,7 +482,7 @@ export function makeTimeRangeDeleteResult(
       !Number.isSafeInteger(result.deletedCount) ||
       result.deletedCount < 0
     ) {
-      throw new Error("Native deletion result has an invalid deleted count");
+      throw new HealthError("internal", "Native deletion result has an invalid deleted count");
     }
 
     return {
@@ -427,13 +492,17 @@ export function makeTimeRangeDeleteResult(
   }
 
   if (result.deletedCountStatus !== "unverifiable") {
-    throw new Error(
+    throw new HealthError(
+      "internal",
       `Unsupported native deleted-count status: ${String(result.deletedCountStatus)}`,
     );
   }
 
   if (result.deletedCount !== undefined) {
-    throw new Error("Unverifiable native deletion result contains a deleted count");
+    throw new HealthError(
+      "internal",
+      "Unverifiable native deletion result contains a deleted count",
+    );
   }
 
   return {

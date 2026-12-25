@@ -352,6 +352,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
                 )
             )
         )
-        else -> throw IllegalArgumentException("Unsupported health data type: $dataType")
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.UNSUPPORTED,
+            "Unsupported health data type: $dataType"
+        )
     }
 }

@@ -26,7 +26,7 @@ class TimeZoneMappingTest {
     @Test
     fun rejectsFixedOffsetsAndUnknownIdentifiers() {
         for (identifier in listOf("+01:00", "Not/A_Zone")) {
-            assertThrows(IllegalArgumentException::class.java) {
+            assertThrows(NitroHealthException::class.java) {
                 resolveIanaZoneId(identifier, "workout")
             }
         }
@@ -54,7 +54,7 @@ class TimeZoneMappingTest {
             ZoneOffset.of("-04:00"),
             writeZoneOffset("America/New_York", springForwardEndMs)
         )
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             writeZoneOffset("Not/A_Zone", springForwardStartMs)
         }
     }

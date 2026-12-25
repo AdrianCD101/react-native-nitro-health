@@ -20,7 +20,7 @@ extension HybridNitroHealth {
         recordIds: [String]
     ) throws -> Promise<NativeHealthDeleteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthDeleteResult>.async {
@@ -61,7 +61,7 @@ extension HybridNitroHealth {
         query: NativeHealthTimeRangeQuery
     ) throws -> Promise<NativeHealthDeleteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthDeleteResult>.async {

@@ -1,22 +1,5 @@
 import Foundation
 
-// Nitro stringifies thrown Swift errors with String(describing:), which ignores
-// LocalizedError — CustomStringConvertible is what makes the message reach JS.
-enum SleepStageMappingError: LocalizedError, CustomStringConvertible {
-    case unsupportedWritableStage(String)
-
-    var description: String {
-        switch self {
-        case .unsupportedWritableStage(let stage):
-            return "Unsupported writable sleep stage: \(stage)"
-        }
-    }
-
-    var errorDescription: String? {
-        return description
-    }
-}
-
 enum HealthKitSleepIntervalMapping: Equatable {
     case sessionEnvelope
     case stage(String)
@@ -35,7 +18,7 @@ func healthKitSleepStageValue(_ stage: String) throws -> Int {
     case "asleepREM":
         return 5
     default:
-        throw SleepStageMappingError.unsupportedWritableStage(stage)
+        throw NitroHealthError(code: .invalidArgument, message: "Unsupported writable sleep stage: \(stage)")
     }
 }
 

@@ -35,6 +35,7 @@ import type {
   HealthCapabilitiesResult,
   RequestHealthAdditionalAccessResult,
 } from "./HealthCapabilities";
+import type { HealthChangedDays, HealthChangedDaysOptions } from "./HealthChangedDays";
 import type { HealthChangeNotification } from "./HealthChangeNotification";
 import type { HealthChangesResult } from "./HealthChangesResult";
 import type { HealthDataOrigin } from "./HealthDataOrigin";
@@ -45,12 +46,14 @@ import type {
 } from "./HealthDataType";
 import type { HealthDateRangeQuery } from "./HealthDateRangeQuery";
 import type { HealthIdentityDeleteResult, HealthTimeRangeDeleteResult } from "./HealthDeleteResult";
+import { HealthError } from "./HealthError";
 import type { HealthPermission } from "./HealthPermission";
 import type {
   HealthPermissionManagementResult,
   HealthPermissionRevocationResult,
 } from "./HealthPermissionManagementResult";
 import type { HealthPermissionStatusResult } from "./HealthPermissionStatusResult";
+import type { HealthRecordChange } from "./HealthRecordChange";
 import type { HealthRecordIdentity } from "./HealthSampleIdentity";
 import type { HealthSamplePage } from "./HealthSamplePage";
 import type { HealthStatisticsByDataType } from "./HealthStatisticsByDataType";
@@ -65,7 +68,14 @@ import type { HeightSample } from "./HeightSample";
 import type { HeightSampleInput } from "./HeightSampleInput";
 import type { HydrationSample } from "./HydrationSample";
 import type { HydrationSampleInput } from "./HydrationSampleInput";
+import {
+  assertChangedDaysTimeZone,
+  hasUndatedChange,
+  makeChangedRanges,
+  makeHealthChangedDays,
+} from "./internal/changedDaysMapping";
 import { makeHealthChangesResult } from "./internal/healthChangeMapping";
+import { withHealthErrors } from "./internal/healthErrorBoundary";
 import {
   makeNativeSampleQuery,
   makeNativeStatisticsQuery,
@@ -204,7 +214,10 @@ function notifyChangeNotificationListeners(dataTypes: Array<string>, deliveryId:
     }
 
     if (!NitroHealthNative.acknowledgeBackgroundChange(deliveryId)) {
-      throw new Error("Native observer did not acknowledge its background change delivery");
+      throw new HealthError(
+        "internal",
+        "Native observer did not acknowledge its background change delivery",
+      );
     }
   } finally {
     isDispatchingChangeNotification = false;
@@ -222,7 +235,12 @@ function notifyChangeNotificationListeners(dataTypes: Array<string>, deliveryId:
   }
 }
 
-/** Unified consumer-facing health workflows. */
+/**
+ * Unified consumer-facing health workflows.
+ *
+ * Every failure is a {@linkcode HealthError}. Each method lists the codes it can fail with; any of
+ * them can also fail with `platform-error` or `internal`.
+ */
 export interface NitroHealth {
   /**
    * The calling application's own data origin: the identity the health service records
@@ -235,93 +253,260 @@ export interface NitroHealth {
   readonly ownOrigin: HealthDataOrigin;
   /** Returns health-service availability and actionable recovery when one exists. */
   getAvailability(): HealthAvailability;
-  /** Opens the recovery destination supplied by {@linkcode getAvailability}. */
+  /**
+   * Opens the recovery destination supplied by {@linkcode getAvailability}.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` if `recovery` did not come from
+   * {@linkcode getAvailability}.
+   */
   performAvailabilityRecovery(
     recovery: HealthAvailabilityRecovery,
   ): Promise<HealthAvailabilityRecoveryResult>;
-  /** Returns runtime capability and additional-access states. */
+  /**
+   * Returns runtime capability and additional-access states.
+   *
+   * @throws {@linkcode HealthError} `platform-error` on Android if Health Connect can't report the
+   * granted access.
+   */
   getCapabilities(): Promise<HealthCapabilitiesResult>;
   /**
    * Requests optional background or historical read access when requestable.
    *
-   * On Android, rejects when a Health Connect permission prompt is needed and the app has no
-   * foreground Activity.
+   * @throws {@linkcode HealthError} `invalid-argument`, or `not-in-foreground` on Android if a
+   * Health Connect permission prompt is needed and the app has no foreground Activity.
    */
   requestAdditionalAccess(
     access: HealthAdditionalAccess,
   ): Promise<RequestHealthAdditionalAccessResult>;
-  /** Opens or describes the system workflow for managing health permissions. */
+  /**
+   * Opens or describes the system workflow for managing health permissions.
+   *
+   * @throws {@linkcode HealthError} `platform-error` on Android if the Health Connect settings
+   * can't be opened.
+   */
   managePermissions(): Promise<HealthPermissionManagementResult>;
   /**
    * Revokes health permissions now or once every process of the app has ended, or describes the
    * required manual action.
+   *
+   * @throws {@linkcode HealthError} `platform-error` on Android if Health Connect can't revoke the
+   * permissions.
    */
   revokeAllPermissions(): Promise<HealthPermissionRevocationResult>;
-  /** Configures observer delivery or reports app-owned polling requirements. */
+  /**
+   * Configures observer delivery or reports app-owned polling requirements.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` or `unsupported`, or `permission-required`
+   * on iOS if HealthKit refuses delivery, for example because the app lacks the
+   * background-delivery entitlement.
+   */
   configureBackgroundChanges(
     configuration: BackgroundChangesConfiguration,
   ): Promise<BackgroundChangesConfigurationResult>;
-  /** Disables observer delivery or reports app-owned polling cleanup requirements. */
+  /**
+   * Disables observer delivery or reports app-owned polling cleanup requirements.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` if `dataTypes` is empty, or `unsupported`.
+   */
   disableBackgroundChanges(
     dataTypes?: Array<ChangeTrackedHealthDataType>,
   ): Promise<BackgroundChangesConfigurationResult>;
-  /** Subscribes to observer hints or reports that app-owned polling is required. */
+  /**
+   * Subscribes to observer hints or reports that app-owned polling is required.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` if `listener` is not a function.
+   */
   subscribeToBackgroundChanges(
     listener: (notification: HealthChangeNotification) => void,
   ): BackgroundChangesSubscriptionResult;
-  /** Creates a durable checkpoint for future changes to one health data type. */
+  /**
+   * Creates a durable checkpoint for future changes to one health data type.
+   *
+   * @throws {@linkcode HealthError} `unsupported`, `permission-required` or `unavailable`. On iOS,
+   * `permission-required` only means authorization was never requested.
+   */
   createChangesToken(dataType: ChangeTrackedHealthDataType): Promise<string>;
-  /** Reads record changes after a checkpoint created for the same data type. */
+  /**
+   * Reads record changes after a checkpoint created for the same data type.
+   *
+   * @throws {@linkcode HealthError} `invalid-changes-token`, `unsupported`, `permission-required`
+   * or `unavailable`. An expired token is not an error: the result reports it as `tokenExpired`.
+   * On iOS, `permission-required` only means authorization was never requested.
+   */
   getChanges<T extends ChangeTrackedHealthDataType>(
     dataType: T,
     changesToken: string,
   ): Promise<HealthChangesResult<T>>;
-  /** Returns current permission states without opening system authorization UI. */
+  /**
+   * Finds the days a list of changes touches, for example to re-read only their daily totals. Each
+   * day's `startDate` and `endDate` can go straight into a {@linkcode readStatistics} query with
+   * the same time zone.
+   *
+   * An update carries only the record's new dates. On iOS an edited record arrives as a deletion
+   * and an upsert, so `hasUndatedChanges` covers the day it left. On Android nothing marks an
+   * update that moved a record to another day, so re-read recent days from time to time as well.
+   *
+   * @param changes Changes from {@linkcode getChanges}, of one or several data types.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` for an unknown time zone or an invalid date.
+   */
+  getChangedDays(
+    changes: ReadonlyArray<HealthRecordChange<ChangeTrackedHealthDataType>>,
+    options?: HealthChangedDaysOptions,
+  ): Promise<HealthChangedDays>;
+  /**
+   * Returns current permission states without opening system authorization UI.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, or `unsupported` for a write permission on
+   * a read-only data type.
+   */
   getPermissionStatuses(
     permissions: Array<HealthPermission>,
   ): Promise<HealthPermissionStatusResult>;
   /**
    * Runs authorization and returns one observable post-request state per permission.
    *
-   * On Android, rejects when missing permissions require the Health Connect permission prompt and
-   * the app has no foreground Activity.
+   * @throws {@linkcode HealthError} `invalid-argument`, `unsupported` for a write permission on a
+   * read-only data type, or `not-in-foreground` on Android if missing permissions require the
+   * Health Connect permission prompt and the app has no foreground Activity.
    */
   requestAuthorization(permissions: Array<HealthPermission>): Promise<HealthAuthorizationResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readSteps(query: HealthDateRangeQuery): Promise<HealthSamplePage<StepSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readDistance(query: HealthDateRangeQuery): Promise<HealthSamplePage<DistanceSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readActiveEnergyBurned(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<ActiveEnergyBurnedSample>>;
-  /** Reads paginated hydration intervals in milliliters. */
+  /**
+   * Reads paginated hydration intervals in milliliters.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readHydration(query: HealthDateRangeQuery): Promise<HealthSamplePage<HydrationSample>>;
-  /** Reads paginated floors-climbed intervals. iOS maps HealthKit flights climbed to `floors`. */
+  /**
+   * Reads paginated floors-climbed intervals. iOS maps HealthKit flights climbed to `floors`.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readFloorsClimbed(query: HealthDateRangeQuery): Promise<HealthSamplePage<FloorsClimbedSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readBodyMass(query: HealthDateRangeQuery): Promise<HealthSamplePage<BodyMassSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readHeartRate(query: HealthDateRangeQuery): Promise<HealthSamplePage<HeartRateSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readBloodPressure(query: HealthDateRangeQuery): Promise<HealthSamplePage<BloodPressureSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readBloodGlucose(query: HealthDateRangeQuery): Promise<HealthSamplePage<BloodGlucoseSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readBodyTemperature(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<BodyTemperatureSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readRespiratoryRate(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<RespiratoryRateSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readBodyFat(query: HealthDateRangeQuery): Promise<HealthSamplePage<BodyFatSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readLeanBodyMass(query: HealthDateRangeQuery): Promise<HealthSamplePage<LeanBodyMassSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readBasalBodyTemperature(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<BasalBodyTemperatureSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`. On
+   * iOS, `permission-required` only means authorization was never requested.
+   */
   readHeartRateStatistics(query: HealthTimeRangeQuery): Promise<HeartRateStatistics>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readRestingHeartRate(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<RestingHeartRateSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readHeartRateVariability(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<HeartRateVariabilitySample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readOxygenSaturation(
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<OxygenSaturationSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readHeight(query: HealthDateRangeQuery): Promise<HealthSamplePage<HeightSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readVo2Max(query: HealthDateRangeQuery): Promise<HealthSamplePage<Vo2MaxSample>>;
   /**
    * Reads bucketed aggregates. Besides the raw-readable types, accepts the aggregate-only
@@ -330,58 +515,155 @@ export interface NitroHealth {
    * (Android stored totals; iOS composes active + basal and omits buckets without basal data),
    * plus the sum-only nutrition statistics types (`nutritionEnergyConsumed`, `nutritionProtein`, …)
    * covered by the `nutrition` permission. Missing buckets mean "no data", never zero.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `unsupported` for a metric the data type
+   * doesn't have, `permission-required` or `unavailable`. On iOS, `permission-required` only means
+   * authorization was never requested.
    */
   readStatistics<T extends HealthStatisticsDataType>(
     dataType: T,
     query: HealthStatisticsQuery,
   ): Promise<Array<HealthStatisticsByDataType<T>>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readSleepSamples(query: HealthDateRangeQuery): Promise<HealthSamplePage<SleepSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
   readWorkouts(query: HealthDateRangeQuery): Promise<HealthSamplePage<WorkoutSample>>;
   /**
    * Reads paginated nutrition entries. iOS reads food correlations only, so dietary
    * samples written by other apps outside a correlation are not returned.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
    */
   readNutrition(query: HealthDateRangeQuery): Promise<HealthSamplePage<NutritionSample>>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveSteps(samples: Array<StepSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveDistance(samples: Array<DistanceSampleInput>): Promise<DistanceWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveActiveEnergyBurned(samples: Array<ActiveEnergyBurnedSampleInput>): Promise<HealthWriteResult>;
-  /** Saves hydration intervals in milliliters. */
+  /**
+   * Saves hydration intervals in milliliters.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveHydration(samples: Array<HydrationSampleInput>): Promise<HealthWriteResult>;
-  /** Saves floors-climbed intervals. iOS stores `floors` as HealthKit flights climbed. */
+  /**
+   * Saves floors-climbed intervals. iOS stores `floors` as HealthKit flights climbed.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveFloorsClimbed(samples: Array<FloorsClimbedSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveHeartRate(samples: Array<HeartRateSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveBloodPressure(samples: Array<BloodPressureSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveBloodGlucose(samples: Array<BloodGlucoseSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveBodyTemperature(samples: Array<BodyTemperatureSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveRespiratoryRate(samples: Array<RespiratoryRateSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveBodyFat(samples: Array<BodyFatSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveLeanBodyMass(samples: Array<LeanBodyMassSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveBasalBodyTemperature(
     samples: Array<BasalBodyTemperatureSampleInput>,
   ): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveBodyMass(samples: Array<BodyMassSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveRestingHeartRate(samples: Array<RestingHeartRateSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveOxygenSaturation(samples: Array<OxygenSaturationSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveHeight(samples: Array<HeightSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`, or
+   * `unsupported` on iOS versions before 26 for the `prediction_step_test` test type.
+   */
   saveVo2Max(samples: Array<Vo2MaxSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveSleepSessions(sessions: Array<SleepSessionInput>): Promise<HealthWriteResult>;
-  /** Saves one workout and returns exactly one stored recording method. */
+  /**
+   * Saves one workout and returns exactly one stored recording method.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveWorkout(workout: WorkoutSampleInput): Promise<HealthWriteResult>;
-  /** Saves nutrition entries. Each entry must carry at least one nutrient value. */
+  /**
+   * Saves nutrition entries. Each entry must carry at least one nutrient value.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
   saveNutrition(samples: Array<NutritionSampleInput>): Promise<HealthWriteResult>;
-  /** Deletes independently deletable records by physical identity. */
+  /**
+   * Deletes independently deletable records by physical identity.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `unsupported`, `permission-required` or
+   * `unavailable`, or `not-found` on iOS if no record matched. Android can't tell, so it completes
+   * with an `unverifiable` count.
+   */
   deleteRecordsByIds(
     dataType: WritableHealthDataType,
     records: Array<HealthRecordIdentity>,
   ): Promise<HealthIdentityDeleteResult>;
-  /** Deletes caller-owned records overlapping a time range. */
+  /**
+   * Deletes caller-owned records overlapping a time range.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `unsupported`, `permission-required` or
+   * `unavailable`. A range without matching records is not an error.
+   */
   deleteRecordsByTimeRange(
     dataType: WritableHealthDataType,
     query: HealthTimeRangeQuery,
   ): Promise<HealthTimeRangeDeleteResult>;
 }
 
-export const NitroHealth: NitroHealth = {
+export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
   get ownOrigin() {
     return makeHealthDataOrigin(NitroHealthNative.ownOrigin);
   },
@@ -390,7 +672,7 @@ export const NitroHealth: NitroHealth = {
   },
   async performAvailabilityRecovery(recovery) {
     if (recovery.kind !== "install-or-update-provider") {
-      throw new Error("Unsupported health availability recovery action");
+      throw new HealthError("invalid-argument", "Unsupported health availability recovery action");
     }
 
     return makeAvailabilityRecoveryResult(await NitroHealthNative.performAvailabilityRecovery());
@@ -409,7 +691,7 @@ export const NitroHealth: NitroHealth = {
   },
   async requestAdditionalAccess(access) {
     if (access !== "background-read" && access !== "history-read") {
-      throw new Error("access must be background-read or history-read");
+      throw new HealthError("invalid-argument", "access must be background-read or history-read");
     }
 
     const availability = makeHealthAvailability(NitroHealthNative.getAvailability());
@@ -431,7 +713,10 @@ export const NitroHealth: NitroHealth = {
   },
   async configureBackgroundChanges(configuration) {
     if (configuration.dataTypes.length === 0) {
-      throw new Error("At least one background change data type is required");
+      throw new HealthError(
+        "invalid-argument",
+        "At least one background change data type is required",
+      );
     }
 
     return makeBackgroundChangesResult(
@@ -447,7 +732,10 @@ export const NitroHealth: NitroHealth = {
   },
   async disableBackgroundChanges(dataTypes) {
     if (dataTypes !== undefined && dataTypes.length === 0) {
-      throw new Error("dataTypes must be omitted or contain at least one health data type");
+      throw new HealthError(
+        "invalid-argument",
+        "dataTypes must be omitted or contain at least one health data type",
+      );
     }
 
     return makeBackgroundChangesResult(
@@ -460,7 +748,10 @@ export const NitroHealth: NitroHealth = {
   },
   subscribeToBackgroundChanges(listener) {
     if (typeof listener !== "function") {
-      throw new Error("A background change listener function is required");
+      throw new HealthError(
+        "invalid-argument",
+        "A background change listener function is required",
+      );
     }
 
     const availability = makeHealthAvailability(NitroHealthNative.getAvailability());
@@ -475,7 +766,7 @@ export const NitroHealth: NitroHealth = {
 
     if (changeNotificationListeners.size === 0) {
       if (!NitroHealthNative.setOnBackgroundChangeListener(notifyChangeNotificationListeners)) {
-        throw new Error("Native observer listener registration is unavailable");
+        throw new HealthError("internal", "Native observer listener registration is unavailable");
       }
     }
 
@@ -513,6 +804,14 @@ export const NitroHealth: NitroHealth = {
     return makeHealthChangesResult(
       dataType,
       await NitroHealthNative.getChanges(dataType, changesToken),
+    );
+  },
+  async getChangedDays(changes, options) {
+    assertChangedDaysTimeZone(options);
+
+    return makeHealthChangedDays(
+      await NitroHealthNative.getDays(makeChangedRanges(changes), options?.timeZone),
+      hasUndatedChange(changes),
     );
   },
   async getPermissionStatuses(permissions) {
@@ -891,4 +1190,4 @@ export const NitroHealth: NitroHealth = {
       await NitroHealthNative.deleteRecordsByTimeRange(dataType, makeNativeTimeRangeQuery(query)),
     );
   },
-};
+});

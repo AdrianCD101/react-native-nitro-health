@@ -63,7 +63,8 @@ internal fun nativeBodyTemperatureMeasurementLocation(
             NativeAndroidBodyTemperatureMeasurementLocation.WRIST
         BodyTemperatureMeasurementLocation.MEASUREMENT_LOCATION_VAGINA ->
             NativeAndroidBodyTemperatureMeasurementLocation.VAGINA
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported body temperature measurement location: $value"
         )
     }

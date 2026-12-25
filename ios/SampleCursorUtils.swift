@@ -14,7 +14,7 @@
 
 import Foundation
 
-func invalidCursorError(dataType: String, detail: String? = nil) -> NSError {
+func invalidCursorError(dataType: String, detail: String? = nil) -> NitroHealthError {
     let message: String
 
     if let detail = detail {
@@ -23,7 +23,7 @@ func invalidCursorError(dataType: String, detail: String? = nil) -> NSError {
         message = "Invalid cursor for \(dataType) read"
     }
 
-    return NSError(domain: "NitroHealth", code: 2, userInfo: [NSLocalizedDescriptionKey: message])
+    return NitroHealthError(code: .invalidCursor, message: message)
 }
 
 struct SampleCursor: Codable, Equatable {

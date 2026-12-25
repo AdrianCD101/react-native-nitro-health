@@ -96,7 +96,7 @@ class SampleInputConvertersTest {
 
     @Test
     fun toStepsRecordsRejectsInvalidTimeZone() {
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             toStepsRecords(
                 arrayOf(
                     NativeStepSampleInput(
@@ -130,7 +130,7 @@ class SampleInputConvertersTest {
 
     @Test
     fun toDistanceRecordsRejectsNonWalkingRunningInputScope() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             toDistanceRecords(
                 arrayOf(
                     NativeDistanceSampleInput(
@@ -144,7 +144,7 @@ class SampleInputConvertersTest {
             )
         }
 
-        assertEquals("samples[0].scope must be walkingRunning", error.message)
+        assertEquals("samples[0].scope must be walkingRunning", error.detail)
     }
 
     @Test

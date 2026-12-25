@@ -57,7 +57,7 @@ class Vo2MaxRecordMappingTest {
 
     @Test
     fun rejectsUnsupportedHealthConnectMeasurementMethod() {
-        assertThrows(IllegalStateException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             nativeVo2MaxMeasurementMethod(Int.MAX_VALUE)
         }
     }

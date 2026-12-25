@@ -378,9 +378,14 @@ describe("NitroHealth reads (native)", () => {
     });
 
     it("rejects a garbage cursor with a descriptive error", async () => {
-      await expect(
-        NitroHealth.readSteps({ ...saveReadRange, cursor: "not-a-real-cursor" }),
-      ).rejects.toThrow(/invalid cursor/i);
+      const query = { ...saveReadRange, cursor: "not-a-real-cursor" };
+
+      await expect(NitroHealth.readSteps(query)).rejects.toMatchObject({
+        name: "HealthError",
+        code: "invalid-cursor",
+      });
+      // Matches the whole message, so a leftover code tag or native stack trace fails the test.
+      await expect(NitroHealth.readSteps(query)).rejects.toThrow(/^Invalid cursor[^\n]*$/);
     });
   });
 });

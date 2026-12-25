@@ -114,12 +114,18 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAvailability; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthCapabilities; }
 // Forward declaration of `NativeHealthChange` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChange; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeHealthChangesResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChangesResult; }
 // Forward declaration of `NativeHealthDataOrigin` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDataOrigin; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDateRangeQuery; }
+// Forward declaration of `NativeHealthDay` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDay; }
+// Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
 // Forward declaration of `NativeHealthDeleteStatus` to properly resolve imports.
@@ -317,9 +323,12 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeHealthAvailabilityStatus.hpp"
 #include "NativeHealthCapabilities.hpp"
 #include "NativeHealthChange.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeHealthChangesResult.hpp"
 #include "NativeHealthDataOrigin.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
+#include "NativeHealthDay.hpp"
+#include "NativeHealthDaysResult.hpp"
 #include "NativeHealthDeleteResult.hpp"
 #include "NativeHealthDeleteStatus.hpp"
 #include "NativeHealthDeviceType.hpp"

@@ -72,6 +72,12 @@ _Avoid_: feature, support
 The answer when the platform won't disclose a fact, such as an iOS read **Permission** or an Android deleted count. It is never guessed.
 _Avoid_: unknown, denied
 
+### Errors
+
+**Error code**:
+The stable reason a call failed, with the same meaning on both platforms. Apps branch on it; the message is for people.
+_Avoid_: error type, error status
+
 ### Sleep
 
 **Sleep session**:
@@ -95,6 +101,10 @@ _Avoid_: aggregation, totals
 **Bucket**:
 One time window in a **Statistics** result. A missing **Bucket** means no data, never zero.
 _Avoid_: interval, period
+
+**Day**:
+One calendar day in a time zone, from its first instant to the next day's. A clock change makes it shorter or longer than 24 hours.
+_Avoid_: date, 24-hour period
 
 **Statistics-only data type**:
 A data type that exists only as **Statistics**, with no **Samples** of its own (basal and total energy, nutrient totals).

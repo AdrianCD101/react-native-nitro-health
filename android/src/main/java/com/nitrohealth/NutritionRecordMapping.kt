@@ -22,7 +22,8 @@ internal fun nativeNutritionMealType(value: Int): NativeNutritionMealType? {
         MealType.MEAL_TYPE_LUNCH -> NativeNutritionMealType.LUNCH
         MealType.MEAL_TYPE_DINNER -> NativeNutritionMealType.DINNER
         MealType.MEAL_TYPE_SNACK -> NativeNutritionMealType.SNACK
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned unsupported nutrition meal type: $value"
         )
     }

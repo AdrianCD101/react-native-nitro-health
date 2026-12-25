@@ -60,7 +60,8 @@ internal fun makeNativeHealthChange(
         is UpsertionChange -> {
             val record = change.record
             if (record::class != expectedRecordType) {
-                throw IllegalStateException(
+                throw NitroHealthException(
+                    NitroHealthErrorCode.PLATFORM_ERROR,
                     "Health Connect returned record type '${record.javaClass.name}' for '$dataType'" +
                         " changes; expected '${expectedRecordType.java.name}'"
                 )
@@ -71,7 +72,8 @@ internal fun makeNativeHealthChange(
             type = "delete",
             recordId = change.recordId
         )
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned an unsupported change type: ${change.javaClass.name}"
         )
     }
@@ -192,7 +194,8 @@ private fun makeNativeUpsertionChange(record: Record): NativeHealthChange {
             recordId = recordId,
             nutritionSamples = arrayOf(makeNativeNutritionSample(record))
         )
-        else -> throw IllegalStateException(
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned an unsupported record type: ${record.javaClass.name}"
         )
     }
