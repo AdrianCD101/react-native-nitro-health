@@ -12,7 +12,8 @@ internal fun ReactApplicationContext.requireForegroundActivity(): Activity {
         activity.isFinishing ||
         activity.isDestroyed
     ) {
-        throw IllegalStateException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.NOT_IN_FOREGROUND,
             "Cannot request Health Connect permissions without a foreground Activity"
         )
     }

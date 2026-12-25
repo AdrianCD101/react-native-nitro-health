@@ -14,7 +14,7 @@ import NitroModules
 extension HybridNitroHealth {
     func readWorkouts(query: NativeHealthDateRangeQuery) throws -> Promise<NativeWorkoutSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let workoutType = HKObjectType.workoutType()
@@ -39,7 +39,7 @@ extension HybridNitroHealth {
 
     func saveWorkout(workout: NativeWorkoutSampleInput) throws -> Promise<NativeHealthWriteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthWriteResult>.async {
@@ -58,10 +58,15 @@ extension HybridNitroHealth {
                 try await builder.endCollection(at: input.endDate)
             } catch {
                 builder.discardWorkout()
-                throw error
+                throw NitroHealthError.fromHealthKit(error)
             }
 
-            let finishedWorkout = try await builder.finishWorkout()
+            let finishedWorkout: HKWorkout?
+            do {
+                finishedWorkout = try await builder.finishWorkout()
+            } catch {
+                throw NitroHealthError.fromHealthKit(error)
+            }
             let storedRecordingMethods: [NativeHealthRecordingMethod]
             if let finishedWorkout {
                 storedRecordingMethods = await self.storedRecordingMethods(for: [finishedWorkout])

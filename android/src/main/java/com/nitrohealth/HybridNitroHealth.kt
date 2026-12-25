@@ -127,7 +127,10 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     // next access, which is the desired retry behavior.
     override val ownOrigin: NativeHealthDataOrigin by lazy {
         val context = NitroModules.applicationContext
-            ?: throw IllegalStateException("Android application context is unavailable")
+            ?: throw NitroHealthException(
+                NitroHealthErrorCode.INTERNAL,
+                "Android application context is unavailable"
+            )
         NativeHealthDataOrigin(
             identifier = context.packageName,
             displayName = context.applicationInfo.loadLabel(context.packageManager).toString()
@@ -192,7 +195,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             )
         }
 
-        return Promise.async {
+        return healthConnectPromise {
             val client = HealthConnectClient.getOrCreate(context)
             NativeHealthCapabilities(
                 backgroundChangesMode = NativeBackgroundChangesMode.POLLING,
@@ -208,7 +211,8 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         val permission = when (access) {
             "background-read" -> backgroundReadPermission
             "history-read" -> historyReadPermission
-            else -> throw IllegalArgumentException(
+            else -> throw NitroHealthException(
+                NitroHealthErrorCode.INVALID_ARGUMENT,
                 "Unsupported additional health access '$access'; expected 'background-read' or 'history-read'"
             )
         }
@@ -218,7 +222,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             return Promise.resolved(NativeHealthAdditionalAccessStatus.UNSUPPORTED)
         }
 
-        return Promise.async {
+        return healthConnectPromise {
             val client = HealthConnectClient.getOrCreate(context)
             val currentStatus = getAdditionalAccessStatus(access, context, client)
             if (currentStatus == NativeHealthAdditionalAccessStatus.NOTGRANTED) {
@@ -254,6 +258,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         val intent = Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+        // Not healthConnectPromise: a SecurityException here means the settings screen, not a permission.
         return Promise.async {
             context.startActivity(intent)
             NativePermissionWorkflowResult(
@@ -279,7 +284,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             )
         }
 
-        return Promise.async {
+        return healthConnectPromise {
             HealthConnectClient.getOrCreate(context).permissionController.revokeAllPermissions()
             NativePermissionWorkflowResult(
                 status = resolvePermissionRevocationStatus(Build.VERSION.SDK_INT),
@@ -298,7 +303,12 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         dataTypes: Array<String>,
         frequency: BackgroundDeliveryFrequency
     ): Promise<NativeBackgroundChangesResult> {
-        require(dataTypes.isNotEmpty()) { "At least one background change data type is required" }
+        if (dataTypes.isEmpty()) {
+            throw NitroHealthException(
+                NitroHealthErrorCode.INVALID_ARGUMENT,
+                "At least one background change data type is required"
+            )
+        }
         dataTypes.forEach(::healthDataTypeDescriptorFor)
         return makePollingBackgroundChangesResult()
     }
@@ -321,12 +331,18 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun createChangesToken(dataType: String): Promise<String> {
-        return Promise.async {
+        return healthConnectPromise {
             val context = NitroModules.applicationContext
-                ?: throw IllegalStateException("Android application context is unavailable")
+                ?: throw NitroHealthException(
+                    NitroHealthErrorCode.INTERNAL,
+                    "Android application context is unavailable"
+                )
 
             if (getAvailability().status != NativeHealthAvailabilityStatus.AVAILABLE) {
-                throw IllegalStateException("Health Connect is not available")
+                throw NitroHealthException(
+                    NitroHealthErrorCode.UNAVAILABLE,
+                    "Health Connect is not available"
+                )
             }
 
             val descriptor = healthDataTypeDescriptorFor(dataType)
@@ -344,12 +360,18 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         dataType: String,
         changesToken: String
     ): Promise<NativeHealthChangesResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val context = NitroModules.applicationContext
-                ?: throw IllegalStateException("Android application context is unavailable")
+                ?: throw NitroHealthException(
+                    NitroHealthErrorCode.INTERNAL,
+                    "Android application context is unavailable"
+                )
 
             if (getAvailability().status != NativeHealthAvailabilityStatus.AVAILABLE) {
-                throw IllegalStateException("Health Connect is not available")
+                throw NitroHealthException(
+                    NitroHealthErrorCode.UNAVAILABLE,
+                    "Health Connect is not available"
+                )
             }
 
             val descriptor = healthDataTypeDescriptorFor(dataType)
@@ -379,7 +401,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readSteps(query: NativeHealthDateRangeQuery): Promise<NativeStepSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("steps")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("steps", StepsRecord::class, query)
@@ -393,7 +415,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readDistance(query: NativeHealthDateRangeQuery): Promise<NativeDistanceSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("distance")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("distance", DistanceRecord::class, query)
@@ -407,7 +429,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readActiveEnergyBurned(query: NativeHealthDateRangeQuery): Promise<NativeActiveEnergyBurnedSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("activeEnergyBurned")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("activeEnergyBurned", ActiveCaloriesBurnedRecord::class, query)
@@ -421,7 +443,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readHydration(query: NativeHealthDateRangeQuery): Promise<NativeHydrationSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("hydration")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("hydration", HydrationRecord::class, query)
@@ -435,7 +457,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readFloorsClimbed(query: NativeHealthDateRangeQuery): Promise<NativeFloorsClimbedSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("floorsClimbed")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("floorsClimbed", FloorsClimbedRecord::class, query)
@@ -449,7 +471,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readHeartRate(query: NativeHealthDateRangeQuery): Promise<NativeHeartRateSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("heartRate")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("heartRate", HeartRateRecord::class, query)
@@ -479,7 +501,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readBodyMass(query: NativeHealthDateRangeQuery): Promise<NativeBodyMassSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<WeightRecord>("bodyMass", query)
             NativeBodyMassSamplePage(
                 samples = response.records.map(::makeNativeBodyMassSample).toTypedArray(),
@@ -511,7 +533,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readBloodPressure(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeBloodPressureSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<BloodPressureRecord>("bloodPressure", query)
             NativeBloodPressureSamplePage(
                 samples = response.records.map(::makeNativeBloodPressureSample).toTypedArray(),
@@ -523,7 +545,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readBloodGlucose(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeBloodGlucoseSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<BloodGlucoseRecord>("bloodGlucose", query)
             NativeBloodGlucoseSamplePage(
                 samples = response.records.map(::makeNativeBloodGlucoseSample).toTypedArray(),
@@ -535,7 +557,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readBodyTemperature(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeBodyTemperatureSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<BodyTemperatureRecord>("bodyTemperature", query)
             NativeBodyTemperatureSamplePage(
                 samples = response.records.map(::makeNativeBodyTemperatureSample).toTypedArray(),
@@ -547,7 +569,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readRespiratoryRate(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeRespiratoryRateSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<RespiratoryRateRecord>("respiratoryRate", query)
             NativeRespiratoryRateSamplePage(
                 samples = response.records.map(::makeNativeRespiratoryRateSample).toTypedArray(),
@@ -559,7 +581,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readBodyFat(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeBodyFatSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<BodyFatRecord>("bodyFat", query)
             NativeBodyFatSamplePage(
                 samples = response.records.map(::makeNativeBodyFatSample).toTypedArray(),
@@ -571,7 +593,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readLeanBodyMass(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeLeanBodyMassSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<LeanBodyMassRecord>("leanBodyMass", query)
             NativeLeanBodyMassSamplePage(
                 samples = response.records.map(::makeNativeLeanBodyMassSample).toTypedArray(),
@@ -583,7 +605,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readBasalBodyTemperature(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeBasalBodyTemperatureSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<BasalBodyTemperatureRecord>("basalBodyTemperature", query)
             NativeBasalBodyTemperatureSamplePage(
                 samples = response.records.map(::makeNativeBasalBodyTemperatureSample).toTypedArray(),
@@ -595,7 +617,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readRestingHeartRate(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeRestingHeartRateSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<RestingHeartRateRecord>("restingHeartRate", query)
             NativeRestingHeartRateSamplePage(
                 samples = response.records.map(::makeNativeRestingHeartRateSample).toTypedArray(),
@@ -607,7 +629,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readHeartRateVariability(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeHeartRateVariabilitySamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<HeartRateVariabilityRmssdRecord>("heartRateVariability", query)
             NativeHeartRateVariabilitySamplePage(
                 samples = response.records.map(::makeNativeHeartRateVariabilitySample).toTypedArray(),
@@ -619,7 +641,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun readOxygenSaturation(
         query: NativeHealthDateRangeQuery
     ): Promise<NativeOxygenSaturationSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<OxygenSaturationRecord>("oxygenSaturation", query)
             NativeOxygenSaturationSamplePage(
                 samples = response.records.map(::makeNativeOxygenSaturationSample).toTypedArray(),
@@ -629,7 +651,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readHeight(query: NativeHealthDateRangeQuery): Promise<NativeHeightSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<HeightRecord>("height", query)
             NativeHeightSamplePage(
                 samples = response.records.map(::makeNativeHeightSample).toTypedArray(),
@@ -639,7 +661,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readVo2Max(query: NativeHealthDateRangeQuery): Promise<NativeVo2MaxSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val response = readInstantRecords<Vo2MaxRecord>("vo2Max", query)
             NativeVo2MaxSamplePage(
                 samples = response.records.map(::makeNativeVo2MaxSample).toTypedArray(),
@@ -649,12 +671,18 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readHeartRateStatistics(query: NativeHealthTimeRangeQuery): Promise<NativeHeartRateStatistics> {
-        return Promise.async {
+        return healthConnectPromise {
             val context = NitroModules.applicationContext
-                ?: throw IllegalStateException("Android application context is unavailable")
+                ?: throw NitroHealthException(
+                    NitroHealthErrorCode.INTERNAL,
+                    "Android application context is unavailable"
+                )
 
             if (getAvailability().status != NativeHealthAvailabilityStatus.AVAILABLE) {
-                throw IllegalStateException("Health Connect is not available")
+                throw NitroHealthException(
+                    NitroHealthErrorCode.UNAVAILABLE,
+                    "Health Connect is not available"
+                )
             }
 
             val client = HealthConnectClient.getOrCreate(context)
@@ -685,18 +713,25 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         dataType: String,
         query: NativeHealthStatisticsQuery
     ): Promise<Array<NativeHealthStatistics>> {
-        return Promise.async {
+        return healthConnectPromise {
             val context = NitroModules.applicationContext
-                ?: throw IllegalStateException("Android application context is unavailable")
+                ?: throw NitroHealthException(
+                    NitroHealthErrorCode.INTERNAL,
+                    "Android application context is unavailable"
+                )
 
             if (getAvailability().status != NativeHealthAvailabilityStatus.AVAILABLE) {
-                throw IllegalStateException("Health Connect is not available")
+                throw NitroHealthException(
+                    NitroHealthErrorCode.UNAVAILABLE,
+                    "Health Connect is not available"
+                )
             }
 
             val descriptor = healthDataTypeDescriptorFor(dataType)
             val requestedMetrics = query.metrics.associateWith { metricName ->
                 descriptor.statisticsMetrics[metricName]
-                    ?: throw IllegalArgumentException(
+                    ?: throw NitroHealthException(
+                        NitroHealthErrorCode.UNSUPPORTED,
                         "Unsupported statistics metric \"$metricName\" for data type: $dataType"
                     )
             }
@@ -705,7 +740,10 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             requireReadPermission(client, dataType)
 
             val slicer = makeBucketSlicer(query.bucket)
-                ?: throw IllegalArgumentException("Unsupported statistics bucket: ${query.bucket}")
+                ?: throw NitroHealthException(
+                    NitroHealthErrorCode.INVALID_ARGUMENT,
+                    "Unsupported statistics bucket: ${query.bucket}"
+                )
             val zoneId = resolveIanaZoneId(query.timeZone, "readStatistics")
             val metrics = requestedMetrics.values.map { it.metric }.toSet()
 
@@ -797,7 +835,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readSleepSamples(query: NativeHealthDateRangeQuery): Promise<NativeSleepSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("sleep")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("sleep", SleepSessionRecord::class, query)
@@ -824,7 +862,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readNutrition(query: NativeHealthDateRangeQuery): Promise<NativeNutritionSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("nutrition")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("nutrition", NutritionRecord::class, query)
@@ -838,7 +876,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun readWorkouts(query: NativeHealthDateRangeQuery): Promise<NativeWorkoutSamplePage> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireReadableClient("workout")
             val response = client.readRecords(
                 makeSampleReadRecordsRequest("workout", ExerciseSessionRecord::class, query)
@@ -852,7 +890,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun saveSteps(samples: Array<NativeStepSampleInput>): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toStepsRecords(samples)
             val client = requireWritableClient("steps")
             val response = client.insertRecords(records)
@@ -863,7 +901,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveDistance(
         samples: Array<NativeDistanceSampleInput>
     ): Promise<NativeDistanceWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toDistanceRecords(samples)
             val client = requireWritableClient("distance")
             val response = client.insertRecords(records)
@@ -881,7 +919,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveActiveEnergyBurned(
         samples: Array<NativeActiveEnergyBurnedSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toActiveCaloriesBurnedRecords(samples)
             val client = requireWritableClient("activeEnergyBurned")
             val response = client.insertRecords(records)
@@ -892,7 +930,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveHydration(
         samples: Array<NativeHydrationSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toHydrationRecords(samples)
             val client = requireWritableClient("hydration")
             val response = client.insertRecords(records)
@@ -903,7 +941,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveFloorsClimbed(
         samples: Array<NativeFloorsClimbedSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toFloorsClimbedRecords(samples)
             val client = requireWritableClient("floorsClimbed")
             val response = client.insertRecords(records)
@@ -914,7 +952,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveHeartRate(
         samples: Array<NativeHeartRateSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toHeartRateRecords(samples)
             val client = requireWritableClient("heartRate")
             val response = client.insertRecords(records)
@@ -925,7 +963,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveBloodPressure(
         samples: Array<NativeBloodPressureSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toBloodPressureRecords(samples)
             val client = requireWritableClient("bloodPressure")
             val response = client.insertRecords(records)
@@ -936,7 +974,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveNutrition(
         samples: Array<NativeNutritionSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toNutritionRecords(samples)
             val client = requireWritableClient("nutrition")
             val response = client.insertRecords(records)
@@ -947,7 +985,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveBloodGlucose(
         samples: Array<NativeBloodGlucoseSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toBloodGlucoseRecords(samples)
             val client = requireWritableClient("bloodGlucose")
             val response = client.insertRecords(records)
@@ -958,7 +996,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveBodyTemperature(
         samples: Array<NativeBodyTemperatureSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toBodyTemperatureRecords(samples)
             val client = requireWritableClient("bodyTemperature")
             val response = client.insertRecords(records)
@@ -969,7 +1007,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveBodyMass(
         samples: Array<NativeBodyMassSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toWeightRecords(samples)
             val client = requireWritableClient("bodyMass")
             val response = client.insertRecords(records)
@@ -980,7 +1018,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveRespiratoryRate(
         samples: Array<NativeRespiratoryRateSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toRespiratoryRateRecords(samples)
             val client = requireWritableClient("respiratoryRate")
             val response = client.insertRecords(records)
@@ -991,7 +1029,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveBodyFat(
         samples: Array<NativeBodyFatSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toBodyFatRecords(samples)
             val client = requireWritableClient("bodyFat")
             val response = client.insertRecords(records)
@@ -1002,7 +1040,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveLeanBodyMass(
         samples: Array<NativeLeanBodyMassSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toLeanBodyMassRecords(samples)
             val client = requireWritableClient("leanBodyMass")
             val response = client.insertRecords(records)
@@ -1013,7 +1051,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveBasalBodyTemperature(
         samples: Array<NativeBasalBodyTemperatureSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toBasalBodyTemperatureRecords(samples)
             val client = requireWritableClient("basalBodyTemperature")
             val response = client.insertRecords(records)
@@ -1024,7 +1062,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveRestingHeartRate(
         samples: Array<NativeRestingHeartRateSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toRestingHeartRateRecords(samples)
             val client = requireWritableClient("restingHeartRate")
             val response = client.insertRecords(records)
@@ -1035,7 +1073,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveOxygenSaturation(
         samples: Array<NativeOxygenSaturationSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toOxygenSaturationRecords(samples)
             val client = requireWritableClient("oxygenSaturation")
             val response = client.insertRecords(records)
@@ -1046,7 +1084,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveHeight(
         samples: Array<NativeHeightSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toHeightRecords(samples)
             val client = requireWritableClient("height")
             val response = client.insertRecords(records)
@@ -1057,7 +1095,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveVo2Max(
         samples: Array<NativeVo2MaxSampleInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toVo2MaxRecords(samples)
             val client = requireWritableClient("vo2Max")
             val response = client.insertRecords(records)
@@ -1068,7 +1106,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     override fun saveSleepSessions(
         sessions: Array<NativeSleepSessionInput>
     ): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = toSleepSessionRecords(sessions)
             val client = requireWritableClient("sleep")
             val response = client.insertRecords(records)
@@ -1077,7 +1115,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun saveWorkout(workout: NativeWorkoutSampleInput): Promise<NativeHealthWriteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val records = listOf(toExerciseSessionRecord(workout))
             val client = requireWritableClient("workout")
             val response = client.insertRecords(records)
@@ -1089,7 +1127,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         dataType: String,
         recordIds: Array<String>
     ): Promise<NativeHealthDeleteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val validatedRecordIds = ensureDeletableRecordIds(recordIds)
             val client = requireWritableClient(dataType)
             client.deleteRecords(
@@ -1107,7 +1145,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         dataType: String,
         query: NativeHealthTimeRangeQuery
     ): Promise<NativeHealthDeleteResult> {
-        return Promise.async {
+        return healthConnectPromise {
             val client = requireWritableClient(dataType)
             client.deleteRecords(
                 recordType = healthDataTypeDescriptorFor(dataType).recordType,
@@ -1131,7 +1169,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             )
         }
 
-        return Promise.async {
+        return healthConnectPromise {
             val client = HealthConnectClient.getOrCreate(context)
             makePermissionStatusResult(
                 permissions = permissions,
@@ -1156,7 +1194,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             )
         }
 
-        return Promise.async {
+        return healthConnectPromise {
             val client = HealthConnectClient.getOrCreate(context)
             val requestedPermissionSet = permissions.map { permission ->
                 toHealthConnectPermission(permission.dataType, permission.accessType)
@@ -1200,7 +1238,8 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return when (access) {
             "background-read" -> getBackgroundReadAccessStatus(context, client)
             "history-read" -> getHistoryReadAccessStatus(context, client)
-            else -> throw IllegalArgumentException(
+            else -> throw NitroHealthException(
+                NitroHealthErrorCode.INVALID_ARGUMENT,
                 "Unsupported additional health access '$access'; expected 'background-read' or 'history-read'"
             )
         }
@@ -1221,7 +1260,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             )
         }
 
-        return Promise.async {
+        return healthConnectPromise {
             val backgroundRead = getBackgroundReadAccessStatus(
                 context,
                 HealthConnectClient.getOrCreate(context)
@@ -1236,10 +1275,16 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
 
     private suspend fun requireWritableClient(dataType: String): HealthConnectClient {
         val context = NitroModules.applicationContext
-            ?: throw IllegalStateException("Android application context is unavailable")
+            ?: throw NitroHealthException(
+                NitroHealthErrorCode.INTERNAL,
+                "Android application context is unavailable"
+            )
 
         if (getAvailability().status != NativeHealthAvailabilityStatus.AVAILABLE) {
-            throw IllegalStateException("Health Connect is not available")
+            throw NitroHealthException(
+                NitroHealthErrorCode.UNAVAILABLE,
+                "Health Connect is not available"
+            )
         }
 
         val client = HealthConnectClient.getOrCreate(context)
@@ -1252,7 +1297,10 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         val descriptor = healthDataTypeDescriptorFor(dataType)
         val permission = HealthPermission.getWritePermission(descriptor.recordType)
         if (!client.permissionController.getGrantedPermissions().contains(permission)) {
-            throw SecurityException("Missing permission to write ${descriptor.permissionLabel}")
+            throw NitroHealthException(
+                NitroHealthErrorCode.PERMISSION_REQUIRED,
+                "Missing permission to write ${descriptor.permissionLabel}"
+            )
         }
     }
 
@@ -1260,16 +1308,25 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         val descriptor = healthDataTypeDescriptorFor(dataType)
         val permission = HealthPermission.getReadPermission(descriptor.recordType)
         if (!client.permissionController.getGrantedPermissions().contains(permission)) {
-            throw SecurityException("Missing permission to read ${descriptor.permissionLabel}")
+            throw NitroHealthException(
+                NitroHealthErrorCode.PERMISSION_REQUIRED,
+                "Missing permission to read ${descriptor.permissionLabel}"
+            )
         }
     }
 
     private suspend fun requireReadableClient(dataType: String): HealthConnectClient {
         val context = NitroModules.applicationContext
-            ?: throw IllegalStateException("Android application context is unavailable")
+            ?: throw NitroHealthException(
+                NitroHealthErrorCode.INTERNAL,
+                "Android application context is unavailable"
+            )
 
         if (getAvailability().status != NativeHealthAvailabilityStatus.AVAILABLE) {
-            throw IllegalStateException("Health Connect is not available")
+            throw NitroHealthException(
+                NitroHealthErrorCode.UNAVAILABLE,
+                "Health Connect is not available"
+            )
         }
 
         val client = HealthConnectClient.getOrCreate(context)
@@ -1284,7 +1341,10 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         query: NativeHealthDateRangeQuery
     ): ReadRecordsRequest<T> {
         val context = NitroModules.applicationContext
-            ?: throw IllegalStateException("Android application context is unavailable")
+            ?: throw NitroHealthException(
+                NitroHealthErrorCode.INTERNAL,
+                "Android application context is unavailable"
+            )
 
         return ReadRecordsRequest(
             recordType = recordType,

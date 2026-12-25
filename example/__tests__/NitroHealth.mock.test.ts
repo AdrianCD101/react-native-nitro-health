@@ -1,9 +1,12 @@
 import type { HealthPermission } from "react-native-nitro-health";
 import {
+  HealthError,
   NitroHealth,
   createNitroHealthMock,
   resetNitroHealthMock,
 } from "react-native-nitro-health/jest/mock";
+
+import { HealthError as PackageHealthError } from "../../src/HealthError";
 
 const range = {
   startDate: new Date("2026-01-01T00:00:00.000Z"),
@@ -933,5 +936,44 @@ describe("NitroHealth Jest mock statistics", () => {
         timeZone,
       },
     ]);
+  });
+});
+
+describe("NitroHealth Jest mock errors", () => {
+  beforeEach(() => {
+    resetNitroHealthMock();
+  });
+
+  it("exports the package's own HealthError class", () => {
+    expect(HealthError).toBe(PackageHealthError);
+  });
+
+  it("rejects with the same codes as the package", async () => {
+    await expect(NitroHealth.saveSteps([])).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-argument",
+    });
+    await expect(
+      NitroHealth.requestAuthorization([
+        // @ts-expect-error -- untyped callers can pass any data type; the mock must reject it
+        { accessType: "write", dataType: "heartRateVariability" },
+      ]),
+    ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
+    await expect(
+      NitroHealth.readStatistics("steps", { ...range, bucket: "day", metrics: ["avg"] }),
+    ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
+  });
+
+  it("rejects reads and writes with unavailable when health data is unavailable", async () => {
+    const unavailable = createNitroHealthMock({ profile: "unavailable" });
+
+    await expect(unavailable.readSteps(range)).rejects.toMatchObject({
+      name: "HealthError",
+      code: "unavailable",
+    });
+    await expect(unavailable.saveSteps([{ ...interval, count: 1 }])).rejects.toMatchObject({
+      name: "HealthError",
+      code: "unavailable",
+    });
   });
 });

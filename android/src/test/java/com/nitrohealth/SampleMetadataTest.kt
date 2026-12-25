@@ -127,11 +127,11 @@ class SampleMetadataTest {
 
     @Test
     fun rejectsBlankSyncId() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             makeSampleMetadata(makeTestWriteMetadata(syncId = "  ", syncVersion = 1.0))
         }
 
-        assertEquals("syncId must be a non-empty string", error.message)
+        assertEquals("syncId must be a non-empty string", error.detail)
     }
 
     @Test
@@ -145,7 +145,7 @@ class SampleMetadataTest {
         )
 
         invalidVersions.forEach { syncVersion ->
-            val error = assertThrows(IllegalArgumentException::class.java) {
+            val error = assertThrows(NitroHealthException::class.java) {
                 makeSampleMetadata(
                     makeTestWriteMetadata(
                         syncId = "sample-sync-id",
@@ -154,7 +154,7 @@ class SampleMetadataTest {
                 )
             }
 
-            assertEquals("syncVersion must be a non-negative safe integer", error.message)
+            assertEquals("syncVersion must be a non-negative safe integer", error.detail)
         }
     }
 

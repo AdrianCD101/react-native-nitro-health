@@ -1,5 +1,6 @@
 import type { HealthDataOrigin } from "../HealthDataOrigin";
 import type { HealthDeviceInfo, HealthDeviceType } from "../HealthDeviceInfo";
+import { HealthError } from "../HealthError";
 import type { HealthRecordingMethod } from "../HealthRecordingMethod";
 import type { HealthRecordSync } from "../HealthRecordSync";
 import type { HealthSample } from "../HealthSample";
@@ -26,15 +27,18 @@ export function makeNativeSync(
   const prefix = typeof indexOrPrefix === "number" ? `samples[${indexOrPrefix}]` : indexOrPrefix;
 
   if (typeof sync !== "object" || sync === null) {
-    throw new Error(`${prefix}: sync must contain an id and version`);
+    throw new HealthError("invalid-argument", `${prefix}: sync must contain an id and version`);
   }
 
   if (typeof sync.id !== "string" || sync.id.trim() === "") {
-    throw new Error(`${prefix}: sync.id must be a non-empty string`);
+    throw new HealthError("invalid-argument", `${prefix}: sync.id must be a non-empty string`);
   }
 
   if (!Number.isSafeInteger(sync.version) || sync.version < 0) {
-    throw new Error(`${prefix}: sync.version must be a non-negative safe integer`);
+    throw new HealthError(
+      "invalid-argument",
+      `${prefix}: sync.version must be a non-negative safe integer`,
+    );
   }
 
   return { id: sync.id, version: sync.version };
@@ -56,7 +60,10 @@ function makeNativeRecordingMethod(
     default: {
       const prefix =
         typeof indexOrPrefix === "number" ? `samples[${indexOrPrefix}]` : indexOrPrefix;
-      throw new Error(`${prefix}: unsupported recording method '${String(recordingMethod)}'`);
+      throw new HealthError(
+        "invalid-argument",
+        `${prefix}: unsupported recording method '${String(recordingMethod)}'`,
+      );
     }
   }
 }
@@ -72,14 +79,14 @@ function makeNativeHealthDeviceInfo(
   const prefix = typeof indexOrPrefix === "number" ? `samples[${indexOrPrefix}]` : indexOrPrefix;
 
   if (typeof device !== "object" || device === null || Array.isArray(device)) {
-    throw new Error(`${prefix}: device must be an object when provided`);
+    throw new HealthError("invalid-argument", `${prefix}: device must be an object when provided`);
   }
 
   const supportedKeys = new Set(["type", "manufacturer", "model"]);
   const unsupportedKey = Object.keys(device).find((key) => !supportedKeys.has(key));
 
   if (unsupportedKey !== undefined) {
-    throw new Error(`${prefix}: device.${unsupportedKey} is unsupported`);
+    throw new HealthError("invalid-argument", `${prefix}: device.${unsupportedKey} is unsupported`);
   }
 
   let type: NativeHealthDeviceInfo["type"];
@@ -106,18 +113,27 @@ function makeNativeHealthDeviceInfo(
       type = "smartDisplay";
       break;
     default:
-      throw new Error(`${prefix}: unsupported device type '${String(device.type)}'`);
+      throw new HealthError(
+        "invalid-argument",
+        `${prefix}: unsupported device type '${String(device.type)}'`,
+      );
   }
 
   if (device.manufacturer !== undefined) {
     if (typeof device.manufacturer !== "string" || device.manufacturer.trim() === "") {
-      throw new Error(`${prefix}: device.manufacturer must be a non-empty string`);
+      throw new HealthError(
+        "invalid-argument",
+        `${prefix}: device.manufacturer must be a non-empty string`,
+      );
     }
   }
 
   if (device.model !== undefined) {
     if (typeof device.model !== "string" || device.model.trim() === "") {
-      throw new Error(`${prefix}: device.model must be a non-empty string`);
+      throw new HealthError(
+        "invalid-argument",
+        `${prefix}: device.model must be a non-empty string`,
+      );
     }
   }
 
@@ -156,7 +172,10 @@ export function assertTimeZoneIdentifier(
 
   if (typeof timeZone !== "string" || timeZone.trim() === "") {
     const prefix = typeof indexOrPrefix === "number" ? `samples[${indexOrPrefix}]` : indexOrPrefix;
-    throw new Error(`${prefix}: timeZone must be a non-empty IANA time-zone identifier`);
+    throw new HealthError(
+      "invalid-argument",
+      `${prefix}: timeZone must be a non-empty IANA time-zone identifier`,
+    );
   }
 }
 
@@ -194,13 +213,16 @@ export function makeHealthRecordingMethod(
     case "automaticallyRecorded":
       return "automatically-recorded";
     default:
-      throw new Error(`Unsupported native recording method: ${String(recordingMethod)}`);
+      throw new HealthError(
+        "internal",
+        `Unsupported native recording method: ${String(recordingMethod)}`,
+      );
   }
 }
 
 export function makeHealthDataOrigin(origin: NativeHealthDataOrigin): HealthDataOrigin {
   if (typeof origin.identifier !== "string" || origin.identifier.trim() === "") {
-    throw new Error("Native health sample has an invalid origin identifier");
+    throw new HealthError("internal", "Native health sample has an invalid origin identifier");
   }
 
   return {
@@ -227,7 +249,7 @@ function makeHealthDeviceType(type: NativeHealthDeviceInfo["type"]): HealthDevic
     case "smartDisplay":
       return "smart-display";
     default:
-      throw new Error(`Unsupported native health device type: ${String(type)}`);
+      throw new HealthError("internal", `Unsupported native health device type: ${String(type)}`);
   }
 }
 
@@ -239,11 +261,11 @@ function makeHealthDeviceInfo(
   }
 
   if (device.manufacturer !== undefined && typeof device.manufacturer !== "string") {
-    throw new Error("Native health device has an invalid manufacturer");
+    throw new HealthError("internal", "Native health device has an invalid manufacturer");
   }
 
   if (device.model !== undefined && typeof device.model !== "string") {
-    throw new Error("Native health device has an invalid model");
+    throw new HealthError("internal", "Native health device has an invalid model");
   }
 
   const type = makeHealthDeviceType(device.type);
@@ -308,16 +330,16 @@ export function makeHealthSampleMetadata(sampleMetadata: NativeHealthSampleMetad
 
 function makeHealthSampleIdentity(identity: NativeHealthSampleIdentity): HealthSampleIdentity {
   if (typeof identity.id !== "string" || identity.id.trim() === "") {
-    throw new Error("Native health sample has an invalid identity id");
+    throw new HealthError("internal", "Native health sample has an invalid identity id");
   }
 
   if (typeof identity.recordId !== "string" || identity.recordId.trim() === "") {
-    throw new Error("Native health sample has an invalid record id");
+    throw new HealthError("internal", "Native health sample has an invalid record id");
   }
 
   if (identity.kind === "record") {
     if (identity.id !== identity.recordId) {
-      throw new Error("Native record identity id does not match its record id");
+      throw new HealthError("internal", "Native record identity id does not match its record id");
     }
 
     return { kind: "record", id: identity.id };
@@ -331,5 +353,8 @@ function makeHealthSampleIdentity(identity: NativeHealthSampleIdentity): HealthS
     };
   }
 
-  throw new Error(`Unsupported native health identity kind: ${String(identity.kind)}`);
+  throw new HealthError(
+    "internal",
+    `Unsupported native health identity kind: ${String(identity.kind)}`,
+  );
 }

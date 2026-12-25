@@ -1,5 +1,8 @@
 import type { HealthPermission, NitroHealth as NitroHealthApi } from "../src";
 
+export { HealthError } from "../src";
+export type { HealthErrorCode } from "../src";
+
 type MockFunction<T extends (...args: never) => unknown> = T & {
   mockClear(): void;
   mockReset(): void;

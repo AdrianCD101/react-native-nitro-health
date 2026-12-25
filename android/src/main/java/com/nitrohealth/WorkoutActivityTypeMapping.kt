@@ -158,8 +158,11 @@ private val writableWorkoutActivityTypes = setOf(
 )
 
 internal fun toHealthConnectWorkoutActivityType(activityType: String): Int {
-    require(activityType in writableWorkoutActivityTypes) {
-        "Unsupported writable workout activity type: $activityType"
+    if (activityType !in writableWorkoutActivityTypes) {
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "Unsupported writable workout activity type: $activityType"
+        )
     }
     return when (activityType) {
         "americanFootball" -> ExerciseSessionRecord.EXERCISE_TYPE_FOOTBALL_AMERICAN
@@ -212,6 +215,9 @@ internal fun toHealthConnectWorkoutActivityType(activityType: String): Int {
         "waterPolo" -> ExerciseSessionRecord.EXERCISE_TYPE_WATER_POLO
         "wheelchair" -> ExerciseSessionRecord.EXERCISE_TYPE_WHEELCHAIR
         "yoga" -> ExerciseSessionRecord.EXERCISE_TYPE_YOGA
-        else -> error("Writable workout activity mapping is incomplete for: $activityType")
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.INTERNAL,
+            "Writable workout activity mapping is incomplete for: $activityType"
+        )
     }
 }

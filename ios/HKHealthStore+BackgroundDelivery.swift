@@ -1,13 +1,5 @@
 import HealthKit
 
-private func backgroundDeliveryError(_ message: String) -> NSError {
-    return NSError(
-        domain: "NitroHealth.BackgroundDelivery",
-        code: 1,
-        userInfo: [NSLocalizedDescriptionKey: message]
-    )
-}
-
 extension HKHealthStore {
     func enableBackgroundDeliveryOrThrow(
         for sampleType: HKObjectType,
@@ -16,13 +8,14 @@ extension HKHealthStore {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             enableBackgroundDelivery(for: sampleType, frequency: frequency) { success, error in
                 if let error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                 } else if success {
                     continuation.resume()
                 } else {
                     continuation.resume(
-                        throwing: backgroundDeliveryError(
-                            "HealthKit did not enable background delivery for \(sampleType.identifier)"
+                        throwing: NitroHealthError(
+                            code: .platformError,
+                            message: "HealthKit did not enable background delivery for \(sampleType.identifier)"
                         )
                     )
                 }
@@ -34,13 +27,14 @@ extension HKHealthStore {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             disableBackgroundDelivery(for: sampleType) { success, error in
                 if let error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                 } else if success {
                     continuation.resume()
                 } else {
                     continuation.resume(
-                        throwing: backgroundDeliveryError(
-                            "HealthKit did not disable background delivery for \(sampleType.identifier)"
+                        throwing: NitroHealthError(
+                            code: .platformError,
+                            message: "HealthKit did not disable background delivery for \(sampleType.identifier)"
                         )
                     )
                 }

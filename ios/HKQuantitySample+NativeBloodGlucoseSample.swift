@@ -8,10 +8,9 @@ private func nativeBloodGlucoseMealTime(
         return nil
     }
     guard let number = value as? NSNumber else {
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [NSLocalizedDescriptionKey: "HealthKit returned a non-numeric blood glucose meal time"]
+        throw NitroHealthError(
+            code: .platformError,
+            message: "HealthKit returned a non-numeric blood glucose meal time"
         )
     }
 
@@ -21,12 +20,9 @@ private func nativeBloodGlucoseMealTime(
     case HKBloodGlucoseMealTime.postprandial.rawValue:
         return .postprandial
     default:
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [
-                NSLocalizedDescriptionKey: "HealthKit returned unsupported blood glucose meal time: \(number)"
-            ]
+        throw NitroHealthError(
+            code: .platformError,
+            message: "HealthKit returned unsupported blood glucose meal time: \(number)"
         )
     }
 }

@@ -69,7 +69,7 @@ internal fun encodeSampleCursor(
 /**
  * Unwraps a cursor produced by [encodeSampleCursor] back into the raw Health Connect page token,
  * validating that it belongs to this platform, data type, sort order, date range, and origins
- * filter. Throws [IllegalArgumentException] on any mismatch or malformed input (including
+ * filter. Throws [NitroHealthException] on any mismatch or malformed input (including
  * cursors produced by the iOS implementation, which use a different envelope, and v1 cursors
  * produced before origin filtering existed).
  */
@@ -81,35 +81,43 @@ internal fun decodeSampleCursor(
     val payload = try {
         String(Base64.getUrlDecoder().decode(cursor), Charsets.UTF_8)
     } catch (_: IllegalArgumentException) {
-        throw IllegalArgumentException("Invalid cursor: not a cursor produced by a previous read")
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
+            "Invalid cursor: not a cursor produced by a previous read"
+        )
     }
 
     // limit = CURSOR_FIELD_COUNT keeps a Health Connect page token containing '|' intact.
     val fields = payload.split("|", limit = CURSOR_FIELD_COUNT)
     if (fields.size != CURSOR_FIELD_COUNT) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: not an Android cursor for '$dataType' reads" +
                 " (cursors cannot be reused across platforms)"
         )
     }
     if (fields[0] != CURSOR_VERSION) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: unsupported cursor version \"${fields[0]}\""
         )
     }
     if (fields[1] != CURSOR_PLATFORM) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: cursor was created on platform \"${fields[1]}\" and cannot be" +
                 " used for Android reads"
         )
     }
     if (fields[2] != dataType) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: expected a cursor for '$dataType' reads"
         )
     }
     if (fields[3] != cursorOrder(query.ascending)) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: cursor must be used with the same ascending option that produced it"
         )
     }
@@ -117,12 +125,14 @@ internal fun decodeSampleCursor(
         fields[4].toLongOrNull() != query.startTimeMs.toLong() ||
         fields[5].toLongOrNull() != query.endTimeMs.toLong()
     ) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: cursor must be used with the same date range that produced it"
         )
     }
     if (fields[6] != cursorOriginsField(query)) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_CURSOR,
             "Invalid cursor: cursor must be used with the same origins filter that produced it"
         )
     }

@@ -17,13 +17,11 @@ import NitroModules
 extension HybridNitroHealth {
     func readSleepDurationStatistics(query: NativeHealthStatisticsQuery) throws -> Promise<[NativeHealthStatistics]> {
         guard let categoryType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-            throw permissionError("Health data type is not available on this device: sleep")
+            throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: sleep")
         }
         let context = try makeDurationStatisticsContext(query: query, dataType: "sleep")
 
         return Promise<[NativeHealthStatistics]>.async {
-            // Resolved inside the promise so an invalid identifier rejects with the
-            // resolver's message rather than Nitro's raw sync-throw rendering.
             let timeZone = try resolveIanaTimeZone(query.timeZone, errorPrefix: "readStatistics")
             try await self.requireDeterminedReadAuthorization(for: categoryType, label: "sleep")
             let samples = try await self.queryHealthKitSamples(
@@ -73,8 +71,6 @@ extension HybridNitroHealth {
         let context = try makeDurationStatisticsContext(query: query, dataType: "workout")
 
         return Promise<[NativeHealthStatistics]>.async {
-            // Resolved inside the promise so an invalid identifier rejects with the
-            // resolver's message rather than Nitro's raw sync-throw rendering.
             let timeZone = try resolveIanaTimeZone(query.timeZone, errorPrefix: "readStatistics")
             try await self.requireDeterminedReadAuthorization(for: workoutType, label: "workouts")
             let workouts = try await self.queryHealthKitSamples(
@@ -119,10 +115,10 @@ extension HybridNitroHealth {
         dataType: String
     ) throws -> DurationStatisticsContext {
         if let unsupportedMetric = query.metrics.first(where: { $0 != "duration" }) {
-            throw permissionError("Unsupported statistics metric: \(unsupportedMetric)")
+            throw NitroHealthError(code: .unsupported, message: "Unsupported statistics metric: \(unsupportedMetric)")
         }
         guard let bucketComponents = makeBucketIntervalComponents(bucket: query.bucket) else {
-            throw permissionError("Unsupported statistics bucket: \(query.bucket)")
+            throw NitroHealthError(code: .invalidArgument, message: "Unsupported statistics bucket: \(query.bucket)")
         }
 
         let startDate = Date(timeIntervalSince1970: query.startTimeMs / 1000)

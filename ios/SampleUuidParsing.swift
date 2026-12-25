@@ -11,11 +11,10 @@
 
 import Foundation
 
-func invalidSampleUuidError(index: Int, recordId: String) -> NSError {
-    return NSError(
-        domain: "NitroHealth",
-        code: 3,
-        userInfo: [NSLocalizedDescriptionKey: "recordIds[\(index)]: \"\(recordId)\" is not a valid HealthKit record id"]
+func invalidSampleUuidError(index: Int, recordId: String) -> NitroHealthError {
+    return NitroHealthError(
+        code: .invalidArgument,
+        message: "recordIds[\(index)]: \"\(recordId)\" is not a valid HealthKit record id"
     )
 }
 

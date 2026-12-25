@@ -42,6 +42,6 @@ func makeWorkoutBuilderInput(
     )
 }
 
-private func workoutInputError(_ message: String) -> NSError {
-    return NSError(domain: "NitroHealth", code: 5, userInfo: [NSLocalizedDescriptionKey: message])
+private func workoutInputError(_ message: String) -> NitroHealthError {
+    return NitroHealthError(code: .invalidArgument, message: message)
 }

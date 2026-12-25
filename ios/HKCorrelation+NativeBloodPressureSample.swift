@@ -27,12 +27,9 @@ extension HKCorrelation {
             let systolic = systolicSamples.first,
             let diastolic = diastolicSamples.first
         else {
-            throw NSError(
-                domain: "NitroHealth",
-                code: 4,
-                userInfo: [
-                    NSLocalizedDescriptionKey: "Unable to map blood pressure correlation \(uuid.uuidString): expected exactly one systolic and one diastolic member sample",
-                ]
+            throw NitroHealthError(
+                code: .platformError,
+                message: "Unable to map blood pressure correlation \(uuid.uuidString): expected exactly one systolic and one diastolic member sample"
             )
         }
 

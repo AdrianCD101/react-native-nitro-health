@@ -4,6 +4,7 @@ import type {
   HealthDataType,
   WritableHealthDataType,
 } from "../HealthDataType";
+import { HealthError } from "../HealthError";
 import type { HealthPermission } from "../HealthPermission";
 import type { HealthRecordIdentity } from "../HealthSampleIdentity";
 
@@ -56,7 +57,7 @@ function isAggregateOnlyHealthDataType(value: string): value is AggregateOnlyHea
 
 export function assertPermissions(permissions: Array<HealthPermission>): void {
   if (permissions.length === 0) {
-    throw new Error("At least one health permission is required");
+    throw new HealthError("invalid-argument", "At least one health permission is required");
   }
 
   for (const [index, permission] of permissions.entries()) {
@@ -68,15 +69,22 @@ export function assertPermissions(permissions: Array<HealthPermission>): void {
       typeof candidate.dataType !== "string" ||
       (!isHealthDataType(candidate.dataType) && !isAggregateOnlyHealthDataType(candidate.dataType))
     ) {
-      throw new Error(`permissions[${index}]: a supported read or write permission is required`);
+      throw new HealthError(
+        "invalid-argument",
+        `permissions[${index}]: a supported read or write permission is required`,
+      );
     }
 
     if (candidate.accessType === "write" && candidate.dataType === "heartRateVariability") {
-      throw new Error(`permissions[${index}]: heartRateVariability is read-only`);
+      throw new HealthError(
+        "unsupported",
+        `permissions[${index}]: heartRateVariability is read-only`,
+      );
     }
 
     if (candidate.accessType === "write" && isAggregateOnlyHealthDataType(candidate.dataType)) {
-      throw new Error(
+      throw new HealthError(
+        "unsupported",
         `permissions[${index}]: ${candidate.dataType} is an aggregate-only read type`,
       );
     }
@@ -89,7 +97,10 @@ export function parseHealthDataTypes(
 ): Array<HealthDataType> {
   return values.map((value, index) => {
     if (!isHealthDataType(value)) {
-      throw new Error(`${label}[${index}]: unsupported health data type '${value}'`);
+      throw new HealthError(
+        "unsupported",
+        `${label}[${index}]: unsupported health data type '${value}'`,
+      );
     }
 
     return value;
@@ -100,14 +111,20 @@ export function assertWritableHealthDataType(dataType: WritableHealthDataType): 
   const candidate: string = dataType;
 
   if (!isHealthDataType(candidate) || candidate === "heartRateVariability") {
-    // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- untyped callers can pass a Symbol, which a template literal would throw on
-    throw new Error(`'${String(dataType)}' is not a writable health data type`);
+    throw new HealthError(
+      "unsupported",
+      // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- untyped callers can pass a Symbol, which a template literal would throw on
+      `'${String(dataType)}' is not a writable health data type`,
+    );
   }
 }
 
 export function assertChangeTrackedHealthDataType(dataType: HealthDataType): void {
   if (!isHealthDataType(dataType)) {
-    throw new Error(`Change tracking is not supported for '${String(dataType)}'`);
+    throw new HealthError(
+      "unsupported",
+      `Change tracking is not supported for '${String(dataType)}'`,
+    );
   }
 }
 
@@ -121,7 +138,7 @@ export function parseChangeTrackedHealthDataTypes(
 export function dateToTimeMs(value: Date, message: string): number {
   // oxlint-disable-next-line @nkzw/no-instanceof -- untyped JavaScript callers can pass any value, and only a real Date is accepted
   if (!(value instanceof Date) || !Number.isFinite(value.getTime())) {
-    throw new Error(message);
+    throw new HealthError("invalid-argument", message);
   }
 
   return value.getTime();
@@ -129,7 +146,7 @@ export function dateToTimeMs(value: Date, message: string): number {
 
 export function assertStartBeforeEnd(startTimeMs: number, endTimeMs: number, prefix = ""): void {
   if (startTimeMs >= endTimeMs) {
-    throw new Error(`${prefix}startDate must be before endDate`);
+    throw new HealthError("invalid-argument", `${prefix}startDate must be before endDate`);
   }
 }
 
@@ -147,13 +164,13 @@ export function assertSampleInterval(startTimeMs: number, endTimeMs: number, ind
 
 export function assertNonEmptySamples(samples: ReadonlyArray<unknown>): void {
   if (samples.length === 0) {
-    throw new Error("At least one sample is required");
+    throw new HealthError("invalid-argument", "At least one sample is required");
   }
 }
 
 export function assertNonEmptySessions(sessions: ReadonlyArray<unknown>): void {
   if (sessions.length === 0) {
-    throw new Error("At least one sleep session is required");
+    throw new HealthError("invalid-argument", "At least one sleep session is required");
   }
 }
 
@@ -168,7 +185,8 @@ export function assertUniqueSampleSyncIds(samples: ReadonlyArray<{ sync?: { id: 
     const previousIndex = firstIndexById.get(sample.sync.id);
 
     if (previousIndex !== undefined) {
-      throw new Error(
+      throw new HealthError(
+        "invalid-argument",
         `samples[${index}]: sync.id duplicates samples[${previousIndex}].sync.id within this save call`,
       );
     }
@@ -179,7 +197,7 @@ export function assertUniqueSampleSyncIds(samples: ReadonlyArray<{ sync?: { id: 
 
 export function assertRecordIdentities(records: ReadonlyArray<HealthRecordIdentity>): void {
   if (records.length === 0) {
-    throw new Error("At least one record identity is required");
+    throw new HealthError("invalid-argument", "At least one record identity is required");
   }
 
   const ids = new Set<string>();
@@ -191,11 +209,17 @@ export function assertRecordIdentities(records: ReadonlyArray<HealthRecordIdenti
       typeof record.id !== "string" ||
       record.id.trim() === ""
     ) {
-      throw new Error(`records[${index}]: an independently deletable record identity is required`);
+      throw new HealthError(
+        "invalid-argument",
+        `records[${index}]: an independently deletable record identity is required`,
+      );
     }
 
     if (ids.has(record.id)) {
-      throw new Error(`records[${index}]: duplicate record identity '${record.id}'`);
+      throw new HealthError(
+        "invalid-argument",
+        `records[${index}]: duplicate record identity '${record.id}'`,
+      );
     }
 
     ids.add(record.id);
@@ -204,25 +228,31 @@ export function assertRecordIdentities(records: ReadonlyArray<HealthRecordIdenti
 
 export function assertChangesToken(changesToken: string): void {
   if (typeof changesToken !== "string" || changesToken.trim() === "") {
-    throw new Error("changesToken must be a non-empty string");
+    throw new HealthError("invalid-changes-token", "changesToken must be a non-empty string");
   }
 }
 
 export function assertSamplePositiveInteger(value: number, index: number, name: string): void {
   if (!Number.isInteger(value) || value <= 0) {
-    throw new Error(`samples[${index}]: ${name} must be a positive integer`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: ${name} must be a positive integer`,
+    );
   }
 }
 
 export function assertSampleNonNegativeNumber(value: number, index: number, name: string): void {
   if (!Number.isFinite(value) || value < 0) {
-    throw new Error(`samples[${index}]: ${name} must be a non-negative number`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: ${name} must be a non-negative number`,
+    );
   }
 }
 
 export function assertSampleGreaterThanZero(value: number, index: number, name: string): void {
   if (!Number.isFinite(value) || value <= 0) {
-    throw new Error(`samples[${index}]: ${name} must be greater than 0`);
+    throw new HealthError("invalid-argument", `samples[${index}]: ${name} must be greater than 0`);
   }
 }
 
@@ -234,7 +264,10 @@ export function assertSampleBetween(
   name: string,
 ): void {
   if (!Number.isFinite(value) || value < min || value > max) {
-    throw new Error(`samples[${index}]: ${name} must be between ${min} and ${max}`);
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: ${name} must be between ${min} and ${max}`,
+    );
   }
 }
 
@@ -245,6 +278,6 @@ export function assertSampleMaxValue(
   name: string,
 ): void {
   if (value > max) {
-    throw new Error(`samples[${index}]: ${name} must not exceed ${max}`);
+    throw new HealthError("invalid-argument", `samples[${index}]: ${name} must not exceed ${max}`);
   }
 }

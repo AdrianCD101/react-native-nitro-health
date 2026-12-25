@@ -23,7 +23,8 @@ internal fun resolveIanaZoneId(identifier: String?, errorPrefix: String): ZoneId
     if (identifier == null) return ZoneId.systemDefault()
 
     if (identifier != "UTC" && identifier !in ZoneId.getAvailableZoneIds()) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
             "$errorPrefix: timeZone is not a valid IANA time-zone identifier: $identifier"
         )
     }
@@ -31,7 +32,8 @@ internal fun resolveIanaZoneId(identifier: String?, errorPrefix: String): ZoneId
     return try {
         ZoneId.of(identifier)
     } catch (error: DateTimeException) {
-        throw IllegalArgumentException(
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
             "$errorPrefix: timeZone is not a valid IANA time-zone identifier: $identifier",
             error
         )

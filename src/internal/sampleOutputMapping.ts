@@ -16,6 +16,7 @@ import type { BodyTemperatureSample } from "../BodyTemperatureSample";
 import type { DistanceSample } from "../DistanceSample";
 import type { DistanceWriteResult } from "../DistanceScope";
 import type { FloorsClimbedSample } from "../FloorsClimbedSample";
+import { HealthError } from "../HealthError";
 import type { HealthMetricValue } from "../HealthMetricValue";
 import type { HealthSamplePage } from "../HealthSamplePage";
 import type { HealthWriteResult } from "../HealthWriteResult";
@@ -175,7 +176,10 @@ function makeBloodPressureBodyPosition(
     case "reclining":
       return "reclining";
     default:
-      throw new Error(`Unsupported native blood pressure body position: ${String(value)}`);
+      throw new HealthError(
+        "internal",
+        `Unsupported native blood pressure body position: ${String(value)}`,
+      );
   }
 }
 
@@ -194,7 +198,10 @@ function makeBloodPressureMeasurementLocation(
     case "rightUpperArm":
       return "right_upper_arm";
     default:
-      throw new Error(`Unsupported native blood pressure measurement location: ${String(value)}`);
+      throw new HealthError(
+        "internal",
+        `Unsupported native blood pressure measurement location: ${String(value)}`,
+      );
   }
 }
 
@@ -217,7 +224,10 @@ function makeAndroidBodyTemperatureMeasurementLocation(
     case "temporalArtery":
       return "temporal_artery";
     default:
-      throw new Error(`Unsupported native body temperature measurement location: ${String(value)}`);
+      throw new HealthError(
+        "internal",
+        `Unsupported native body temperature measurement location: ${String(value)}`,
+      );
   }
 }
 
@@ -242,7 +252,10 @@ function makeIOSBodyTemperatureSensorLocation(
     case "temporalArtery":
       return "temporal_artery";
     default:
-      throw new Error(`Unsupported native body temperature sensor location: ${String(value)}`);
+      throw new HealthError(
+        "internal",
+        `Unsupported native body temperature sensor location: ${String(value)}`,
+      );
   }
 }
 
@@ -294,20 +307,20 @@ export function makeDistanceScope(scope: NativeDistanceSample["scope"]): Distanc
   if (scope === "activityUnspecified") {
     return "activity-unspecified";
   }
-  throw new Error(`Unsupported native distance scope: ${String(scope)}`);
+  throw new HealthError("internal", `Unsupported native distance scope: ${String(scope)}`);
 }
 
 function makeHealthMetricValue(metric: NativeHealthMetricValue): HealthMetricValue {
   if (metric.status === "available") {
     if (typeof metric.value !== "number" || !Number.isFinite(metric.value)) {
-      throw new Error("Available native health metric is missing a finite value");
+      throw new HealthError("internal", "Available native health metric is missing a finite value");
     }
 
     return { status: "available", value: metric.value };
   }
 
   if (metric.value !== undefined) {
-    throw new Error("Unavailable native health metric contains a value");
+    throw new HealthError("internal", "Unavailable native health metric contains a value");
   }
 
   if (metric.status === "notReported") {
@@ -317,7 +330,10 @@ function makeHealthMetricValue(metric: NativeHealthMetricValue): HealthMetricVal
   if (metric.status === "unsupported") {
     return { status: "unsupported" };
   }
-  throw new Error(`Unsupported native health metric status: ${String(metric.status)}`);
+  throw new HealthError(
+    "internal",
+    `Unsupported native health metric status: ${String(metric.status)}`,
+  );
 }
 
 function makeWorkoutActivity(activity: NativeWorkoutActivity): WorkoutActivity {
@@ -327,7 +343,10 @@ function makeWorkoutActivity(activity: NativeWorkoutActivity): WorkoutActivity {
       activity.portability !== undefined ||
       activity.mapping !== undefined
     ) {
-      throw new Error("Unknown native workout activity contains known activity fields");
+      throw new HealthError(
+        "internal",
+        "Unknown native workout activity contains known activity fields",
+      );
     }
 
     return { status: "unknown" };
@@ -339,19 +358,28 @@ function makeWorkoutActivity(activity: NativeWorkoutActivity): WorkoutActivity {
     activity.portability === undefined ||
     activity.mapping === undefined
   ) {
-    throw new Error("Known native workout activity is incomplete");
+    throw new HealthError("internal", "Known native workout activity is incomplete");
   }
 
   if (!isWorkoutActivityType(activity.type)) {
-    throw new Error(`Unsupported normalized native workout activity: ${activity.type}`);
+    throw new HealthError(
+      "internal",
+      `Unsupported normalized native workout activity: ${activity.type}`,
+    );
   }
 
   if (activity.portability !== "portable" && activity.portability !== "readOnly") {
-    throw new Error(`Unsupported native workout portability: ${String(activity.portability)}`);
+    throw new HealthError(
+      "internal",
+      `Unsupported native workout portability: ${String(activity.portability)}`,
+    );
   }
 
   if (activity.mapping !== "exact" && activity.mapping !== "broadened") {
-    throw new Error(`Unsupported native workout mapping fidelity: ${String(activity.mapping)}`);
+    throw new HealthError(
+      "internal",
+      `Unsupported native workout mapping fidelity: ${String(activity.mapping)}`,
+    );
   }
 
   return {
@@ -487,7 +515,10 @@ export function makeHeartRateVariabilitySample(
   sample: NativeHeartRateVariabilitySample,
 ): HeartRateVariabilitySample {
   if (sample.method !== "sdnn" && sample.method !== "rmssd") {
-    throw new Error(`Unsupported native heart rate variability method: ${sample.method}`);
+    throw new HealthError(
+      "internal",
+      `Unsupported native heart rate variability method: ${sample.method}`,
+    );
   }
 
   return {
@@ -503,7 +534,7 @@ export function makeBloodPressureSample(sample: NativeBloodPressureSample): Bloo
   const hasMeasurementLocation = sample.androidMeasurementLocation !== undefined;
 
   if (hasBodyPosition !== hasMeasurementLocation) {
-    throw new Error("Native blood pressure metadata is incomplete");
+    throw new HealthError("internal", "Native blood pressure metadata is incomplete");
   }
 
   let metadata: BloodPressureSample["metadata"];
@@ -543,7 +574,7 @@ export function makeBloodGlucoseSample(sample: NativeBloodGlucoseSample): BloodG
   const androidFieldCount = androidFields.filter((field) => field !== undefined).length;
 
   if (androidFieldCount !== 0 && androidFieldCount !== androidFields.length) {
-    throw new Error("Native blood glucose Android metadata is incomplete");
+    throw new HealthError("internal", "Native blood glucose Android metadata is incomplete");
   }
 
   let metadata: BloodGlucoseSample["metadata"];
@@ -738,7 +769,7 @@ export function makeSleepSample(sample: NativeSleepSample): SleepSample {
 
   if (sample.kind === "sessionEnvelope") {
     if (sample.stage !== undefined || sample.stageData === undefined) {
-      throw new Error("Native sleep session envelope has invalid stage fields");
+      throw new HealthError("internal", "Native sleep session envelope has invalid stage fields");
     }
 
     let android: AndroidSleepSessionMetadata | undefined;
@@ -766,11 +797,11 @@ export function makeSleepSample(sample: NativeSleepSample): SleepSample {
 
   if (sample.kind === "stage") {
     if (sample.stage === undefined || sample.stageData !== undefined) {
-      throw new Error("Native sleep stage has invalid stage fields");
+      throw new HealthError("internal", "Native sleep stage has invalid stage fields");
     }
 
     if (!isSleepStage(sample.stage)) {
-      throw new Error(`Unsupported native sleep stage: ${sample.stage}`);
+      throw new HealthError("internal", `Unsupported native sleep stage: ${sample.stage}`);
     }
 
     return {
@@ -780,7 +811,7 @@ export function makeSleepSample(sample: NativeSleepSample): SleepSample {
     };
   }
 
-  throw new Error(`Unsupported native sleep sample kind: ${String(sample.kind)}`);
+  throw new HealthError("internal", `Unsupported native sleep sample kind: ${String(sample.kind)}`);
 }
 
 export function makeWorkoutSample(sample: NativeWorkoutSample): WorkoutSample {
@@ -803,7 +834,8 @@ export function makeHealthWriteResult(
   expectedCount: number,
 ): HealthWriteResult {
   if (result.storedRecordingMethods.length !== expectedCount) {
-    throw new Error(
+    throw new HealthError(
+      "internal",
       `Native write returned ${result.storedRecordingMethods.length} recording methods for ${expectedCount} inputs`,
     );
   }

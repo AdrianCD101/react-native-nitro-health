@@ -16,35 +16,35 @@ class ChangesTokenTest {
 
     @Test
     fun decodeRejectsMalformedToken() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeChangesToken("not a token!", "steps")
         }
 
-        assertEquals("Invalid changes token: malformed base64url envelope", error.message)
+        assertEquals("Invalid changes token: malformed base64url envelope", error.detail)
     }
 
     @Test
     fun decodeRejectsUnsupportedVersion() {
         val token = encodeEnvelope("v2|android|changes|steps|native-token")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeChangesToken(token, "steps")
         }
 
-        assertEquals("Invalid changes token: unsupported version \"v2\"", error.message)
+        assertEquals("Invalid changes token: unsupported version \"v2\"", error.detail)
     }
 
     @Test
     fun decodeRejectsForeignPlatform() {
         val token = encodeEnvelope("v1|ios|changes|steps|native-token")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeChangesToken(token, "steps")
         }
 
         assertEquals(
             "Invalid changes token: token was created on platform \"ios\" and cannot be used on Android",
-            error.message
+            error.detail
         )
     }
 
@@ -64,24 +64,24 @@ class ChangesTokenTest {
             "page-token"
         )
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeChangesToken(cursor, "steps")
         }
 
         // Sample cursors moved to a v2 envelope for origin filtering, so the changes-token
         // decoder now rejects them at its version check rather than the kind check.
-        assertEquals("Invalid changes token: unsupported version \"v2\"", error.message)
+        assertEquals("Invalid changes token: unsupported version \"v2\"", error.detail)
     }
 
     @Test
     fun decodeRejectsDataTypeMismatch() {
         val token = encodeChangesToken("steps", "native-token")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeChangesToken(token, "heartRate")
         }
 
-        assertEquals("Invalid changes token: expected a token for data type 'heartRate'", error.message)
+        assertEquals("Invalid changes token: expected a token for data type 'heartRate'", error.detail)
     }
 
     private fun encodeEnvelope(value: String): String {

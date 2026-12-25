@@ -28,7 +28,7 @@ import { NitroHealth, type HealthPermission, type StepSample } from "react-nativ
 
 ### Public package surface
 
-The package root exports `NitroHealth` and consumer-facing types only. Native transport types named `Native*`, the generated `NitroHealthSpec`, generated Nitro files, and internal mapping helpers are not public exports.
+The package root exports `NitroHealth`, the `HealthError` class, and consumer-facing types only. Native transport types named `Native*`, the generated `NitroHealthSpec`, generated Nitro files, and internal mapping helpers are not public exports.
 
 Package entry points are intentionally restricted to:
 
@@ -183,9 +183,9 @@ Per-entry statuses are `granted`, `notGranted`, `notDetermined`, and `unverifiab
 - Android reports `granted` or `notGranted` when Health Connect is available. Health Connect does not distinguish a denial from access that was never requested.
 - HealthKit never discloses read authorization, so every iOS read entry is `unverifiable`, before and after authorization. iOS write entries can be `granted`, `notGranted`, or `notDetermined`.
 - When health data is unavailable, `getPermissionStatuses()` and `requestAuthorization()` return `status: 'unavailable'`, include the typed `availability`, and mark every requested entry `unverifiable`.
-- On Android, `requestAuthorization()` rejects if missing permissions require the Health Connect prompt while the app has no foreground Activity; a later foreground call can present the prompt normally.
+- On Android, `requestAuthorization()` rejects with `not-in-foreground` if missing permissions require the Health Connect prompt while the app has no foreground Activity; a later foreground call can present the prompt normally.
 
-On Android, a missing read permission causes reads to reject. On iOS, reads reject until authorization has been requested at least once; after the user responds, a denied HealthKit read resolves with empty results because denial is indistinguishable from no data. Missing write permission is detectable and rejects on both platforms.
+On Android, a missing read permission causes reads to reject with `permission-required` (see [Error Handling](#error-handling)). On iOS, reads reject the same way until authorization has been requested at least once; after the user responds, a denied HealthKit read resolves with empty results because denial is indistinguishable from no data. Missing write permission is detectable and rejects on both platforms.
 
 ### Manage And Revoke
 
@@ -436,7 +436,7 @@ do {
 } while (cursor !== undefined);
 ```
 
-Cursors are platform-specific, method-specific, query-specific, and short-lived. Do not parse, construct, transfer, or persist them. Invalid or foreign cursors reject.
+Cursors are platform-specific, method-specific, query-specific, and short-lived. Do not parse, construct, transfer, or persist them. Invalid or foreign cursors reject with `invalid-cursor`.
 
 Android heart-rate and sleep reads page by parent Health Connect record. One record can flatten to multiple returned samples, so a page can contain more samples than `limit`. iOS limits independent samples directly. In either case, `nextCursor` is present whenever another page remains.
 
@@ -1241,7 +1241,7 @@ type HealthTimeRangeDeleteResult = {
 };
 ```
 
-Delete-by-ID reports an exact iOS count, so a known no-match rejects and mixed matching/nonmatching identities can report a partial count. Health Connect does not expose the deleted count and can complete while ignoring identities that do not match caller-owned records, so Android returns `{ status: 'unverifiable' }`. Time-range deletion follows the same count visibility: exact on iOS and `unverifiable` on Android.
+Delete-by-ID reports an exact iOS count, so a known no-match rejects with `not-found` and mixed matching/nonmatching identities can report a partial count. Health Connect does not expose the deleted count and can complete while ignoring identities that do not match caller-owned records, so Android returns `{ status: 'unverifiable' }`. Time-range deletion follows the same count visibility: exact on iOS and `unverifiable` on Android.
 
 Record-child identities cannot be passed directly. To intentionally delete a child's whole parent, pass its parent record identity:
 
@@ -1265,6 +1265,48 @@ const result = await NitroHealth.deleteRecordsByTimeRange("steps", {
 
 Time-range deletion always returns `completed` when the native operation succeeds. iOS reports a known exact count; Health Connect does not expose the count, so Android returns `{ status: 'unverifiable' }`. A successful no-match range is not an error.
 
+## Error Handling
+
+Every method fails with a `HealthError`. Branch on its `code`, which means the same on both platforms. The `message` is for logs, and its wording can change in any release:
+
+```ts
+import { HealthError, NitroHealth } from "react-native-nitro-health";
+
+try {
+  await NitroHealth.saveSteps(samples);
+} catch (error) {
+  if (!(error instanceof HealthError)) {
+    throw error;
+  }
+
+  switch (error.code) {
+    case "permission-required":
+      await NitroHealth.requestAuthorization([{ accessType: "write", dataType: "steps" }]);
+      break;
+    case "unavailable":
+      // Health data can't be used right now. On iOS the device may be locked: try again later.
+      break;
+    default:
+      console.error(error.code, error.message, error.cause);
+  }
+}
+```
+
+| Code                    | Meaning                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `invalid-argument`      | A value passed to the method is invalid. The message names it.                                          |
+| `unsupported`           | The data type, metric or option can't be used here, or needs a newer OS version.                        |
+| `permission-required`   | The app lacks a permission the call needs.                                                              |
+| `unavailable`           | Health data can't be used right now. Check `getAvailability()`; on iOS the device may also be locked.   |
+| `not-in-foreground`     | Android can't show the permission prompt because the app has no visible Activity.                       |
+| `invalid-cursor`        | The cursor doesn't belong to this read. Read again from the first page.                                 |
+| `invalid-changes-token` | The changes token is malformed, or belongs to another data type or platform.                            |
+| `not-found`             | A delete matched none of this app's own records. iOS only, because Android can't tell.                  |
+| `platform-error`        | HealthKit or Health Connect failed for a reason without its own code. `cause` holds the original error. |
+| `internal`              | A bug in this library. Please report it.                                                                |
+
+New codes can be added in a minor release, so keep a `default` case. Outcomes your app should expect are results, not errors: a declined permission is an entry in `statuses`, and an expired changes token is `{ tokenExpired: true }`.
+
 ## Jest Mock
 
 The package mock models the portable workflow rather than Nitro internals. Load the shared mock in a Jest setup file:
@@ -1279,6 +1321,16 @@ Or use the packaged setup entry:
 module.exports = {
   setupFilesAfterEnv: ["react-native-nitro-health/jest/setup"],
 };
+```
+
+The mock exports the same `HealthError` class and rejects with the same codes. To test how your app handles one failure, make a method reject with it:
+
+```ts
+import { HealthError, NitroHealth } from "react-native-nitro-health/jest/mock";
+
+NitroHealth.readSteps.mockImplementation(() =>
+  Promise.reject(new HealthError("permission-required", "Missing permission to read steps")),
+);
 ```
 
 Three profiles are available:

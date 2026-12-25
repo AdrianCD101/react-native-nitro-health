@@ -106,6 +106,10 @@ export type {
   HealthTimeRangeDeleteResult,
 } from "./HealthDeleteResult";
 
+export { HealthError } from "./HealthError";
+
+export type { HealthErrorCode } from "./HealthError";
+
 export type { HealthMetricValue } from "./HealthMetricValue";
 
 export type { HealthPermission } from "./HealthPermission";

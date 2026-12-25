@@ -17,11 +17,10 @@ private struct HealthChangesTokenEnvelope: Codable {
     let payload: Data
 }
 
-func invalidChangesTokenError(dataType: String, detail: String) -> NSError {
-    return NSError(
-        domain: "NitroHealth",
-        code: 3,
-        userInfo: [NSLocalizedDescriptionKey: "Invalid changes token for \(dataType): \(detail)"]
+func invalidChangesTokenError(dataType: String, detail: String) -> NitroHealthError {
+    return NitroHealthError(
+        code: .invalidChangesToken,
+        message: "Invalid changes token for \(dataType): \(detail)"
     )
 }
 

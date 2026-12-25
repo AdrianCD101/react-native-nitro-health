@@ -16,22 +16,16 @@ func healthKitVo2MaxTestTypeRawValue(
     case .predictionsteptest:
 #if os(iOS)
         guard #available(iOS 26.0, *) else {
-            throw NSError(
-                domain: "NitroHealth",
-                code: 6,
-                userInfo: [
-                    NSLocalizedDescriptionKey: "VO2 max test type 'prediction_step_test' requires iOS 26 or later"
-                ]
+            throw NitroHealthError(
+                code: .unsupported,
+                message: "VO2 max test type 'prediction_step_test' requires iOS 26 or later"
             )
         }
         return predictionStepTestRawValue
 #else
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [
-                NSLocalizedDescriptionKey: "VO2 max test type 'prediction_step_test' is only available on iOS 26 or later"
-            ]
+        throw NitroHealthError(
+            code: .unsupported,
+            message: "VO2 max test type 'prediction_step_test' is only available on iOS 26 or later"
         )
 #endif
     }
@@ -44,10 +38,9 @@ func nativeVo2MaxTestType(
         return nil
     }
     guard let number = value as? NSNumber else {
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [NSLocalizedDescriptionKey: "HealthKit returned a non-numeric VO2 max test type"]
+        throw NitroHealthError(
+            code: .platformError,
+            message: "HealthKit returned a non-numeric VO2 max test type"
         )
     }
 
@@ -61,12 +54,9 @@ func nativeVo2MaxTestType(
     case predictionStepTestRawValue:
         return .predictionsteptest
     default:
-        throw NSError(
-            domain: "NitroHealth",
-            code: 6,
-            userInfo: [
-                NSLocalizedDescriptionKey: "HealthKit returned unsupported VO2 max test type: \(number)"
-            ]
+        throw NitroHealthError(
+            code: .platformError,
+            message: "HealthKit returned unsupported VO2 max test type: \(number)"
         )
     }
 }

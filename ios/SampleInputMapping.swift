@@ -185,7 +185,7 @@ func makeNutritionCorrelations(
         // JS validation requires at least one nutrient; an empty correlation would be a
         // contract violation HealthKit rejects with an opaque error, so fail loudly here.
         guard !members.isEmpty else {
-            throw permissionError("A nutrition entry requires at least one nutrient value")
+            throw NitroHealthError(code: .invalidArgument, message: "A nutrition entry requires at least one nutrient value")
         }
 
         return HKCorrelation(

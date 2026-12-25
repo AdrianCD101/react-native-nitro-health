@@ -72,6 +72,12 @@ _Avoid_: feature, support
 The answer when the platform won't disclose a fact, such as an iOS read **Permission** or an Android deleted count. It is never guessed.
 _Avoid_: unknown, denied
 
+### Errors
+
+**Error code**:
+The stable reason a call failed, with the same meaning on both platforms. Apps branch on it; the message is for people.
+_Avoid_: error type, error status
+
 ### Sleep
 
 **Sleep session**:

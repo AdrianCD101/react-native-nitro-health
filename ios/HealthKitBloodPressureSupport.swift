@@ -17,7 +17,7 @@ let bloodPressureMmHgUnit = HKUnit.millimeterOfMercury()
 
 func makeBloodPressureCorrelationType() throws -> HKCorrelationType {
     guard let correlationType = HKObjectType.correlationType(forIdentifier: .bloodPressure) else {
-        throw permissionError("Health data type is not available on this device: bloodPressure")
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: bloodPressure")
     }
 
     return correlationType
@@ -28,7 +28,7 @@ func makeBloodPressureQuantityTypes() throws -> (systolic: HKQuantityType, diast
         let systolic = HKObjectType.quantityType(forIdentifier: .bloodPressureSystolic),
         let diastolic = HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic)
     else {
-        throw permissionError("Health data type is not available on this device: bloodPressure")
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: bloodPressure")
     }
 
     return (systolic: systolic, diastolic: diastolic)
