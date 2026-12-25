@@ -10,8 +10,8 @@ jest.mock("react-native-nitro-health", () => ({
         backgroundChanges: {
           mode: "polling" as const,
           scheduling: "app-owned" as const,
-          backgroundRead: "not-granted" as const,
         },
+        backgroundRead: "not-granted" as const,
         historyRead: "not-granted" as const,
       }),
     ),

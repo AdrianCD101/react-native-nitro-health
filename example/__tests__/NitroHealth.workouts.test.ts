@@ -34,7 +34,6 @@ describe("NitroHealth workouts contract", () => {
               mapping: "exact",
             },
             title: "Morning Run",
-            brandName: "Example Fitness",
             totalDistance: { status: "available", value: 7500 },
             totalActiveEnergyBurned: { status: "available", value: 512.5 },
           },
@@ -61,20 +60,43 @@ describe("NitroHealth workouts contract", () => {
       expect(result.samples[0].endDate).toBeInstanceOf(Date);
       expect(result.samples[0].endDate.getTime()).toBe(workoutEndMs);
       expect(result.samples[0].elapsedDurationSeconds).toBe(2700);
-      expect(result.samples[0].activeDuration).toEqual({ status: "available", value: 2580 });
+      expect(result.samples[0].activeDurationSeconds).toEqual({ status: "available", value: 2580 });
       expect(result.samples[0].activity).toEqual({
         status: "known",
         type: "running",
         portability: "portable",
         mapping: "exact",
       });
-      expect(result.samples[0].title).toBe("Morning Run");
-      expect(result.samples[0].brandName).toBe("Example Fitness");
-      expect(result.samples[0].totalDistance).toEqual({ status: "available", value: 7500 });
-      expect(result.samples[0].totalActiveEnergyBurned).toEqual({
+      expect(result.samples[0].displayName).toBe("Morning Run");
+      expect(result.samples[0].totalDistanceMeters).toEqual({ status: "available", value: 7500 });
+      expect(result.samples[0].totalActiveEnergyBurnedKilocalories).toEqual({
         status: "available",
         value: 512.5,
       });
+    });
+
+    it("reads HealthKit's brand name as the workout name", async () => {
+      const startDate = new Date("2026-01-01T00:00:00.000Z");
+      const endDate = new Date("2026-01-08T00:00:00.000Z");
+      mockNitroHealth.readWorkouts.mockResolvedValue({
+        samples: [
+          {
+            ...nativeRecordMetadata("workout-record-1", "com.example.studio", "Example Studio"),
+            startTimeMs: startDate.getTime(),
+            endTimeMs: startDate.getTime() + 1000,
+            elapsedDurationSeconds: 1,
+            activeDuration: { status: "notReported" },
+            activity: { status: "unknown" },
+            brandName: "Example Studio Ride",
+            totalDistance: { status: "notReported" },
+            totalActiveEnergyBurned: { status: "notReported" },
+          },
+        ],
+      });
+
+      const { samples } = await NitroHealth.readWorkouts({ startDate, endDate });
+
+      expect(samples[0].displayName).toBe("Example Studio Ride");
     });
 
     it("forwards explicit limit and ascending options", async () => {
@@ -114,11 +136,12 @@ describe("NitroHealth workouts contract", () => {
       const result = await NitroHealth.readWorkouts({ startDate, endDate });
 
       expect(result.samples[0].activity).toEqual({ status: "unknown" });
-      expect(result.samples[0].activeDuration).toEqual({ status: "not-reported" });
-      expect(result.samples[0].totalDistance).toEqual({ status: "unsupported" });
-      expect(result.samples[0].totalActiveEnergyBurned).toEqual({ status: "not-reported" });
-      expect(result.samples[0].title).toBeUndefined();
-      expect(result.samples[0].brandName).toBeUndefined();
+      expect(result.samples[0].activeDurationSeconds).toEqual({ status: "not-reported" });
+      expect(result.samples[0].totalDistanceMeters).toEqual({ status: "unsupported" });
+      expect(result.samples[0].totalActiveEnergyBurnedKilocalories).toEqual({
+        status: "not-reported",
+      });
+      expect(result.samples[0].displayName).toBeUndefined();
     });
 
     it("rejects an invalid date range without crossing the bridge", async () => {

@@ -20,9 +20,6 @@ import java.util.Objects
 data class NativeHealthDeleteResult(
   @DoNotStrip
   @Keep
-  val status: NativeHealthDeleteStatus,
-  @DoNotStrip
-  @Keep
   val deletedCountStatus: NativeDeletedCountStatus,
   @DoNotStrip
   @Keep
@@ -33,14 +30,12 @@ data class NativeHealthDeleteResult(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is NativeHealthDeleteResult) return false
-    return Objects.deepEquals(this.status, other.status)
-      && Objects.deepEquals(this.deletedCountStatus, other.deletedCountStatus)
+    return Objects.deepEquals(this.deletedCountStatus, other.deletedCountStatus)
       && Objects.deepEquals(this.deletedCount, other.deletedCount)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
-      status,
       deletedCountStatus,
       deletedCount
     ).contentDeepHashCode()
@@ -54,8 +49,8 @@ data class NativeHealthDeleteResult(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(status: NativeHealthDeleteStatus, deletedCountStatus: NativeDeletedCountStatus, deletedCount: Double?): NativeHealthDeleteResult {
-      return NativeHealthDeleteResult(status, deletedCountStatus, deletedCount)
+    private fun fromCpp(deletedCountStatus: NativeDeletedCountStatus, deletedCount: Double?): NativeHealthDeleteResult {
+      return NativeHealthDeleteResult(deletedCountStatus, deletedCount)
     }
   }
 }

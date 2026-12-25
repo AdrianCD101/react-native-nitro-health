@@ -189,8 +189,6 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthWriteResult; }
 namespace margelo::nitro::nitrohealth { struct NativeDistanceWriteResult; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
-// Forward declaration of `NativeHealthDeleteStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class NativeHealthDeleteStatus; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeDeletedCountStatus; }
 // Forward declaration of `NativeHealthPermissionStatusResult` to properly resolve imports.
@@ -456,8 +454,6 @@ namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 #include "JNativeDistanceWriteResult.hpp"
 #include "NativeHealthDeleteResult.hpp"
 #include "JNativeHealthDeleteResult.hpp"
-#include "NativeHealthDeleteStatus.hpp"
-#include "JNativeHealthDeleteStatus.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include "JNativeDeletedCountStatus.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"

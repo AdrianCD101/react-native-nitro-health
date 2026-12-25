@@ -28,12 +28,9 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-// Forward declaration of `NativeHealthDeleteStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class NativeHealthDeleteStatus; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeDeletedCountStatus; }
 
-#include "NativeHealthDeleteStatus.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include <optional>
 
@@ -44,13 +41,12 @@ namespace margelo::nitro::nitrohealth {
    */
   struct NativeHealthDeleteResult final {
   public:
-    NativeHealthDeleteStatus status     SWIFT_PRIVATE;
     NativeDeletedCountStatus deletedCountStatus     SWIFT_PRIVATE;
     std::optional<double> deletedCount     SWIFT_PRIVATE;
 
   public:
     NativeHealthDeleteResult() = default;
-    explicit NativeHealthDeleteResult(NativeHealthDeleteStatus status, NativeDeletedCountStatus deletedCountStatus, std::optional<double> deletedCount): status(status), deletedCountStatus(deletedCountStatus), deletedCount(deletedCount) {}
+    explicit NativeHealthDeleteResult(NativeDeletedCountStatus deletedCountStatus, std::optional<double> deletedCount): deletedCountStatus(deletedCountStatus), deletedCount(deletedCount) {}
 
   public:
     friend bool operator==(const NativeHealthDeleteResult& lhs, const NativeHealthDeleteResult& rhs) = default;
@@ -66,14 +62,12 @@ namespace margelo::nitro {
     static inline margelo::nitro::nitrohealth::NativeHealthDeleteResult fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::nitrohealth::NativeHealthDeleteResult(
-        JSIConverter<margelo::nitro::nitrohealth::NativeHealthDeleteStatus>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status"))),
         JSIConverter<margelo::nitro::nitrohealth::NativeDeletedCountStatus>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deletedCountStatus"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deletedCount")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrohealth::NativeHealthDeleteResult& arg) {
       jsi::Object obj(runtime);
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "status"), JSIConverter<margelo::nitro::nitrohealth::NativeHealthDeleteStatus>::toJSI(runtime, arg.status));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "deletedCountStatus"), JSIConverter<margelo::nitro::nitrohealth::NativeDeletedCountStatus>::toJSI(runtime, arg.deletedCountStatus));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "deletedCount"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.deletedCount));
       return obj;
@@ -86,7 +80,6 @@ namespace margelo::nitro {
       if (!nitro::isPlainObject(runtime, obj)) {
         return false;
       }
-      if (!JSIConverter<margelo::nitro::nitrohealth::NativeHealthDeleteStatus>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status")))) return false;
       if (!JSIConverter<margelo::nitro::nitrohealth::NativeDeletedCountStatus>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deletedCountStatus")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deletedCount")))) return false;
       return true;

@@ -1,25 +1,22 @@
 import type { HealthMetricValue } from "./HealthMetricValue";
-import type { HealthSample } from "./HealthSample";
+import type { IntervalHealthSample } from "./IntervalHealthSample";
 import type { WorkoutActivity } from "./WorkoutActivity";
 
 /** Workout session returned by {@linkcode NitroHealth.readWorkouts}. */
-export interface WorkoutSample extends HealthSample {
-  /** Start of the workout session. */
-  startDate: Date;
-  /** End of the workout session. */
-  endDate: Date;
+export interface WorkoutSample extends IntervalHealthSample {
   /** Wall-clock duration between `startDate` and `endDate`, in seconds. */
   elapsedDurationSeconds: number;
   /** Pause-aware active duration in seconds when the health service reports it. */
-  activeDuration: HealthMetricValue;
+  activeDurationSeconds: HealthMetricValue;
   /** Normalized activity plus portability and mapping fidelity. */
   activity: WorkoutActivity;
-  /** Native workout session title when available. */
-  title?: string;
-  /** Native workout brand metadata when available. */
-  brandName?: string;
+  /**
+   * Name the saving app gave the workout. On iOS, HealthKit keeps it as a brand name, so for
+   * workouts saved by other apps it can be a brand rather than a title.
+   */
+  displayName?: string;
   /** Session-associated total distance in meters. */
-  totalDistance: HealthMetricValue;
+  totalDistanceMeters: HealthMetricValue;
   /** Session-associated active energy in kilocalories. */
-  totalActiveEnergyBurned: HealthMetricValue;
+  totalActiveEnergyBurnedKilocalories: HealthMetricValue;
 }

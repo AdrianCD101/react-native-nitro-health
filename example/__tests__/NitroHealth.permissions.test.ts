@@ -108,7 +108,7 @@ describe("NitroHealth workflow and permission contract", () => {
     mockNitroHealth.getCapabilities.mockResolvedValueOnce({
       backgroundChangesMode: "observer",
       backgroundRead: "included",
-      historyRead: "included",
+      historyRead: "notGranted",
     });
     mockNitroHealth.getCapabilities.mockResolvedValueOnce({
       backgroundChangesMode: "polling",
@@ -121,17 +121,17 @@ describe("NitroHealth workflow and permission contract", () => {
       backgroundChanges: {
         mode: "observer",
         frequencies: ["immediate", "hourly", "daily", "weekly"],
-        backgroundRead: "included",
       },
-      historyRead: "included",
+      backgroundRead: "included",
+      historyRead: "not-granted",
     });
     await expect(NitroHealth.getCapabilities()).resolves.toEqual({
       status: "available",
       backgroundChanges: {
         mode: "polling",
         scheduling: "app-owned",
-        backgroundRead: "not-granted",
       },
+      backgroundRead: "not-granted",
       historyRead: "granted",
     });
   });
@@ -461,8 +461,7 @@ describe("NitroHealth workflow and permission contract", () => {
       identity: { kind: "record", id: "mass-record" },
       origin: { identifier: "com.example.scale", displayName: "Example Scale" },
       recordingMethod: "unknown",
-      startDate,
-      endDate,
+      date: startDate,
       kilograms: 72.5,
     });
   });

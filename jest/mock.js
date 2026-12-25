@@ -237,8 +237,8 @@ function createProfile(profile) {
         backgroundChanges: {
           mode: "observer",
           frequencies: ["immediate", "hourly", "daily", "weekly"],
-          backgroundRead: "included",
         },
+        backgroundRead: "included",
         historyRead: "included",
       },
     };
@@ -251,8 +251,8 @@ function createProfile(profile) {
         backgroundChanges: {
           mode: "polling",
           scheduling: "app-owned",
-          backgroundRead: "unsupported",
         },
+        backgroundRead: "unsupported",
         historyRead: "unsupported",
       },
     };
@@ -264,8 +264,8 @@ function createProfile(profile) {
       backgroundChanges: {
         mode: "polling",
         scheduling: "app-owned",
-        backgroundRead: "not-granted",
       },
+      backgroundRead: "not-granted",
       historyRead: "not-granted",
     },
   };
@@ -294,12 +294,6 @@ const sampleBounds = (sample) => {
   const end = sample.endDate instanceof Date ? sample.endDate.getTime() : start;
 
   return { start, end, instant: start === end };
-};
-
-const makeBodyMassFields = (sample) => {
-  const { date, kilograms } = sample;
-
-  return { startDate: date, endDate: date, kilograms };
 };
 
 const statisticsMetricsByDataType = {
@@ -946,7 +940,7 @@ function createNitroHealthMock(options = {}) {
 
       const status =
         access === "background-read"
-          ? profile.capabilities.backgroundChanges.backgroundRead
+          ? profile.capabilities.backgroundRead
           : profile.capabilities.historyRead;
 
       return Promise.resolve({ access, status });
@@ -1014,20 +1008,21 @@ function createNitroHealthMock(options = {}) {
         status: "user-action-required",
         mode: "polling",
         scheduling: "app-owned",
-        backgroundRead: profile.capabilities.backgroundChanges.backgroundRead,
+        backgroundRead: profile.capabilities.backgroundRead,
       });
     }),
     disableBackgroundChanges: createMockFunction((dataTypes) => {
-      if (Array.isArray(dataTypes) && dataTypes.length === 0) {
+      if (dataTypes !== "all" && (!Array.isArray(dataTypes) || dataTypes.length === 0)) {
         return Promise.reject(
           new HealthError(
             "invalid-argument",
-            "dataTypes must be omitted or contain at least one health data type",
+            'dataTypes must be "all" or a list with at least one health data type',
           ),
         );
       }
 
-      const validationError = dataTypes && validateDataTypes(dataTypes, "dataTypes");
+      const validationError =
+        dataTypes === "all" ? undefined : validateDataTypes(dataTypes, "dataTypes");
 
       if (validationError !== undefined) {
         return Promise.reject(validationError);
@@ -1045,7 +1040,7 @@ function createNitroHealthMock(options = {}) {
         status: "user-action-required",
         mode: "polling",
         scheduling: "app-owned",
-        backgroundRead: profile.capabilities.backgroundChanges.backgroundRead,
+        backgroundRead: profile.capabilities.backgroundRead,
       });
     }),
     subscribeToBackgroundChanges: createMockFunction((listener) => {
@@ -1159,9 +1154,7 @@ function createNitroHealthMock(options = {}) {
     saveBasalBodyTemperature: createMockFunction((samples) =>
       saveSamples("basalBodyTemperature", samples),
     ),
-    saveBodyMass: createMockFunction((samples) =>
-      saveSamples("bodyMass", samples, makeBodyMassFields),
-    ),
+    saveBodyMass: createMockFunction((samples) => saveSamples("bodyMass", samples)),
     saveRestingHeartRate: createMockFunction((samples) => saveSamples("restingHeartRate", samples)),
     saveOxygenSaturation: createMockFunction((samples) => saveSamples("oxygenSaturation", samples)),
     saveHeight: createMockFunction((samples) => saveSamples("height", samples)),
@@ -1197,23 +1190,19 @@ function createNitroHealthMock(options = {}) {
           startDate: sample.startDate,
           endDate: sample.endDate,
           elapsedDurationSeconds: (sample.endDate.getTime() - sample.startDate.getTime()) / 1000,
-          activeDuration: { status: "not-reported" },
+          activeDurationSeconds: { status: "not-reported" },
           activity: {
             status: "known",
             type: sample.activityType,
             portability: "portable",
             mapping: "exact",
           },
-          totalDistance: { status: "not-reported" },
-          totalActiveEnergyBurned: { status: "not-reported" },
+          totalDistanceMeters: { status: "not-reported" },
+          totalActiveEnergyBurnedKilocalories: { status: "not-reported" },
         };
 
         if (sample.displayName !== undefined) {
-          if (profileName === "observer") {
-            storedWorkout.brandName = sample.displayName;
-          } else {
-            storedWorkout.title = sample.displayName;
-          }
+          storedWorkout.displayName = sample.displayName;
         }
 
         return storedWorkout;

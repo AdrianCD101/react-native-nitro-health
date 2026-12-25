@@ -1,9 +1,7 @@
-import type { HealthSample } from "./HealthSample";
+import type { PointHealthSample } from "./PointHealthSample";
 
 /** Height sample returned by {@linkcode NitroHealth.readHeight}. */
-export interface HeightSample extends HealthSample {
-  /** Instant the measurement was taken. */
-  date: Date;
+export interface HeightSample extends PointHealthSample {
   /** Height in meters. */
   meters: number;
 }

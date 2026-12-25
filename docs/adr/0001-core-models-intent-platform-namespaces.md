@@ -5,6 +5,7 @@ The `NitroHealth` API is designed from what the user is trying to do on both pla
 ## Consequences
 
 - **Platform-scoped write fields:** `metadata.ios` and `metadata.android` are validated in JS on both platforms and applied only on their own. The scope name makes the drop explicit, so it isn't a silent no-op, and one payload can serve both platforms without `Platform.OS`.
+- **Workout names:** a workout's `displayName` is one field on writes and reads, although Health Connect stores a title and HealthKit a brand name. Apps show it as the workout's name either way, and separate fields would make every app check both. The docs say that on iOS it can be a brand for workouts saved by other apps.
 
 ## Considered Options
 

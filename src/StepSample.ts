@@ -1,11 +1,7 @@
-import type { HealthSample } from "./HealthSample";
+import type { IntervalHealthSample } from "./IntervalHealthSample";
 
 /** Step count sample returned by {@linkcode NitroHealth.readSteps}. */
-export interface StepSample extends HealthSample {
-  /** Sample start time. */
-  startDate: Date;
-  /** Sample end time. */
-  endDate: Date;
+export interface StepSample extends IntervalHealthSample {
   /** Number of steps recorded during the sample range. */
   count: number;
 }

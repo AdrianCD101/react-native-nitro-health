@@ -482,10 +482,10 @@ describe("NitroHealth changes contract", () => {
       samples: [
         {
           elapsedDurationSeconds: 28_800,
-          activeDuration: { status: "available", value: 2700 },
+          activeDurationSeconds: { status: "available", value: 2700 },
           activity: { status: "known", type: "running", mapping: "exact" },
-          totalDistance: { status: "available", value: 5000 },
-          totalActiveEnergyBurned: { status: "unsupported" },
+          totalDistanceMeters: { status: "available", value: 5000 },
+          totalActiveEnergyBurnedKilocalories: { status: "unsupported" },
         },
       ],
     });

@@ -111,6 +111,7 @@ describe("NitroHealth reads (native)", () => {
 
     for (const sample of bodyMass.samples) {
       assertSampleIdentityAndOrigin(sample);
+      expect(sample.date).toBeInstanceOf(Date);
       expect(typeof sample.kilograms).toBe("number");
     }
   });
@@ -160,7 +161,7 @@ describe("NitroHealth reads (native)", () => {
       expect(workout.endDate).toBeInstanceOf(Date);
       expect(typeof workout.elapsedDurationSeconds).toBe("number");
       expect(workout.elapsedDurationSeconds).toBeGreaterThanOrEqual(0);
-      assertMetric(workout.activeDuration);
+      assertMetric(workout.activeDurationSeconds);
 
       if (workout.activity.status === "known") {
         expect(typeof workout.activity.type).toBe("string");
@@ -170,10 +171,9 @@ describe("NitroHealth reads (native)", () => {
         expect(workout.activity).toEqual({ status: "unknown" });
       }
 
-      expect(["string", "undefined"]).toContain(typeof workout.title);
-      expect(["string", "undefined"]).toContain(typeof workout.brandName);
-      assertMetric(workout.totalDistance);
-      assertMetric(workout.totalActiveEnergyBurned);
+      expect(["string", "undefined"]).toContain(typeof workout.displayName);
+      assertMetric(workout.totalDistanceMeters);
+      assertMetric(workout.totalActiveEnergyBurnedKilocalories);
     }
   });
 

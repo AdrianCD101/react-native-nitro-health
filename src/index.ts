@@ -194,6 +194,8 @@ export type { OxygenSaturationSample } from "./OxygenSaturationSample";
 
 export type { OxygenSaturationSampleInput } from "./OxygenSaturationSampleInput";
 
+export type { PointHealthSample } from "./PointHealthSample";
+
 export type { RespiratoryRateSample } from "./RespiratoryRateSample";
 
 export type { RespiratoryRateSampleInput } from "./RespiratoryRateSampleInput";
@@ -201,6 +203,8 @@ export type { RespiratoryRateSampleInput } from "./RespiratoryRateSampleInput";
 export type { BodyFatSample } from "./BodyFatSample";
 
 export type { BodyFatSampleInput } from "./BodyFatSampleInput";
+
+export type { IntervalHealthSample } from "./IntervalHealthSample";
 
 export type { LeanBodyMassSample } from "./LeanBodyMassSample";
 

@@ -1,5 +1,5 @@
-import type { HealthSample } from "./HealthSample";
 import type { HeartRateVariabilityMethod } from "./HeartRateVariabilityMethod";
+import type { PointHealthSample } from "./PointHealthSample";
 
 /**
  * Heart rate variability sample returned by {@linkcode NitroHealth.readHeartRateVariability}.
@@ -8,9 +8,7 @@ import type { HeartRateVariabilityMethod } from "./HeartRateVariabilityMethod";
  * HRV RMSSD metric (`method: 'rmssd'`). SDNN and RMSSD are non-comparable — never mix or chart
  * samples with different methods together.
  */
-export interface HeartRateVariabilitySample extends HealthSample {
-  /** Instant the reading was taken. */
-  date: Date;
+export interface HeartRateVariabilitySample extends PointHealthSample {
   /** Heart rate variability in milliseconds. */
   milliseconds: number;
   /** Metric used to compute this sample. */

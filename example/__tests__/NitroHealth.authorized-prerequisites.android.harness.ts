@@ -14,7 +14,7 @@ describe("NitroHealth authorized harness prerequisites", () => {
     if (capabilities.status !== "available") {
       return;
     }
-    expect(capabilities.backgroundChanges.backgroundRead).toBe("granted");
+    expect(capabilities.backgroundRead).toBe("granted");
     expect(capabilities.historyRead).toBe("granted");
   });
 });

@@ -1,5 +1,5 @@
 import type { BloodPressureMetadata } from "./BloodPressureMetadata";
-import type { HealthSample } from "./HealthSample";
+import type { PointHealthSample } from "./PointHealthSample";
 
 /**
  * Blood pressure reading returned by {@linkcode NitroHealth.readBloodPressure}.
@@ -8,9 +8,7 @@ import type { HealthSample } from "./HealthSample";
  * `BloodPressureRecord` one-to-one; iOS unpacks the `HKCorrelation` that stores the
  * systolic and diastolic member samples, and `identity` is the correlation record.
  */
-export interface BloodPressureSample extends HealthSample {
-  /** Instant the reading was taken. */
-  date: Date;
+export interface BloodPressureSample extends PointHealthSample {
   /** Systolic pressure in millimeters of mercury. */
   systolicMmHg: number;
   /** Diastolic pressure in millimeters of mercury. */

@@ -322,7 +322,7 @@ const readCards = {
         `Body mass samples: ${page.samples.length}${page.nextCursor ? " (more available)" : ""}`,
         ...page.samples.map(
           (sample) =>
-            `${sample.startDate.toLocaleString()}: ${sample.kilograms.toFixed(1)} kg | ${formatSampleContext(sample.identity, sample.origin)}`,
+            `${sample.date.toLocaleString()}: ${sample.kilograms.toFixed(1)} kg | ${formatSampleContext(sample.identity, sample.origin)}`,
         ),
       ];
     },
@@ -341,7 +341,7 @@ const readCards = {
         `Workouts: ${page.samples.length}${page.nextCursor ? " (more available)" : ""}`,
         ...page.samples.map(
           (workout) =>
-            `${workout.startDate.toLocaleString()}: ${formatActivity(workout.activity)} | elapsed ${Math.round(workout.elapsedDurationSeconds / 60)} min | active ${formatMetric(workout.activeDuration, "sec")} | title ${workout.title ?? "n/a"} | brand ${workout.brandName ?? "n/a"} | distance ${formatMetric(workout.totalDistance, "m")} | energy ${formatMetric(workout.totalActiveEnergyBurned, "kcal")} | ${formatSampleContext(workout.identity, workout.origin)}`,
+            `${workout.startDate.toLocaleString()}: ${formatActivity(workout.activity)} | elapsed ${Math.round(workout.elapsedDurationSeconds / 60)} min | active ${formatMetric(workout.activeDurationSeconds, "sec")} | name ${workout.displayName ?? "n/a"} | distance ${formatMetric(workout.totalDistanceMeters, "m")} | energy ${formatMetric(workout.totalActiveEnergyBurnedKilocalories, "kcal")} | ${formatSampleContext(workout.identity, workout.origin)}`,
         ),
       ];
     },
@@ -455,7 +455,7 @@ function App(): React.JSX.Element {
       setWorkflowMessage(
         background.mode === "observer"
           ? `Observer background changes: ${background.frequencies.join(", ")}; history read: ${result.historyRead}`
-          : `Polling background changes: ${background.scheduling}; background read: ${background.backgroundRead}; history read: ${result.historyRead}`,
+          : `Polling background changes: ${background.scheduling}; background read: ${result.backgroundRead}; history read: ${result.historyRead}`,
       );
     });
   }
@@ -777,7 +777,7 @@ function App(): React.JSX.Element {
           {capabilities?.status === "available" &&
           capabilities.backgroundChanges.mode === "polling" ? (
             <Text style={styles.detail}>
-              Background read: {capabilities.backgroundChanges.backgroundRead}; scheduling:{" "}
+              Background read: {capabilities.backgroundRead}; scheduling:{" "}
               {capabilities.backgroundChanges.scheduling}
             </Text>
           ) : capabilities?.status === "available" &&

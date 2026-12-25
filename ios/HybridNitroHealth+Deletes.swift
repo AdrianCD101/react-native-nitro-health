@@ -102,11 +102,6 @@ extension HybridNitroHealth {
 
 private func makeNativeHealthDeleteResult(deletedCount: Int) -> NativeHealthDeleteResult {
     let mapping = makeHealthDeleteResultMapping(deletedCount: deletedCount)
-    let status: NativeHealthDeleteStatus
-    switch mapping.status {
-    case .completed:
-        status = .completed
-    }
     let deletedCountStatus: NativeDeletedCountStatus
     switch mapping.deletedCountStatus {
     case .known:
@@ -114,7 +109,6 @@ private func makeNativeHealthDeleteResult(deletedCount: Int) -> NativeHealthDele
     }
 
     return NativeHealthDeleteResult(
-        status: status,
         deletedCountStatus: deletedCountStatus,
         deletedCount: mapping.deletedCount
     )

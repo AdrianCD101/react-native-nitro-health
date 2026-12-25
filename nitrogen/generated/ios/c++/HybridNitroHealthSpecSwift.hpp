@@ -254,8 +254,6 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
-// Forward declaration of `NativeHealthDeleteStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class NativeHealthDeleteStatus; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeDeletedCountStatus; }
 // Forward declaration of `NativeHealthPermissionStatusResult` to properly resolve imports.
@@ -397,7 +395,6 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeWorkoutSampleInput.hpp"
 #include "NativeNutritionSampleInput.hpp"
 #include "NativeHealthDeleteResult.hpp"
-#include "NativeHealthDeleteStatus.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"
 #include "NativeHealthPermissionStatusEntry.hpp"

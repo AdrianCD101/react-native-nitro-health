@@ -1,15 +1,11 @@
-import type { HealthSample } from "./HealthSample";
+import type { IntervalHealthSample } from "./IntervalHealthSample";
 import type { SleepSessionMetadata } from "./SleepSessionMetadata";
 import type { SleepStage } from "./SleepStage";
 
 /** Sleep-session envelope returned by {@linkcode NitroHealth.readSleepSamples}. */
-export interface SleepSessionEnvelope extends HealthSample {
+export interface SleepSessionEnvelope extends IntervalHealthSample {
   /** Identifies this interval as a session envelope rather than a stage. */
   kind: "session-envelope";
-  /** Start of the sleep session. */
-  startDate: Date;
-  /** End of the sleep session. */
-  endDate: Date;
   /**
    * Whether explicit stage detail exists for this envelope. Always
    * `not-reported` on iOS: HealthKit does not link stage samples to the
@@ -21,13 +17,9 @@ export interface SleepSessionEnvelope extends HealthSample {
 }
 
 /** Explicit sleep-stage interval returned by {@linkcode NitroHealth.readSleepSamples}. */
-export interface SleepStageSample extends HealthSample {
+export interface SleepStageSample extends IntervalHealthSample {
   /** Identifies this interval as an explicit sleep stage. */
   kind: "stage";
-  /** Start of the sleep interval. */
-  startDate: Date;
-  /** End of the sleep interval. */
-  endDate: Date;
   /** Normalized sleep stage for this interval. */
   stage: SleepStage;
 }

@@ -71,14 +71,14 @@ describe("NitroHealth background contract", () => {
     expect(mockNitroHealth.disableBackgroundChanges).toHaveBeenCalledWith(["steps", "distance"]);
   });
 
-  it("disables every configured data type when no list is supplied", async () => {
+  it("disables every configured data type when asked for all", async () => {
     mockNitroHealth.disableBackgroundChanges.mockResolvedValue({
       status: "completed",
       mode: "observer",
       backgroundRead: "included",
     });
 
-    await expect(NitroHealth.disableBackgroundChanges()).resolves.toEqual({
+    await expect(NitroHealth.disableBackgroundChanges("all")).resolves.toEqual({
       status: "completed",
       mode: "observer",
     });
@@ -102,8 +102,12 @@ describe("NitroHealth background contract", () => {
       NitroHealth.configureBackgroundChanges({ dataTypes: [], frequency: "immediate" }),
     ).rejects.toThrow("At least one background change data type is required");
     await expect(NitroHealth.disableBackgroundChanges([])).rejects.toThrow(
-      "dataTypes must be omitted or contain at least one health data type",
+      'dataTypes must be "all" or a list with at least one health data type',
     );
+    await expect(
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+      NitroHealth.disableBackgroundChanges(undefined),
+    ).rejects.toMatchObject({ code: "invalid-argument" });
 
     expect(mockNitroHealth.configureBackgroundChanges).not.toHaveBeenCalled();
     expect(mockNitroHealth.disableBackgroundChanges).not.toHaveBeenCalled();
