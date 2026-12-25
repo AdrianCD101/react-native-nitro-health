@@ -21,7 +21,7 @@ func makeHealthKitSampleType(dataType: String) throws -> HKSampleType {
 
     if dataType == "sleep" {
         guard let categoryType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-            throw permissionError("Health data type is not available on this device: sleep")
+            throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: sleep")
         }
 
         return categoryType

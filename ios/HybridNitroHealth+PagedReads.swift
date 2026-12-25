@@ -32,7 +32,7 @@ extension HybridNitroHealth {
         // bypassed the JS mapping layer, which must fail loudly rather than pick a winner.
         let originIdentifiers = query.originIdentifiers.isEmpty ? nil : query.originIdentifiers
         if query.ownAppOnly == true && originIdentifiers != nil {
-            throw permissionError("ownAppOnly and originIdentifiers are mutually exclusive")
+            throw NitroHealthError(code: .internal, message: "ownAppOnly and originIdentifiers are mutually exclusive")
         }
 
         let cursor = try query.cursor.map {

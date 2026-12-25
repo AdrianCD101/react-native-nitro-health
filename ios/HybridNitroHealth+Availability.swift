@@ -22,8 +22,9 @@ extension HybridNitroHealth {
 
     func requestAdditionalAccess(access: String) throws -> Promise<NativeHealthAdditionalAccessStatus> {
         guard access == "background-read" || access == "history-read" else {
-            throw permissionError(
-                "Unsupported additional health access: \(access). Expected background-read or history-read."
+            throw NitroHealthError(
+                code: .invalidArgument,
+                message: "Unsupported additional health access: \(access). Expected background-read or history-read."
             )
         }
 

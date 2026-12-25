@@ -63,6 +63,9 @@ internal fun decodeChangesToken(changesToken: String, dataType: String): String 
     return fields[4]
 }
 
-private fun invalidChangesToken(reason: String): IllegalArgumentException {
-    return IllegalArgumentException("Invalid changes token: $reason")
+private fun invalidChangesToken(reason: String): NitroHealthException {
+    return NitroHealthException(
+        NitroHealthErrorCode.INVALID_CHANGES_TOKEN,
+        "Invalid changes token: $reason"
+    )
 }

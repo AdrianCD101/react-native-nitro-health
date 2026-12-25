@@ -43,7 +43,7 @@ extension HybridNitroHealth {
 
     func readRestingHeartRate(query: NativeHealthDateRangeQuery) throws -> Promise<NativeRestingHeartRateSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeRestingHeartRateSamplePage>.async {
@@ -59,7 +59,7 @@ extension HybridNitroHealth {
     // the two so callers never mix/chart them together.
     func readHeartRateVariability(query: NativeHealthDateRangeQuery) throws -> Promise<NativeHeartRateVariabilitySamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHeartRateVariabilitySamplePage>.async {
@@ -76,7 +76,7 @@ extension HybridNitroHealth {
     // makeOxygenSaturationQuantitySamples).
     func readOxygenSaturation(query: NativeHealthDateRangeQuery) throws -> Promise<NativeOxygenSaturationSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeOxygenSaturationSamplePage>.async {
@@ -90,7 +90,7 @@ extension HybridNitroHealth {
 
     func readBloodGlucose(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBloodGlucoseSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeBloodGlucoseSamplePage>.async {
@@ -104,7 +104,7 @@ extension HybridNitroHealth {
 
     func readBodyTemperature(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBodyTemperatureSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeBodyTemperatureSamplePage>.async {
@@ -118,7 +118,7 @@ extension HybridNitroHealth {
 
     func readRespiratoryRate(query: NativeHealthDateRangeQuery) throws -> Promise<NativeRespiratoryRateSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeRespiratoryRateSamplePage>.async {
@@ -134,7 +134,7 @@ extension HybridNitroHealth {
     // percentage (0-100), so convert here (inverse of the /100 in makeBodyFatQuantitySamples).
     func readBodyFat(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBodyFatSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeBodyFatSamplePage>.async {
@@ -148,7 +148,7 @@ extension HybridNitroHealth {
 
     func readLeanBodyMass(query: NativeHealthDateRangeQuery) throws -> Promise<NativeLeanBodyMassSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeLeanBodyMassSamplePage>.async {
@@ -162,7 +162,7 @@ extension HybridNitroHealth {
 
     func readBasalBodyTemperature(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBasalBodyTemperatureSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeBasalBodyTemperatureSamplePage>.async {
@@ -176,7 +176,7 @@ extension HybridNitroHealth {
 
     func readHeight(query: NativeHealthDateRangeQuery) throws -> Promise<NativeHeightSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHeightSamplePage>.async {
@@ -190,7 +190,7 @@ extension HybridNitroHealth {
 
     func readVo2Max(query: NativeHealthDateRangeQuery) throws -> Promise<NativeVo2MaxSamplePage> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeVo2MaxSamplePage>.async {

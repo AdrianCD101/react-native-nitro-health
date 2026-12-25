@@ -4,12 +4,12 @@ import NitroModules
 extension HybridNitroHealth {
     func saveSleepSessions(sessions: [NativeSleepSessionInput]) throws -> Promise<NativeHealthWriteResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         return Promise<NativeHealthWriteResult>.async {
             guard let categoryType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-                throw permissionError("Health data type is not available on this device: sleep")
+                throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: sleep")
             }
 
             try self.requireWriteAuthorization(for: categoryType, label: "sleep")

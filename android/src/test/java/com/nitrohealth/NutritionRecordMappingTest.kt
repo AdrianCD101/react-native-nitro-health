@@ -39,7 +39,7 @@ class NutritionRecordMappingTest {
 
     @Test
     fun throwsForUnsupportedMealTypeValues() {
-        assertThrows(IllegalStateException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             nativeNutritionMealType(999)
         }
     }

@@ -4,7 +4,7 @@ Consumers call `NitroHealth` in `src/NitroHealth.ts`, a TypeScript facade over o
 
 1. **Identical rejection on both platforms.** JS validates inputs against Health Connect's ranges, so both platforms reject the same values (#35). Validating before HealthKit turns invalid combinations into catchable errors instead of HealthKit's uncatchable `NSInvalidArgumentException`, which crashes the app (#38).
 2. **Nitro limitations shape the transport types.** Generated C++ equality and collection conformance (mrousavy/nitro#1376, #1186) force some transport structs into flatter shapes than the public types; the facade maps them into tagged public unions.
-3. **Error mapping (planned).** Typed errors will need one JS choke point that turns native failure messages into error codes.
+3. **Error mapping.** The facade is the one place that turns native failure messages into error codes (ADR-0007).
 
 ## Considered Options
 

@@ -48,7 +48,7 @@ class DataOriginFilterTest {
 
     @Test
     fun bothPresentThrows() {
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             makeDataOriginFilter(
                 makeQuery(ownAppOnly = true, originIdentifiers = arrayOf("com.a.app"))
             ) { "com.own.app" }

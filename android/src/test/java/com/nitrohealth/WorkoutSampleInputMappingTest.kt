@@ -52,7 +52,7 @@ class WorkoutSampleInputMappingTest {
 
     @Test
     fun rejectsInvalidNativeInputs() {
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             toExerciseSessionRecord(
                 NativeWorkoutSampleInput(
                     startTimeMs = endTime.toEpochMilli().toDouble(),
@@ -63,7 +63,7 @@ class WorkoutSampleInputMappingTest {
                 )
             )
         }
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             toExerciseSessionRecord(
                 NativeWorkoutSampleInput(
                     startTimeMs = startTime.toEpochMilli().toDouble(),

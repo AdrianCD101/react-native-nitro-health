@@ -1,5 +1,5 @@
 import { describe, expect, it } from "react-native-harness";
-import { NitroHealth } from "react-native-nitro-health";
+import { HealthError, NitroHealth } from "react-native-nitro-health";
 import type { HealthRecordChildIdentity, HealthRecordIdentity } from "react-native-nitro-health";
 
 import {
@@ -77,14 +77,11 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    expect(outcome.error).toBeInstanceOf(Error);
-
-    if (!(outcome.error instanceof Error)) {
-      throw new Error("Expected the identity deletion to reject with an Error");
-    }
-    expect(outcome.error.message).toContain(
-      "No caller-owned health records matched the supplied identities",
-    );
+    expect(outcome.error).toBeInstanceOf(HealthError);
+    expect(outcome.error).toMatchObject({
+      code: "not-found",
+      message: "No caller-owned health records matched the supplied identities",
+    });
   });
 
   it("round-trips save, delete by record identity, and re-read for steps", async () => {

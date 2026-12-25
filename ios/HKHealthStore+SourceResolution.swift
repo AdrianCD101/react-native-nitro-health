@@ -23,7 +23,7 @@ extension HKHealthStore {
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKSourceQuery(sampleType: sampleType, samplePredicate: nil) { _, sources, error in
                 if let error = error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 

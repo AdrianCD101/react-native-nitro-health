@@ -41,6 +41,9 @@ internal fun toHealthConnectSleepStage(stage: String): Int {
         "asleepCore" -> SleepSessionRecord.STAGE_TYPE_LIGHT
         "asleepDeep" -> SleepSessionRecord.STAGE_TYPE_DEEP
         "asleepREM" -> SleepSessionRecord.STAGE_TYPE_REM
-        else -> throw IllegalArgumentException("Unsupported writable sleep stage: $stage")
+        else -> throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "Unsupported writable sleep stage: $stage"
+        )
     }
 }

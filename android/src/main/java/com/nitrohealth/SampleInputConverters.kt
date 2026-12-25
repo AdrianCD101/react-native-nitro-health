@@ -65,8 +65,11 @@ internal fun toStepsRecords(samples: Array<NativeStepSampleInput>): List<StepsRe
 
 internal fun toDistanceRecords(samples: Array<NativeDistanceSampleInput>): List<DistanceRecord> {
     return samples.mapIndexed { index, sample ->
-        require(sample.scope == NativeDistanceScope.WALKINGRUNNING) {
-            "samples[$index].scope must be walkingRunning"
+        if (sample.scope != NativeDistanceScope.WALKINGRUNNING) {
+            throw NitroHealthException(
+                NitroHealthErrorCode.INVALID_ARGUMENT,
+                "samples[$index].scope must be walkingRunning"
+            )
         }
         DistanceRecord(
             startTime = Instant.ofEpochMilli(sample.startTimeMs.toLong()),

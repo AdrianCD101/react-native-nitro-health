@@ -77,7 +77,7 @@ enum NutritionNutrients {
 
 func makeNutritionCorrelationType() throws -> HKCorrelationType {
     guard let correlationType = HKObjectType.correlationType(forIdentifier: .food) else {
-        throw permissionError("Health data type is not available on this device: nutrition")
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: nutrition")
     }
 
     return correlationType
@@ -85,7 +85,7 @@ func makeNutritionCorrelationType() throws -> HKCorrelationType {
 
 func makeNutritionQuantityType(_ descriptor: NutritionNutrientDescriptor) throws -> HKQuantityType {
     guard let quantityType = HKObjectType.quantityType(forIdentifier: descriptor.identifier) else {
-        throw permissionError("Health data type is not available on this device: nutrition")
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: nutrition")
     }
 
     return quantityType

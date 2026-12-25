@@ -354,8 +354,12 @@ describe("NitroHealth changes (native)", () => {
   it("rejects a malformed changes token", async () => {
     await requireVerifiedPermissions([{ accessType: "read", dataType: "steps" }]);
 
+    await expect(NitroHealth.getChanges("steps", "not-a-real-token")).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-changes-token",
+    });
     await expect(NitroHealth.getChanges("steps", "not-a-real-token")).rejects.toThrow(
-      /invalid changes token/i,
+      /^Invalid changes token[^\n]*$/,
     );
   });
 });

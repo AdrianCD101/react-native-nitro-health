@@ -1,3 +1,5 @@
+const { HealthError } = require("../lib/commonjs/HealthError");
+
 function createMockFunction(implementation) {
   if (typeof jest !== "undefined" && typeof jest.fn === "function") {
     return jest.fn(implementation);
@@ -36,7 +38,10 @@ const aggregateOnlyDataTypes = new Set(["basalEnergyBurned", "totalEnergyBurned"
 function validateDataTypes(values, label) {
   for (const [index, value] of values.entries()) {
     if (!healthDataTypes.has(value)) {
-      return new Error(`${label}[${index}]: unsupported health data type '${value}'`);
+      return new HealthError(
+        "unsupported",
+        `${label}[${index}]: unsupported health data type '${value}'`,
+      );
     }
   }
 
@@ -45,7 +50,7 @@ function validateDataTypes(values, label) {
 
 function validateChangeTrackedDataType(dataType) {
   if (!healthDataTypes.has(dataType)) {
-    return new Error(`Change tracking is not supported for '${dataType}'`);
+    return new HealthError("unsupported", `Change tracking is not supported for '${dataType}'`);
   }
 
   return undefined;
@@ -53,7 +58,7 @@ function validateChangeTrackedDataType(dataType) {
 
 function validatePermissions(permissions) {
   if (!Array.isArray(permissions) || permissions.length === 0) {
-    return new Error("At least one health permission is required");
+    return new HealthError("invalid-argument", "At least one health permission is required");
   }
 
   for (const [index, permission] of permissions.entries()) {
@@ -64,15 +69,22 @@ function validatePermissions(permissions) {
       (!healthDataTypes.has(permission.dataType) &&
         !aggregateOnlyDataTypes.has(permission.dataType))
     ) {
-      return new Error(`permissions[${index}]: a supported read or write permission is required`);
+      return new HealthError(
+        "invalid-argument",
+        `permissions[${index}]: a supported read or write permission is required`,
+      );
     }
 
     if (permission.accessType === "write" && permission.dataType === "heartRateVariability") {
-      return new Error(`permissions[${index}]: heartRateVariability is read-only`);
+      return new HealthError(
+        "unsupported",
+        `permissions[${index}]: heartRateVariability is read-only`,
+      );
     }
 
     if (permission.accessType === "write" && aggregateOnlyDataTypes.has(permission.dataType)) {
-      return new Error(
+      return new HealthError(
+        "unsupported",
         `permissions[${index}]: ${permission.dataType} is an aggregate-only read type`,
       );
     }
@@ -82,7 +94,9 @@ function validatePermissions(permissions) {
 }
 
 function validateNonEmpty(values, message) {
-  return !Array.isArray(values) || values.length === 0 ? new Error(message) : undefined;
+  return !Array.isArray(values) || values.length === 0
+    ? new HealthError("invalid-argument", message)
+    : undefined;
 }
 
 const permissionKey = (permission) => `${permission.accessType}:${permission.dataType}`;
@@ -318,7 +332,7 @@ function queryTimeMs(value, name) {
   const timeMs = typeof value?.getTime === "function" ? value.getTime() : Number.NaN;
 
   if (!Number.isFinite(timeMs)) {
-    throw new Error(`A valid ${name} is required`);
+    throw new HealthError("invalid-argument", `A valid ${name} is required`);
   }
 
   return timeMs;
@@ -329,7 +343,7 @@ function makeStatisticsRange(query) {
   const endMs = queryTimeMs(query.endDate, "endDate");
 
   if (startMs >= endMs) {
-    throw new Error("startDate must be before endDate");
+    throw new HealthError("invalid-argument", "startDate must be before endDate");
   }
 
   return { startMs, endMs };
@@ -337,31 +351,35 @@ function makeStatisticsRange(query) {
 
 function assertStatisticsBucket(bucket) {
   if (!statisticsBuckets.has(bucket)) {
-    throw new Error("bucket must be one of: hour, day, week, month");
+    throw new HealthError("invalid-argument", "bucket must be one of: hour, day, week, month");
   }
 }
 
 function makeStatisticsMetrics(dataType, metrics) {
   if (!Array.isArray(metrics) || metrics.length === 0) {
-    throw new Error("At least one metric is required");
+    throw new HealthError("invalid-argument", "At least one metric is required");
   }
 
   const unknownMetric = metrics.find((metric) => !statisticsMetrics.has(metric));
 
   if (unknownMetric !== undefined) {
-    throw new Error(`Unsupported statistics metric: ${unknownMetric}`);
+    throw new HealthError("unsupported", `Unsupported statistics metric: ${unknownMetric}`);
   }
 
   const supportedMetrics = statisticsMetricsByDataType[dataType] || [];
 
   if (supportedMetrics.length === 0) {
-    throw new Error(`readStatistics does not support the '${dataType}' data type`);
+    throw new HealthError(
+      "unsupported",
+      `readStatistics does not support the '${dataType}' data type`,
+    );
   }
 
   const unsupportedMetric = metrics.find((metric) => !supportedMetrics.includes(metric));
 
   if (unsupportedMetric !== undefined) {
-    throw new Error(
+    throw new HealthError(
+      "unsupported",
       `Metric '${unsupportedMetric}' is not supported for '${dataType}' (supported: ${supportedMetrics.join(", ")})`,
     );
   }
@@ -375,13 +393,17 @@ function resolveStatisticsTimeZone(timeZone) {
   }
 
   if (typeof timeZone !== "string" || timeZone.trim() === "") {
-    throw new Error("timeZone must be a non-empty IANA time-zone identifier");
+    throw new HealthError(
+      "invalid-argument",
+      "timeZone must be a non-empty IANA time-zone identifier",
+    );
   }
 
   try {
     Intl.DateTimeFormat("en-US", { timeZone }).resolvedOptions();
   } catch {
-    throw new Error(
+    throw new HealthError(
+      "invalid-argument",
       `readStatistics: timeZone is not a valid IANA time-zone identifier: ${timeZone}`,
     );
   }
@@ -640,7 +662,7 @@ function createNitroHealthMock(options = {}) {
 
   const rejectWhenUnavailable = (value) => {
     if (unavailableAvailability() !== undefined) {
-      return Promise.reject(new Error("Health data is not available"));
+      return Promise.reject(new HealthError("unavailable", "Health data is not available"));
     }
 
     return Promise.resolve(value);
@@ -740,7 +762,7 @@ function createNitroHealthMock(options = {}) {
     }
 
     if (unavailableAvailability() !== undefined) {
-      return Promise.reject(new Error("Health data is not available"));
+      return Promise.reject(new HealthError("unavailable", "Health data is not available"));
     }
 
     const storedRecordingMethods = samples.map((sample) =>
@@ -776,13 +798,16 @@ function createNitroHealthMock(options = {}) {
 
     if (Array.isArray(origins)) {
       if (origins.length === 0) {
-        throw new Error("origins must contain at least one identifier");
+        throw new HealthError("invalid-argument", "origins must contain at least one identifier");
       }
 
       return origins.includes(sample.origin.identifier);
     }
 
-    throw new Error("origins must be 'own-app' or an array of origin identifiers");
+    throw new HealthError(
+      "invalid-argument",
+      "origins must be 'own-app' or an array of origin identifiers",
+    );
   };
 
   const makeSamplePage = (dataType, query = {}) => {
@@ -845,7 +870,9 @@ function createNitroHealthMock(options = {}) {
     }),
     requestAdditionalAccess: createMockFunction((access) => {
       if (access !== "background-read" && access !== "history-read") {
-        return Promise.reject(new Error("access must be background-read or history-read"));
+        return Promise.reject(
+          new HealthError("invalid-argument", "access must be background-read or history-read"),
+        );
       }
 
       const availability = unavailableAvailability();
@@ -898,7 +925,12 @@ function createNitroHealthMock(options = {}) {
     }),
     configureBackgroundChanges: createMockFunction((configuration) => {
       if (!Array.isArray(configuration?.dataTypes) || configuration.dataTypes.length === 0) {
-        return Promise.reject(new Error("At least one background change data type is required"));
+        return Promise.reject(
+          new HealthError(
+            "invalid-argument",
+            "At least one background change data type is required",
+          ),
+        );
       }
 
       const validationError = validateDataTypes(configuration.dataTypes, "configuration.dataTypes");
@@ -925,7 +957,10 @@ function createNitroHealthMock(options = {}) {
     disableBackgroundChanges: createMockFunction((dataTypes) => {
       if (Array.isArray(dataTypes) && dataTypes.length === 0) {
         return Promise.reject(
-          new Error("dataTypes must be omitted or contain at least one health data type"),
+          new HealthError(
+            "invalid-argument",
+            "dataTypes must be omitted or contain at least one health data type",
+          ),
         );
       }
 
@@ -952,7 +987,10 @@ function createNitroHealthMock(options = {}) {
     }),
     subscribeToBackgroundChanges: createMockFunction((listener) => {
       if (typeof listener !== "function") {
-        throw new Error("A background change listener function is required");
+        throw new HealthError(
+          "invalid-argument",
+          "A background change listener function is required",
+        );
       }
 
       const availability = unavailableAvailability();
@@ -1118,7 +1156,9 @@ function createNitroHealthMock(options = {}) {
     saveNutrition: createMockFunction((samples) => saveSamples("nutrition", samples)),
     deleteRecordsByIds: createMockFunction((_dataType, records) => {
       if (records.length === 0) {
-        return Promise.reject(new Error("At least one record identity is required"));
+        return Promise.reject(
+          new HealthError("invalid-argument", "At least one record identity is required"),
+        );
       }
 
       return rejectWhenUnavailable({
@@ -1155,6 +1195,7 @@ function resetNitroHealthMock(options = {}) {
 }
 
 module.exports = {
+  HealthError,
   NitroHealth,
   createNitroHealthMock,
   resetNitroHealthMock,

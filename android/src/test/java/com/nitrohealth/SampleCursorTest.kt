@@ -58,11 +58,12 @@ class SampleCursorTest {
 
     @Test
     fun decodeRejectsGarbageString() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor("not base64!!", "steps", makeQuery())
         }
 
-        assertEquals("Invalid cursor: not a cursor produced by a previous read", error.message)
+        assertEquals(NitroHealthErrorCode.INVALID_CURSOR, error.code)
+        assertEquals("Invalid cursor: not a cursor produced by a previous read", error.detail)
     }
 
     @Test
@@ -70,14 +71,14 @@ class SampleCursorTest {
         val cursor = Base64.getUrlEncoder().withoutPadding()
             .encodeToString("just some text".toByteArray(Charsets.UTF_8))
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery())
         }
 
         assertEquals(
             "Invalid cursor: not an Android cursor for 'steps' reads" +
                 " (cursors cannot be reused across platforms)",
-            error.message
+            error.detail
         )
     }
 
@@ -89,14 +90,14 @@ class SampleCursorTest {
         val cursor = Base64.getUrlEncoder().withoutPadding()
             .encodeToString(iosPayload.toByteArray(Charsets.UTF_8))
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery())
         }
 
         assertEquals(
             "Invalid cursor: not an Android cursor for 'steps' reads" +
                 " (cursors cannot be reused across platforms)",
-            error.message
+            error.detail
         )
     }
 
@@ -108,7 +109,7 @@ class SampleCursorTest {
         val cursor = Base64.getUrlEncoder().withoutPadding()
             .encodeToString("v1|android|steps|asc|1000|2000|token".toByteArray(Charsets.UTF_8))
 
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery())
         }
     }
@@ -118,11 +119,11 @@ class SampleCursorTest {
         val cursor = Base64.getUrlEncoder().withoutPadding()
             .encodeToString("v3|android|steps|asc|1000|2000||token".toByteArray(Charsets.UTF_8))
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery())
         }
 
-        assertEquals("Invalid cursor: unsupported cursor version \"v3\"", error.message)
+        assertEquals("Invalid cursor: unsupported cursor version \"v3\"", error.detail)
     }
 
     @Test
@@ -130,14 +131,14 @@ class SampleCursorTest {
         val cursor = Base64.getUrlEncoder().withoutPadding()
             .encodeToString("v2|ios|steps|asc|1000|2000||token".toByteArray(Charsets.UTF_8))
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery())
         }
 
         assertEquals(
             "Invalid cursor: cursor was created on platform \"ios\" and cannot be" +
                 " used for Android reads",
-            error.message
+            error.detail
         )
     }
 
@@ -146,24 +147,24 @@ class SampleCursorTest {
         val query = makeQuery()
         val cursor = encodeSampleCursor("steps", query, "hc-token-123")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "heartRate", query)
         }
 
-        assertEquals("Invalid cursor: expected a cursor for 'heartRate' reads", error.message)
+        assertEquals("Invalid cursor: expected a cursor for 'heartRate' reads", error.detail)
     }
 
     @Test
     fun decodeRejectsAscendingMismatch() {
         val cursor = encodeSampleCursor("steps", makeQuery(), "hc-token-123")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery(ascending = false))
         }
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same ascending option that produced it",
-            error.message
+            error.detail
         )
     }
 
@@ -171,13 +172,13 @@ class SampleCursorTest {
     fun decodeRejectsStartTimeMismatch() {
         val cursor = encodeSampleCursor("steps", makeQuery(), "hc-token-123")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery(startTimeMs = 999.0))
         }
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same date range that produced it",
-            error.message
+            error.detail
         )
     }
 
@@ -185,13 +186,13 @@ class SampleCursorTest {
     fun decodeRejectsEndTimeMismatch() {
         val cursor = encodeSampleCursor("steps", makeQuery(), "hc-token-123")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery(endTimeMs = 2_001.0))
         }
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same date range that produced it",
-            error.message
+            error.detail
         )
     }
 
@@ -225,13 +226,13 @@ class SampleCursorTest {
     fun decodeRejectsUnfilteredCursorForFilteredQuery() {
         val cursor = encodeSampleCursor("steps", makeQuery(), "hc-token-123")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery(ownAppOnly = true))
         }
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same origins filter that produced it",
-            error.message
+            error.detail
         )
     }
 
@@ -243,13 +244,13 @@ class SampleCursorTest {
             "hc-token-123"
         )
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(cursor, "steps", makeQuery())
         }
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same origins filter that produced it",
-            error.message
+            error.detail
         )
     }
 
@@ -257,7 +258,7 @@ class SampleCursorTest {
     fun decodeRejectsOwnAppCursorForIdentifiersQuery() {
         val cursor = encodeSampleCursor("steps", makeQuery(ownAppOnly = true), "hc-token-123")
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(
                 cursor,
                 "steps",
@@ -267,7 +268,7 @@ class SampleCursorTest {
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same origins filter that produced it",
-            error.message
+            error.detail
         )
     }
 
@@ -279,7 +280,7 @@ class SampleCursorTest {
             "hc-token-123"
         )
 
-        val error = assertThrows(IllegalArgumentException::class.java) {
+        val error = assertThrows(NitroHealthException::class.java) {
             decodeSampleCursor(
                 cursor,
                 "steps",
@@ -289,7 +290,7 @@ class SampleCursorTest {
 
         assertEquals(
             "Invalid cursor: cursor must be used with the same origins filter that produced it",
-            error.message
+            error.detail
         )
     }
 }

@@ -50,7 +50,8 @@ internal class PermissionRequestCoordinator(
                     request.started.await()
                 }
                 if (started == null) {
-                    throw IllegalStateException(
+                    throw NitroHealthException(
+                        NitroHealthErrorCode.NOT_IN_FOREGROUND,
                         "Health Connect permission prompt did not start; ensure the app is in the foreground"
                     )
                 }

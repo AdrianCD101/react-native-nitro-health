@@ -16,7 +16,7 @@ private let healthChangesPageLimit = 1000
 extension HybridNitroHealth {
     func createChangesToken(dataType: String) throws -> Promise<String> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let sampleType = try makeHealthKitSampleType(dataType: dataType)
@@ -43,7 +43,7 @@ extension HybridNitroHealth {
 
     func getChanges(dataType: String, changesToken: String) throws -> Promise<NativeHealthChangesResult> {
         if !HKHealthStore.isHealthDataAvailable() {
-            throw permissionError("Health data is not available")
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
         }
 
         let sampleType = try makeHealthKitSampleType(dataType: dataType)
@@ -87,15 +87,14 @@ extension HybridNitroHealth {
                 limit: healthChangesPageLimit
             ) { _, samples, deletedObjects, nextAnchor, error in
                 if let error = error {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: NitroHealthError.fromHealthKit(error))
                     return
                 }
 
                 guard let nextAnchor = nextAnchor else {
-                    continuation.resume(throwing: NSError(
-                        domain: "NitroHealth",
-                        code: 4,
-                        userInfo: [NSLocalizedDescriptionKey: "HealthKit returned no changes anchor for \(sampleType.identifier)"]
+                    continuation.resume(throwing: NitroHealthError(
+                        code: .platformError,
+                        message: "HealthKit returned no changes anchor for \(sampleType.identifier)"
                     ))
                     return
                 }
@@ -134,7 +133,7 @@ extension HybridNitroHealth {
             }
 
             return anchor
-        } catch let error as NSError where error.domain == "NitroHealth" && error.code == 3 {
+        } catch let error as NitroHealthError {
             throw error
         } catch {
             throw invalidChangesTokenError(
@@ -335,7 +334,7 @@ extension HybridNitroHealth {
                 nutritionSamples: [try correlation.nativeNutritionSample()]
             )
         default:
-            throw permissionError("Unsupported health data type: \(dataType)")
+            throw NitroHealthError(code: .unsupported, message: "Unsupported health data type: \(dataType)")
         }
     }
 
@@ -355,13 +354,10 @@ extension HybridNitroHealth {
         sample: HKSample,
         dataType: String,
         expectedType: String
-    ) -> NSError {
-        return NSError(
-            domain: "NitroHealth",
-            code: 4,
-            userInfo: [
-                NSLocalizedDescriptionKey: "Unable to map \(dataType) HealthKit change \(sample.uuid.uuidString): expected \(expectedType), received \(String(describing: type(of: sample)))",
-            ]
+    ) -> NitroHealthError {
+        return NitroHealthError(
+            code: .platformError,
+            message: "Unable to map \(dataType) HealthKit change \(sample.uuid.uuidString): expected \(expectedType), received \(String(describing: type(of: sample)))"
         )
     }
 

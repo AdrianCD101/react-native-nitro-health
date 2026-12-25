@@ -12,18 +12,23 @@ package com.nitrohealth
  */
 internal fun ensureDeletableRecordIds(recordIds: Array<String>): List<String> {
     if (recordIds.isEmpty()) {
-        throw IllegalArgumentException("At least one record id is required")
+        throw NitroHealthException(
+            NitroHealthErrorCode.INVALID_ARGUMENT,
+            "At least one record id is required"
+        )
     }
 
     return recordIds.mapIndexed { index, recordId ->
         if (recordId.isBlank()) {
-            throw IllegalArgumentException(
+            throw NitroHealthException(
+                NitroHealthErrorCode.INVALID_ARGUMENT,
                 "recordIds[$index]: a non-empty record id string is required"
             )
         }
 
         if (recordId.contains('#')) {
-            throw IllegalArgumentException(
+            throw NitroHealthException(
+                NitroHealthErrorCode.INVALID_ARGUMENT,
                 "recordIds[$index]: synthetic child ids (record id + '#index') cannot be deleted;" +
                     " pass the parent record id instead"
             )

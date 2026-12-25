@@ -1,4 +1,5 @@
 import type { HealthStatisticsDataType } from "../HealthDataType";
+import { HealthError } from "../HealthError";
 import type { HealthStatistics } from "../HealthStatistics";
 import type { HealthStatisticsByDataType } from "../HealthStatisticsByDataType";
 import type { HeartRateStatistics } from "../HeartRateStatistics";
@@ -21,7 +22,7 @@ export function makeHealthStatistics<T extends HealthStatisticsDataType>(
   statistics: NativeHealthStatistics,
 ): HealthStatisticsByDataType<T> {
   if (statistics.timeZone === undefined) {
-    throw new Error("Native statistics are missing timeZone");
+    throw new HealthError("internal", "Native statistics are missing timeZone");
   }
 
   const result: HealthStatistics = {
@@ -37,7 +38,7 @@ export function makeHealthStatistics<T extends HealthStatisticsDataType>(
 
   if (dataType === "distance") {
     if (statistics.scope === undefined) {
-      throw new Error("Native distance statistics are missing scope");
+      throw new HealthError("internal", "Native distance statistics are missing scope");
     }
 
     // SAFETY: distance is the only data type whose statistics contract adds scope.
@@ -48,7 +49,10 @@ export function makeHealthStatistics<T extends HealthStatisticsDataType>(
   }
 
   if (statistics.scope !== undefined) {
-    throw new Error(`Native '${dataType}' statistics unexpectedly contain distance scope`);
+    throw new HealthError(
+      "internal",
+      `Native '${dataType}' statistics unexpectedly contain distance scope`,
+    );
   }
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- all non-distance statistics contracts are represented by the validated base result.

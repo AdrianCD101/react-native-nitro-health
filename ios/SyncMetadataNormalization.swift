@@ -17,11 +17,10 @@ struct NormalizedSyncMetadata: Equatable {
     let version: Int64
 }
 
-private func invalidSyncMetadataError(_ detail: String) -> NSError {
-    return NSError(
-        domain: "NitroHealth",
-        code: 4,
-        userInfo: [NSLocalizedDescriptionKey: "Invalid sync metadata: \(detail)"]
+private func invalidSyncMetadataError(_ detail: String) -> NitroHealthError {
+    return NitroHealthError(
+        code: .invalidArgument,
+        message: "Invalid sync metadata: \(detail)"
     )
 }
 

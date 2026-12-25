@@ -78,6 +78,6 @@ func makeSleepCategorySamples(
     }
 }
 
-private func sleepSessionInputError(_ message: String) -> NSError {
-    return NSError(domain: "NitroHealth", code: 2, userInfo: [NSLocalizedDescriptionKey: message])
+private func sleepSessionInputError(_ message: String) -> NitroHealthError {
+    return NitroHealthError(code: .invalidArgument, message: message)
 }

@@ -1,5 +1,6 @@
 import type { HealthStatisticsDataType } from "../HealthDataType";
 import type { HealthDateRangeQuery } from "../HealthDateRangeQuery";
+import { HealthError } from "../HealthError";
 import type { HealthStatisticsQuery } from "../HealthStatisticsQuery";
 import type { HealthTimeRangeQuery } from "../HealthTimeRangeQuery";
 import type { NativeHealthDateRangeQuery } from "../NativeHealthDateRangeQuery";
@@ -33,12 +34,12 @@ const MAX_QUERY_LIMIT = 2_147_483_647;
 // list must never silently widen a scoped read.
 function canonicalizeOriginIdentifiers(identifiers: ReadonlyArray<string>): Array<string> {
   if (identifiers.length === 0) {
-    throw new Error("origins must contain at least one identifier");
+    throw new HealthError("invalid-argument", "origins must contain at least one identifier");
   }
 
   for (const identifier of identifiers) {
     if (typeof identifier !== "string" || identifier.trim() === "") {
-      throw new Error("origins identifiers must be non-empty strings");
+      throw new HealthError("invalid-argument", "origins identifiers must be non-empty strings");
     }
   }
 
@@ -50,11 +51,14 @@ export function makeNativeSampleQuery(query: HealthDateRangeQuery): NativeHealth
   const limit = query.limit ?? 1000;
 
   if (!Number.isInteger(limit) || limit <= 0 || limit > MAX_QUERY_LIMIT) {
-    throw new Error(`limit must be a positive integer no greater than ${MAX_QUERY_LIMIT}`);
+    throw new HealthError(
+      "invalid-argument",
+      `limit must be a positive integer no greater than ${MAX_QUERY_LIMIT}`,
+    );
   }
 
   if (query.cursor !== undefined && (typeof query.cursor !== "string" || query.cursor === "")) {
-    throw new Error("cursor must be a non-empty string");
+    throw new HealthError("invalid-cursor", "cursor must be a non-empty string");
   }
 
   const nativeQuery: NativeHealthDateRangeQuery = {
@@ -71,7 +75,10 @@ export function makeNativeSampleQuery(query: HealthDateRangeQuery): NativeHealth
     } else if (Array.isArray(query.origins)) {
       nativeQuery.originIdentifiers = canonicalizeOriginIdentifiers(query.origins);
     } else {
-      throw new Error("origins must be 'own-app' or an array of origin identifiers");
+      throw new HealthError(
+        "invalid-argument",
+        "origins must be 'own-app' or an array of origin identifiers",
+      );
     }
   }
 
@@ -143,30 +150,34 @@ export function makeNativeStatisticsQuery(
   const { startTimeMs, endTimeMs } = makeTimeRange(query);
 
   if (!STATISTICS_BUCKETS.has(query.bucket)) {
-    throw new Error("bucket must be one of: hour, day, week, month");
+    throw new HealthError("invalid-argument", "bucket must be one of: hour, day, week, month");
   }
 
   if (query.metrics.length === 0) {
-    throw new Error("At least one metric is required");
+    throw new HealthError("invalid-argument", "At least one metric is required");
   }
 
   const metrics = Array.from(new Set(query.metrics));
 
   for (const metric of metrics) {
     if (!STATISTICS_METRICS.has(metric)) {
-      throw new Error(`Unsupported statistics metric: ${metric}`);
+      throw new HealthError("unsupported", `Unsupported statistics metric: ${metric}`);
     }
   }
 
   const supportedMetrics = [...STATISTICS_METRICS_BY_DATA_TYPE[dataType]];
 
   if (supportedMetrics.length === 0) {
-    throw new Error(`readStatistics does not support the '${dataType}' data type`);
+    throw new HealthError(
+      "unsupported",
+      `readStatistics does not support the '${dataType}' data type`,
+    );
   }
 
   for (const metric of metrics) {
     if (!supportedMetrics.includes(metric)) {
-      throw new Error(
+      throw new HealthError(
+        "unsupported",
         `Metric '${metric}' is not supported for '${dataType}' (supported: ${supportedMetrics.join(", ")})`,
       );
     }
@@ -181,7 +192,10 @@ export function makeNativeStatisticsQuery(
 
   if (query.timeZone !== undefined) {
     if (typeof query.timeZone !== "string" || query.timeZone.trim() === "") {
-      throw new Error("timeZone must be a non-empty IANA time-zone identifier");
+      throw new HealthError(
+        "invalid-argument",
+        "timeZone must be a non-empty IANA time-zone identifier",
+      );
     }
 
     nativeQuery.timeZone = query.timeZone;

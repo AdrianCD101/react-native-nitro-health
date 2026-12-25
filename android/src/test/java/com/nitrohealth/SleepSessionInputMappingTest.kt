@@ -122,7 +122,7 @@ class SleepSessionInputMappingTest {
 
     @Test
     fun rejectsInvalidTimeZoneAndStage() {
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             toSleepSessionRecords(
                 arrayOf(
                     NativeSleepSessionInput(
@@ -137,11 +137,11 @@ class SleepSessionInputMappingTest {
             )
         }
 
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             toHealthConnectSleepStage("outOfBed")
         }
 
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(NitroHealthException::class.java) {
             toSleepSessionRecords(
                 arrayOf(
                     NativeSleepSessionInput(

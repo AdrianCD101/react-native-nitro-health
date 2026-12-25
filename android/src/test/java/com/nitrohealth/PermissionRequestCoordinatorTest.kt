@@ -62,8 +62,9 @@ class PermissionRequestCoordinatorTest {
                 }
             )
             fail("Expected requestPermissions to time out when activity never starts")
-        } catch (error: IllegalStateException) {
-            assertTrue(error.message.orEmpty().contains("did not start"))
+        } catch (error: NitroHealthException) {
+            assertEquals(NitroHealthErrorCode.NOT_IN_FOREGROUND, error.code)
+            assertTrue(error.detail.contains("did not start"))
         }
 
         assertFalse(coordinator.markStarted(droppedRequestId))

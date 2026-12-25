@@ -253,7 +253,7 @@ class StatisticsBucketUtilsTest {
         assertTrue(healthDataTypeDescriptorFor("basalBodyTemperature").statisticsMetrics.isEmpty())
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test(expected = NitroHealthException::class)
     fun descriptorThrowsForUnknownDataType() {
         healthDataTypeDescriptorFor("unknown")
     }
