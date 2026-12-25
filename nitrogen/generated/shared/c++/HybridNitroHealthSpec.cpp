@@ -75,6 +75,7 @@ namespace margelo::nitro::nitrohealth {
       prototype.registerHybridMethod("saveWorkout", &HybridNitroHealthSpec::saveWorkout);
       prototype.registerHybridMethod("saveNutrition", &HybridNitroHealthSpec::saveNutrition);
       prototype.registerHybridMethod("deleteRecordsByIds", &HybridNitroHealthSpec::deleteRecordsByIds);
+      prototype.registerHybridMethod("deleteRecordsBySyncIds", &HybridNitroHealthSpec::deleteRecordsBySyncIds);
       prototype.registerHybridMethod("deleteRecordsByTimeRange", &HybridNitroHealthSpec::deleteRecordsByTimeRange);
       prototype.registerHybridMethod("getPermissionStatuses", &HybridNitroHealthSpec::getPermissionStatuses);
       prototype.registerHybridMethod("requestAuthorization", &HybridNitroHealthSpec::requestAuthorization);

@@ -1708,6 +1708,31 @@ namespace margelo::nitro::nitrohealth {
       return __promise;
     }();
   }
+  std::shared_ptr<Promise<NativeHealthDeleteResult>> JHybridNitroHealthSpec::deleteRecordsBySyncIds(const std::string& dataType, const std::vector<std::string>& syncIds) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* dataType */, jni::alias_ref<jni::JArrayClass<jni::JString>> /* syncIds */)>("deleteRecordsBySyncIds");
+    auto __result = method(_javaPart, jni::make_jstring(dataType), [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(syncIds));
+    return [&]() {
+      auto __promise = Promise<NativeHealthDeleteResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeHealthDeleteResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
   std::shared_ptr<Promise<NativeHealthDeleteResult>> JHybridNitroHealthSpec::deleteRecordsByTimeRange(const std::string& dataType, const NativeHealthTimeRangeQuery& query) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* dataType */, jni::alias_ref<JNativeHealthTimeRangeQuery> /* query */)>("deleteRecordsByTimeRange");
     auto __result = method(_javaPart, jni::make_jstring(dataType), JNativeHealthTimeRangeQuery::fromCpp(query));

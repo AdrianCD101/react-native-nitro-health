@@ -56,6 +56,14 @@ extension HybridNitroHealth {
         }
     }
 
+    // TODO(#163): implement once Health Connect's behavior for unknown sync IDs is known.
+    func deleteRecordsBySyncIds(
+        dataType: String,
+        syncIds: [String]
+    ) throws -> Promise<NativeHealthDeleteResult> {
+        throw NitroHealthError(code: .unsupported, message: "Deleting by sync ID is not implemented yet")
+    }
+
     func deleteRecordsByTimeRange(
         dataType: String,
         query: NativeHealthTimeRangeQuery

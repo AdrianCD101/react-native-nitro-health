@@ -170,6 +170,10 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   saveWorkout(workout: NativeWorkoutSampleInput): Promise<NativeHealthWriteResult>;
   saveNutrition(samples: Array<NativeNutritionSampleInput>): Promise<NativeHealthWriteResult>;
   deleteRecordsByIds(dataType: string, recordIds: Array<string>): Promise<NativeHealthDeleteResult>;
+  deleteRecordsBySyncIds(
+    dataType: string,
+    syncIds: Array<string>,
+  ): Promise<NativeHealthDeleteResult>;
   deleteRecordsByTimeRange(
     dataType: string,
     query: NativeHealthTimeRangeQuery,

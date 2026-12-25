@@ -73,6 +73,7 @@ public protocol HybridNitroHealthSpec_protocol: HybridObject {
   func saveWorkout(workout: NativeWorkoutSampleInput) throws -> Promise<NativeHealthWriteResult>
   func saveNutrition(samples: [NativeNutritionSampleInput]) throws -> Promise<NativeHealthWriteResult>
   func deleteRecordsByIds(dataType: String, recordIds: [String]) throws -> Promise<NativeHealthDeleteResult>
+  func deleteRecordsBySyncIds(dataType: String, syncIds: [String]) throws -> Promise<NativeHealthDeleteResult>
   func deleteRecordsByTimeRange(dataType: String, query: NativeHealthTimeRangeQuery) throws -> Promise<NativeHealthDeleteResult>
   func getPermissionStatuses(permissions: [NativeHealthPermission]) throws -> Promise<NativeHealthPermissionStatusResult>
   func requestAuthorization(permissions: [NativeHealthPermission]) throws -> Promise<NativeHealthAuthorizationResult>
