@@ -34,6 +34,7 @@ export const mockNitroHealth = {
   acknowledgeBackgroundChange: mockNativeMethod<NitroHealthSpec["acknowledgeBackgroundChange"]>(),
   createChangesToken: mockNativeMethod<NitroHealthSpec["createChangesToken"]>(),
   getChanges: mockNativeMethod<NitroHealthSpec["getChanges"]>(),
+  getDays: mockNativeMethod<NitroHealthSpec["getDays"]>(),
   readSteps: mockNativeMethod<NitroHealthSpec["readSteps"]>(),
   readDistance: mockNativeMethod<NitroHealthSpec["readDistance"]>(),
   readActiveEnergyBurned: mockNativeMethod<NitroHealthSpec["readActiveEnergyBurned"]>(),

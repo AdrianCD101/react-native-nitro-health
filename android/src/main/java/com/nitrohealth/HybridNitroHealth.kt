@@ -75,6 +75,7 @@ import com.margelo.nitro.nitrohealth.NativeHealthCapabilities
 import com.margelo.nitro.nitrohealth.NativeHealthChangesResult
 import com.margelo.nitro.nitrohealth.NativeHealthDateRangeQuery
 import com.margelo.nitro.nitrohealth.NativeHealthDataOrigin
+import com.margelo.nitro.nitrohealth.NativeHealthDaysResult
 import com.margelo.nitro.nitrohealth.NativeHealthDeleteResult
 import com.margelo.nitro.nitrohealth.NativeHealthPermission
 import com.margelo.nitro.nitrohealth.NativeHealthPermissionStatusResult
@@ -397,6 +398,19 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                     tokenExpired = false
                 )
             }
+        }
+    }
+
+    override fun getDays(
+        ranges: Array<NativeHealthTimeRangeQuery>,
+        timeZone: String?
+    ): Promise<NativeHealthDaysResult> {
+        return Promise.async {
+            val zoneId = resolveIanaZoneId(timeZone, "getChangedDays")
+            NativeHealthDaysResult(
+                days = makeNativeHealthDays(ranges, zoneId),
+                timeZone = zoneId.id
+            )
         }
     }
 

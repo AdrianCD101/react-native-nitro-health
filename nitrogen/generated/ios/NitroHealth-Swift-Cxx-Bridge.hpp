@@ -114,6 +114,10 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthCapabilities; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthChange; }
 // Forward declaration of `NativeHealthChangesResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChangesResult; }
+// Forward declaration of `NativeHealthDay` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDay; }
+// Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
 // Forward declaration of `NativeHealthDeleteStatus` to properly resolve imports.
@@ -140,6 +144,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthSampleMetadata; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthStatistics; }
 // Forward declaration of `NativeHealthSyncMetadata` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthSyncMetadata; }
+// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
 // Forward declaration of `NativeHealthWriteMetadata` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthWriteMetadata; }
 // Forward declaration of `NativeHealthWriteProvenance` to properly resolve imports.
@@ -309,6 +315,8 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeHealthCapabilities.hpp"
 #include "NativeHealthChange.hpp"
 #include "NativeHealthChangesResult.hpp"
+#include "NativeHealthDay.hpp"
+#include "NativeHealthDaysResult.hpp"
 #include "NativeHealthDeleteResult.hpp"
 #include "NativeHealthDeleteStatus.hpp"
 #include "NativeHealthDeviceType.hpp"
@@ -322,6 +330,7 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeHealthSampleMetadata.hpp"
 #include "NativeHealthStatistics.hpp"
 #include "NativeHealthSyncMetadata.hpp"
+#include "NativeHealthTimeRangeQuery.hpp"
 #include "NativeHealthWriteMetadata.hpp"
 #include "NativeHealthWriteProvenance.hpp"
 #include "NativeHealthWriteResult.hpp"
@@ -1649,6 +1658,62 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   Func_void_NativeHealthChangesResult create_Func_void_NativeHealthChangesResult(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_NativeHealthChangesResult_Wrapper wrap_Func_void_NativeHealthChangesResult(Func_void_NativeHealthChangesResult value) noexcept {
     return Func_void_NativeHealthChangesResult_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<NativeHealthDay>
+  /**
+   * Specialized version of `std::vector<NativeHealthDay>`.
+   */
+  using std__vector_NativeHealthDay_ = std::vector<NativeHealthDay>;
+  inline std::vector<NativeHealthDay> create_std__vector_NativeHealthDay_(size_t size) noexcept {
+    std::vector<NativeHealthDay> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<NativeHealthDaysResult>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeHealthDaysResult>>`.
+   */
+  using std__shared_ptr_Promise_NativeHealthDaysResult__ = std::shared_ptr<Promise<NativeHealthDaysResult>>;
+  inline std::shared_ptr<Promise<NativeHealthDaysResult>> create_std__shared_ptr_Promise_NativeHealthDaysResult__() noexcept {
+    return Promise<NativeHealthDaysResult>::create();
+  }
+  inline PromiseHolder<NativeHealthDaysResult> wrap_std__shared_ptr_Promise_NativeHealthDaysResult__(std::shared_ptr<Promise<NativeHealthDaysResult>> promise) noexcept {
+    return PromiseHolder<NativeHealthDaysResult>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeHealthDaysResult& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeHealthDaysResult&)>`.
+   */
+  using Func_void_NativeHealthDaysResult = std::function<void(const NativeHealthDaysResult& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeHealthDaysResult& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeHealthDaysResult_Wrapper final {
+  public:
+    explicit Func_void_NativeHealthDaysResult_Wrapper(std::function<void(const NativeHealthDaysResult& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeHealthDaysResult& /* result */)>>(std::move(func))) {}
+    inline void call(NativeHealthDaysResult result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeHealthDaysResult& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeHealthDaysResult create_Func_void_NativeHealthDaysResult(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeHealthDaysResult_Wrapper wrap_Func_void_NativeHealthDaysResult(Func_void_NativeHealthDaysResult value) noexcept {
+    return Func_void_NativeHealthDaysResult_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<NativeHealthTimeRangeQuery>
+  /**
+   * Specialized version of `std::vector<NativeHealthTimeRangeQuery>`.
+   */
+  using std__vector_NativeHealthTimeRangeQuery_ = std::vector<NativeHealthTimeRangeQuery>;
+  inline std::vector<NativeHealthTimeRangeQuery> create_std__vector_NativeHealthTimeRangeQuery_(size_t size) noexcept {
+    std::vector<NativeHealthTimeRangeQuery> vector;
+    vector.reserve(size);
+    return vector;
   }
   
   // pragma MARK: std::shared_ptr<Promise<NativeStepSamplePage>>
@@ -3072,6 +3137,15 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeHealthChangesResult___ create_Result_std__shared_ptr_Promise_NativeHealthChangesResult___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeHealthChangesResult>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeHealthDaysResult>>>
+  using Result_std__shared_ptr_Promise_NativeHealthDaysResult___ = Result<std::shared_ptr<Promise<NativeHealthDaysResult>>>;
+  inline Result_std__shared_ptr_Promise_NativeHealthDaysResult___ create_Result_std__shared_ptr_Promise_NativeHealthDaysResult___(const std::shared_ptr<Promise<NativeHealthDaysResult>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeHealthDaysResult>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeHealthDaysResult___ create_Result_std__shared_ptr_Promise_NativeHealthDaysResult___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeHealthDaysResult>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativeStepSamplePage>>>

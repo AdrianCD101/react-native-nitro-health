@@ -94,6 +94,14 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const NativeHealthDaysResult& /* result */)>
+  Func_void_NativeHealthDaysResult create_Func_void_NativeHealthDaysResult(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroHealth::Func_void_NativeHealthDaysResult::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeHealthDaysResult& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
   // pragma MARK: std::function<void(const NativeStepSamplePage& /* result */)>
   Func_void_NativeStepSamplePage create_Func_void_NativeStepSamplePage(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroHealth::Func_void_NativeStepSamplePage::fromUnsafe(swiftClosureWrapper);

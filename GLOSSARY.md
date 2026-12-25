@@ -102,6 +102,10 @@ _Avoid_: aggregation, totals
 One time window in a **Statistics** result. A missing **Bucket** means no data, never zero.
 _Avoid_: interval, period
 
+**Day**:
+One calendar day in a time zone, from its first instant to the next day's. A clock change makes it shorter or longer than 24 hours.
+_Avoid_: date, 24-hour period
+
 **Statistics-only data type**:
 A data type that exists only as **Statistics**, with no **Samples** of its own (basal and total energy, nutrient totals).
 _Avoid_: aggregate-only, derived type

@@ -351,6 +351,59 @@ describe("NitroHealth changes (native)", () => {
     }
   });
 
+  it("returns changed days that match the daily statistics buckets", async () => {
+    await requireVerifiedPermissions([
+      { accessType: "read", dataType: "steps" },
+      { accessType: "write", dataType: "steps" },
+    ]);
+
+    // New York's clocks went forward on this day, so it is 23 hours long.
+    const timeZone = "America/New_York";
+    const interval = {
+      startDate: new Date("2003-04-06T16:00:00.000Z"),
+      endDate: new Date("2003-04-06T16:30:00.000Z"),
+    };
+    const day = {
+      startDate: new Date("2003-04-06T05:00:00.000Z"),
+      endDate: new Date("2003-04-07T04:00:00.000Z"),
+    };
+    const baselineToken = await NitroHealth.createChangesToken("steps");
+
+    try {
+      await NitroHealth.saveSteps([{ ...interval, count: 4321 }]);
+      const { changes } = await drainStepChanges(baselineToken);
+      const saved = changes.filter(
+        (change) =>
+          change.type === "upsert" && change.samples.some((sample) => sample.count === 4321),
+      );
+      expect(saved).toHaveLength(1);
+
+      await expect(NitroHealth.getChangedDays(saved, { timeZone })).resolves.toEqual({
+        days: [{ date: "2003-04-06", ...day }],
+        hasUndatedChanges: false,
+        timeZone,
+      });
+
+      const buckets = await NitroHealth.readStatistics("steps", {
+        ...day,
+        bucket: "day",
+        metrics: ["sum"],
+        timeZone,
+      });
+      expect(buckets).toHaveLength(1);
+      expect(buckets[0]).toMatchObject(day);
+    } finally {
+      await NitroHealth.deleteRecordsByTimeRange("steps", interval);
+    }
+  });
+
+  it("rejects an unknown time zone for changed days", async () => {
+    await expect(NitroHealth.getChangedDays([], { timeZone: "Not/A_Zone" })).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-argument",
+    });
+  });
+
   it("rejects a malformed changes token", async () => {
     await requireVerifiedPermissions([{ accessType: "read", dataType: "steps" }]);
 

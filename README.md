@@ -947,6 +947,37 @@ Process changes in returned order, but do not treat that order as a cross-platfo
 
 Tokens are opaque, platform-specific, data-type-specific, and device/store-specific. Never parse, modify, or transfer them. Health Connect tokens expire after approximately 30 days and then return `{ tokenExpired: true }`; create a new token before rebuilding the snapshot. HealthKit does not expose token expiration, though native query failures can still reject. The first iOS token creation drains existing anchored-query history internally to establish a current checkpoint and can take longer on a large store.
 
+### Changed Days
+
+If your app stores daily totals instead of samples, `getChangedDays()` tells you which days to read again:
+
+```ts
+const timeZone = "America/New_York";
+const { days, hasUndatedChanges } = await NitroHealth.getChangedDays(result.changes, { timeZone });
+
+if (hasUndatedChanges) {
+  await refreshEveryTrackedDay();
+} else {
+  for (const { date, startDate, endDate } of days) {
+    const [total] = await NitroHealth.readStatistics("steps", {
+      startDate,
+      endDate,
+      bucket: "day",
+      metrics: ["sum"],
+      timeZone,
+    });
+
+    await saveDailySteps(date, total?.sum ?? 0);
+  }
+}
+```
+
+- **`days`** lists each day a created or updated sample touches, once and in order. `date` is `YYYY-MM-DD`, and `startDate` and `endDate` follow clock changes. A sample that ends at midnight doesn't touch the next day.
+- **`hasUndatedChanges`** is `true` when a record was deleted, or updated to have no samples, because those changes carry no dates. Handle `{ tokenExpired: true }` the same way: re-read every day you track.
+- **Edits that move a record to another day:** on iOS an edit arrives as a deletion plus an upsert, so `hasUndatedChanges` covers the old day. On Android it arrives as a plain update with only the new dates, and nothing marks the old day. Re-read recent days from time to time to pick those up.
+
+### Physical And Logical Identity
+
 For versioned writes, `sync.id` is the app's logical identity while `identity` remains physical native identity. A replacement may keep or change its physical record ID depending on the health service. Synchronize from record changes rather than assuming IDs survive replacement.
 
 ## Background Synchronization

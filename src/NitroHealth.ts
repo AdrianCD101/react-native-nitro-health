@@ -35,6 +35,7 @@ import type {
   HealthCapabilitiesResult,
   RequestHealthAdditionalAccessResult,
 } from "./HealthCapabilities";
+import type { HealthChangedDays, HealthChangedDaysOptions } from "./HealthChangedDays";
 import type { HealthChangeNotification } from "./HealthChangeNotification";
 import type { HealthChangesResult } from "./HealthChangesResult";
 import type { HealthDataOrigin } from "./HealthDataOrigin";
@@ -52,6 +53,7 @@ import type {
   HealthPermissionRevocationResult,
 } from "./HealthPermissionManagementResult";
 import type { HealthPermissionStatusResult } from "./HealthPermissionStatusResult";
+import type { HealthRecordChange } from "./HealthRecordChange";
 import type { HealthRecordIdentity } from "./HealthSampleIdentity";
 import type { HealthSamplePage } from "./HealthSamplePage";
 import type { HealthStatisticsByDataType } from "./HealthStatisticsByDataType";
@@ -66,6 +68,12 @@ import type { HeightSample } from "./HeightSample";
 import type { HeightSampleInput } from "./HeightSampleInput";
 import type { HydrationSample } from "./HydrationSample";
 import type { HydrationSampleInput } from "./HydrationSampleInput";
+import {
+  assertChangedDaysTimeZone,
+  hasUndatedChange,
+  makeChangedRanges,
+  makeHealthChangedDays,
+} from "./internal/changedDaysMapping";
 import { makeHealthChangesResult } from "./internal/healthChangeMapping";
 import { withHealthErrors } from "./internal/healthErrorBoundary";
 import {
@@ -329,6 +337,23 @@ export interface NitroHealth {
     dataType: T,
     changesToken: string,
   ): Promise<HealthChangesResult<T>>;
+  /**
+   * Finds the days a list of changes touches, for example to re-read only their daily totals. Each
+   * day's `startDate` and `endDate` can go straight into a {@linkcode readStatistics} query with
+   * the same time zone.
+   *
+   * An update carries only the record's new dates. On iOS an edited record arrives as a deletion
+   * and an upsert, so `hasUndatedChanges` covers the day it left. On Android nothing marks an
+   * update that moved a record to another day, so re-read recent days from time to time as well.
+   *
+   * @param changes Changes from {@linkcode getChanges}, of one or several data types.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` for an unknown time zone or an invalid date.
+   */
+  getChangedDays(
+    changes: ReadonlyArray<HealthRecordChange<ChangeTrackedHealthDataType>>,
+    options?: HealthChangedDaysOptions,
+  ): Promise<HealthChangedDays>;
   /**
    * Returns current permission states without opening system authorization UI.
    *
@@ -779,6 +804,14 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
     return makeHealthChangesResult(
       dataType,
       await NitroHealthNative.getChanges(dataType, changesToken),
+    );
+  },
+  async getChangedDays(changes, options) {
+    assertChangedDaysTimeZone(options);
+
+    return makeHealthChangedDays(
+      await NitroHealthNative.getDays(makeChangedRanges(changes), options?.timeZone),
+      hasUndatedChange(changes),
     );
   },
   async getPermissionStatuses(permissions) {
