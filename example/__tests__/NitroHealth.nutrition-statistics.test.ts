@@ -9,24 +9,26 @@ jest.mock("react-native-nitro-modules", () => ({
 import { NitroHealth } from "react-native-nitro-health";
 import type { NutritionStatisticsDataType } from "react-native-nitro-health";
 
-const NUTRITION_STATISTICS_DATA_TYPES: Array<NutritionStatisticsDataType> = [
-  "nutritionEnergyConsumed",
-  "nutritionProtein",
-  "nutritionTotalCarbohydrate",
-  "nutritionTotalFat",
-  "nutritionDietaryFiber",
-  "nutritionSugar",
-  "nutritionSodium",
+const NATIVE_DATA_TYPES: Array<[NutritionStatisticsDataType, string]> = [
+  ["nutrition-energy-consumed", "nutritionEnergyConsumed"],
+  ["nutrition-protein", "nutritionProtein"],
+  ["nutrition-total-carbohydrate", "nutritionTotalCarbohydrate"],
+  ["nutrition-total-fat", "nutritionTotalFat"],
+  ["nutrition-dietary-fiber", "nutritionDietaryFiber"],
+  ["nutrition-sugar", "nutritionSugar"],
+  ["nutrition-sodium", "nutritionSodium"],
 ];
+
+const NUTRITION_STATISTICS_DATA_TYPES = NATIVE_DATA_TYPES.map(([dataType]) => dataType);
 
 describe("NitroHealth nutrition statistics contract", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it.each(NUTRITION_STATISTICS_DATA_TYPES)(
+  it.each(NATIVE_DATA_TYPES)(
     "forwards %s sum queries to the Nitro hybrid object",
-    async (dataType) => {
+    async (dataType, nativeDataType) => {
       const startDate = new Date("2026-01-01T00:00:00.000Z");
       const endDate = new Date("2026-01-08T00:00:00.000Z");
       mockNitroHealth.readStatistics.mockResolvedValue([]);
@@ -40,7 +42,7 @@ describe("NitroHealth nutrition statistics contract", () => {
         }),
       ).resolves.toEqual([]);
 
-      expect(mockNitroHealth.readStatistics).toHaveBeenCalledWith(dataType, {
+      expect(mockNitroHealth.readStatistics).toHaveBeenCalledWith(nativeDataType, {
         startTimeMs: startDate.getTime(),
         endTimeMs: endDate.getTime(),
         bucket: "day",
@@ -75,7 +77,7 @@ describe("NitroHealth nutrition statistics contract", () => {
       { startTimeMs: bucketStartMs, endTimeMs: bucketEndMs, sum: 118.5, timeZone: "UTC" },
     ]);
 
-    const result = await NitroHealth.readStatistics("nutritionProtein", {
+    const result = await NitroHealth.readStatistics("nutrition-protein", {
       startDate,
       endDate,
       bucket: "day",

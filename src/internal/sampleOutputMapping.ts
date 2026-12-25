@@ -63,23 +63,24 @@ import type { Vo2MaxSample } from "../Vo2MaxSample";
 import type { WorkoutActivity } from "../WorkoutActivity";
 import type { WorkoutActivityType } from "../WorkoutActivityType";
 import type { WorkoutSample } from "../WorkoutSample";
+import { toPublicName } from "./nativeNames";
 import { makeHealthRecordingMethod, makeHealthSampleMetadata } from "./sampleMetadataMapping";
 
 const SLEEP_STAGES = new Set<string>([
   "awake",
-  "awakeInBed",
+  "awake-in-bed",
   "asleep",
-  "asleepCore",
-  "asleepDeep",
-  "asleepREM",
-  "outOfBed",
+  "asleep-core",
+  "asleep-deep",
+  "asleep-rem",
+  "out-of-bed",
   "unknown",
 ] satisfies Array<SleepStage>);
 
 const WORKOUT_ACTIVITY_TYPES = new Set<string>([
-  "americanFootball",
+  "american-football",
   "archery",
-  "australianFootball",
+  "australian-football",
   "badminton",
   "barre",
   "baseball",
@@ -88,35 +89,35 @@ const WORKOUT_ACTIVITY_TYPES = new Set<string>([
   "boxing",
   "calisthenics",
   "climbing",
-  "coreTraining",
+  "core-training",
   "cricket",
-  "crossTraining",
+  "cross-training",
   "curling",
   "cycling",
   "dance",
-  "discSports",
+  "disc-sports",
   "elliptical",
-  "equestrianSports",
+  "equestrian-sports",
   "fencing",
   "fishing",
-  "fitnessGaming",
+  "fitness-gaming",
   "flexibility",
   "golf",
   "gymnastics",
   "handball",
-  "handCycling",
-  "highIntensityIntervalTraining",
+  "hand-cycling",
+  "high-intensity-interval-training",
   "hiking",
   "hockey",
   "hunting",
-  "jumpRope",
+  "jump-rope",
   "kickboxing",
   "lacrosse",
-  "martialArts",
-  "mindAndBody",
-  "mixedCardio",
+  "martial-arts",
+  "mind-and-body",
+  "mixed-cardio",
   "other",
-  "paddleSports",
+  "paddle-sports",
   "paragliding",
   "pickleball",
   "pilates",
@@ -128,26 +129,26 @@ const WORKOUT_ACTIVITY_TYPES = new Set<string>([
   "skating",
   "skiing",
   "snowboarding",
-  "snowSports",
+  "snow-sports",
   "soccer",
   "softball",
   "squash",
-  "stairClimbing",
-  "stepTraining",
-  "strengthTraining",
+  "stair-climbing",
+  "step-training",
+  "strength-training",
   "surfing",
-  "swimBikeRun",
+  "swim-bike-run",
   "swimming",
-  "tableTennis",
-  "taiChi",
+  "table-tennis",
+  "tai-chi",
   "tennis",
-  "trackAndField",
-  "underwaterDiving",
+  "track-and-field",
+  "underwater-diving",
   "volleyball",
   "walking",
-  "waterFitness",
-  "waterPolo",
-  "waterSports",
+  "water-fitness",
+  "water-polo",
+  "water-sports",
   "wheelchair",
   "wrestling",
   "yoga",
@@ -168,11 +169,11 @@ function makeBloodPressureBodyPosition(
     case "unspecified":
       return "unknown";
     case "standingUp":
-      return "standing_up";
+      return "standing-up";
     case "sittingDown":
-      return "sitting_down";
+      return "sitting-down";
     case "lyingDown":
-      return "lying_down";
+      return "lying-down";
     case "reclining":
       return "reclining";
     default:
@@ -190,13 +191,13 @@ function makeBloodPressureMeasurementLocation(
     case "unspecified":
       return "unknown";
     case "leftWrist":
-      return "left_wrist";
+      return "left-wrist";
     case "rightWrist":
-      return "right_wrist";
+      return "right-wrist";
     case "leftUpperArm":
-      return "left_upper_arm";
+      return "left-upper-arm";
     case "rightUpperArm":
-      return "right_upper_arm";
+      return "right-upper-arm";
     default:
       throw new HealthError(
         "internal",
@@ -222,7 +223,7 @@ function makeAndroidBodyTemperatureMeasurementLocation(
     case "vagina":
       return value;
     case "temporalArtery":
-      return "temporal_artery";
+      return "temporal-artery";
     default:
       throw new HealthError(
         "internal",
@@ -246,11 +247,11 @@ function makeIOSBodyTemperatureSensorLocation(
     case "forehead":
       return value;
     case "gastroIntestinal":
-      return "gastro_intestinal";
+      return "gastro-intestinal";
     case "earDrum":
-      return "ear_drum";
+      return "ear-drum";
     case "temporalArtery":
-      return "temporal_artery";
+      return "temporal-artery";
     default:
       throw new HealthError(
         "internal",
@@ -361,7 +362,9 @@ function makeWorkoutActivity(activity: NativeWorkoutActivity): WorkoutActivity {
     throw new HealthError("internal", "Known native workout activity is incomplete");
   }
 
-  if (!isWorkoutActivityType(activity.type)) {
+  const type = toPublicName(activity.type);
+
+  if (!isWorkoutActivityType(type)) {
     throw new HealthError(
       "internal",
       `Unsupported normalized native workout activity: ${activity.type}`,
@@ -384,7 +387,7 @@ function makeWorkoutActivity(activity: NativeWorkoutActivity): WorkoutActivity {
 
   return {
     status: "known",
-    type: activity.type,
+    type,
     portability: activity.portability === "readOnly" ? "read-only" : "portable",
     mapping: activity.mapping,
   };
@@ -585,12 +588,12 @@ export function makeBloodGlucoseSample(sample: NativeBloodGlucoseSample): BloodG
   ) {
     const specimenSource = {
       unspecified: "unknown",
-      interstitialFluid: "interstitial_fluid",
-      capillaryBlood: "capillary_blood",
+      interstitialFluid: "interstitial-fluid",
+      capillaryBlood: "capillary-blood",
       plasma: "plasma",
       serum: "serum",
       tears: "tears",
-      wholeBlood: "whole_blood",
+      wholeBlood: "whole-blood",
     } as const;
 
     const mealType = {
@@ -605,8 +608,8 @@ export function makeBloodGlucoseSample(sample: NativeBloodGlucoseSample): BloodG
       unspecified: "unknown",
       general: "general",
       fasting: "fasting",
-      beforeMeal: "before_meal",
-      afterMeal: "after_meal",
+      beforeMeal: "before-meal",
+      afterMeal: "after-meal",
     } as const;
 
     metadata = {
@@ -718,18 +721,18 @@ export function makeHeightSample(sample: NativeHeightSample): HeightSample {
 export function makeVo2MaxSample(sample: NativeVo2MaxSample): Vo2MaxSample {
   const androidMeasurementMethod = {
     other: "other",
-    metabolicCart: "metabolic_cart",
-    heartRateRatio: "heart_rate_ratio",
-    cooperTest: "cooper_test",
-    multistageFitnessTest: "multistage_fitness_test",
-    rockportFitnessTest: "rockport_fitness_test",
+    metabolicCart: "metabolic-cart",
+    heartRateRatio: "heart-rate-ratio",
+    cooperTest: "cooper-test",
+    multistageFitnessTest: "multistage-fitness-test",
+    rockportFitnessTest: "rockport-fitness-test",
   } as const;
 
   const iosTestType = {
-    maxExercise: "max_exercise",
-    predictionSubMaxExercise: "prediction_sub_max_exercise",
-    predictionNonExercise: "prediction_non_exercise",
-    predictionStepTest: "prediction_step_test",
+    maxExercise: "max-exercise",
+    predictionSubMaxExercise: "prediction-sub-max-exercise",
+    predictionNonExercise: "prediction-non-exercise",
+    predictionStepTest: "prediction-step-test",
   } as const;
 
   let metadata: Vo2MaxSample["metadata"];
@@ -799,15 +802,13 @@ export function makeSleepSample(sample: NativeSleepSample): SleepSample {
       throw new HealthError("internal", "Native sleep stage has invalid stage fields");
     }
 
-    if (!isSleepStage(sample.stage)) {
+    const stage = toPublicName(sample.stage);
+
+    if (!isSleepStage(stage)) {
       throw new HealthError("internal", `Unsupported native sleep stage: ${sample.stage}`);
     }
 
-    return {
-      ...base,
-      kind: "stage",
-      stage: sample.stage,
-    };
+    return { ...base, kind: "stage", stage };
   }
 
   throw new HealthError("internal", `Unsupported native sleep sample kind: ${String(sample.kind)}`);

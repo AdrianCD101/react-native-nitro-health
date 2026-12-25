@@ -9,7 +9,7 @@ import type { NativeHealthTimeRangeQuery } from "../NativeHealthTimeRangeQuery";
 import type { StatisticsBucketSize } from "../StatisticsBucketSize";
 import type { StatisticsMetric } from "../StatisticsMetric";
 import type { StatisticsMetricFor } from "../StatisticsMetricFor";
-import { assertStartBeforeEnd, assertValidDate } from "./validation";
+import { assertNotRenamed, assertStartBeforeEnd, assertValidDate } from "./validation";
 
 export function makeTimeRange(query: { startDate: Date; endDate: Date }) {
   const startTimeMs = assertValidDate(query.startDate, "startDate");
@@ -109,24 +109,24 @@ const STATISTICS_BUCKETS: ReadonlySet<StatisticsBucketSize> = new Set<Statistics
 const STATISTICS_METRICS_BY_DATA_TYPE = {
   steps: ["sum"],
   distance: ["sum"],
-  activeEnergyBurned: ["sum"],
-  basalEnergyBurned: ["sum"],
-  totalEnergyBurned: ["sum"],
+  "active-energy-burned": ["sum"],
+  "basal-energy-burned": ["sum"],
+  "total-energy-burned": ["sum"],
   hydration: ["sum"],
-  floorsClimbed: ["sum"],
-  heartRate: ["avg", "min", "max"],
-  restingHeartRate: ["avg", "min", "max"],
+  "floors-climbed": ["sum"],
+  "heart-rate": ["avg", "min", "max"],
+  "resting-heart-rate": ["avg", "min", "max"],
   height: ["avg", "min", "max"],
-  bodyMass: ["avg", "min", "max"],
+  "body-mass": ["avg", "min", "max"],
   sleep: ["duration"],
   workout: ["duration"],
-  nutritionEnergyConsumed: ["sum"],
-  nutritionProtein: ["sum"],
-  nutritionTotalCarbohydrate: ["sum"],
-  nutritionTotalFat: ["sum"],
-  nutritionDietaryFiber: ["sum"],
-  nutritionSugar: ["sum"],
-  nutritionSodium: ["sum"],
+  "nutrition-energy-consumed": ["sum"],
+  "nutrition-protein": ["sum"],
+  "nutrition-total-carbohydrate": ["sum"],
+  "nutrition-total-fat": ["sum"],
+  "nutrition-dietary-fiber": ["sum"],
+  "nutrition-sugar": ["sum"],
+  "nutrition-sodium": ["sum"],
 } satisfies { [T in HealthStatisticsDataType]: ReadonlyArray<StatisticsMetricFor<T>> };
 
 // Keyed by string, because untyped callers can pass a data type that has no statistics.
@@ -161,6 +161,7 @@ export function makeNativeStatisticsQuery(
     }
   }
 
+  assertNotRenamed(dataType);
   const supportedMetrics = SUPPORTED_STATISTICS_METRICS.get(dataType);
 
   if (supportedMetrics === undefined) {

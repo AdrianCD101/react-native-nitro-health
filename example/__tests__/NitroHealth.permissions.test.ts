@@ -1,3 +1,4 @@
+import type { NativeHealthPermission } from "../../src/NativeHealthPermission";
 import {
   mockNitroHealth,
   nativeRecordChildMetadata,
@@ -218,15 +219,20 @@ describe("NitroHealth workflow and permission contract", () => {
     const permissions: Array<HealthPermission> = [
       { accessType: "read", dataType: "steps" },
       { accessType: "write", dataType: "sleep" },
+      { accessType: "read", dataType: "heart-rate" },
+    ];
+    const nativePermissions: Array<NativeHealthPermission> = [
+      { accessType: "read", dataType: "steps" },
+      { accessType: "write", dataType: "sleep" },
       { accessType: "read", dataType: "heartRate" },
     ];
 
     mockNitroHealth.getPermissionStatuses.mockResolvedValue({
       availability: { status: "available" },
       statuses: [
-        { permission: permissions[0], status: "unverifiable" },
-        { permission: permissions[1], status: "granted" },
-        { permission: permissions[2], status: "notDetermined" },
+        { permission: nativePermissions[0], status: "unverifiable" },
+        { permission: nativePermissions[1], status: "granted" },
+        { permission: nativePermissions[2], status: "notDetermined" },
       ],
     });
 
@@ -235,10 +241,10 @@ describe("NitroHealth workflow and permission contract", () => {
       statuses: [
         { permission: permissions[0], status: "unverifiable" },
         { permission: permissions[1], status: "granted" },
-        { permission: permissions[2], status: "notDetermined" },
+        { permission: permissions[2], status: "not-determined" },
       ],
     });
-    expect(mockNitroHealth.getPermissionStatuses).toHaveBeenCalledWith(permissions);
+    expect(mockNitroHealth.getPermissionStatuses).toHaveBeenCalledWith(nativePermissions);
     expect(mockNitroHealth.requestAuthorization).not.toHaveBeenCalled();
   });
 
@@ -275,6 +281,11 @@ describe("NitroHealth workflow and permission contract", () => {
     const permissions: Array<HealthPermission> = [
       { accessType: "read", dataType: "steps" },
       { accessType: "write", dataType: "steps" },
+      { accessType: "read", dataType: "heart-rate" },
+    ];
+    const nativePermissions: Array<NativeHealthPermission> = [
+      { accessType: "read", dataType: "steps" },
+      { accessType: "write", dataType: "steps" },
       { accessType: "read", dataType: "heartRate" },
     ];
 
@@ -282,9 +293,9 @@ describe("NitroHealth workflow and permission contract", () => {
       status: "completed",
       availability: { status: "available" },
       statuses: [
-        { permission: permissions[0], status: "granted" },
-        { permission: permissions[1], status: "notGranted" },
-        { permission: permissions[2], status: "unverifiable" },
+        { permission: nativePermissions[0], status: "granted" },
+        { permission: nativePermissions[1], status: "notGranted" },
+        { permission: nativePermissions[2], status: "unverifiable" },
       ],
     });
 
@@ -292,11 +303,11 @@ describe("NitroHealth workflow and permission contract", () => {
       status: "completed",
       statuses: [
         { permission: permissions[0], status: "granted" },
-        { permission: permissions[1], status: "notGranted" },
+        { permission: permissions[1], status: "not-granted" },
         { permission: permissions[2], status: "unverifiable" },
       ],
     });
-    expect(mockNitroHealth.requestAuthorization).toHaveBeenCalledWith(permissions);
+    expect(mockNitroHealth.requestAuthorization).toHaveBeenCalledWith(nativePermissions);
   });
 
   it("maps unavailable authorization with all entries unverifiable", async () => {
@@ -516,7 +527,7 @@ describe("NitroHealth workflow and permission contract", () => {
           kind: "stage",
           startDate: stageDate,
           endDate,
-          stage: "asleepREM",
+          stage: "asleep-rem",
         },
       ],
     });

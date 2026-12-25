@@ -26,43 +26,43 @@ export interface HealthSampleByDataType {
   /** Step count intervals. */
   steps: StepSample;
   /** Individual heart-rate readings. */
-  heartRate: HeartRateSample;
+  "heart-rate": HeartRateSample;
   /** Blood pressure readings. */
-  bloodPressure: BloodPressureSample;
+  "blood-pressure": BloodPressureSample;
   /** Blood glucose readings. */
-  bloodGlucose: BloodGlucoseSample;
+  "blood-glucose": BloodGlucoseSample;
   /** Body-temperature readings. */
-  bodyTemperature: BodyTemperatureSample;
+  "body-temperature": BodyTemperatureSample;
   /** Respiratory-rate readings. */
-  respiratoryRate: RespiratoryRateSample;
+  "respiratory-rate": RespiratoryRateSample;
   /** Body-fat percentage readings. */
-  bodyFat: BodyFatSample;
+  "body-fat": BodyFatSample;
   /** Lean-body-mass measurements. */
-  leanBodyMass: LeanBodyMassSample;
+  "lean-body-mass": LeanBodyMassSample;
   /** Basal-body-temperature readings. */
-  basalBodyTemperature: BasalBodyTemperatureSample;
+  "basal-body-temperature": BasalBodyTemperatureSample;
   /** Resting heart-rate readings. */
-  restingHeartRate: RestingHeartRateSample;
+  "resting-heart-rate": RestingHeartRateSample;
   /** Platform-specific heart-rate variability readings. */
-  heartRateVariability: HeartRateVariabilitySample;
+  "heart-rate-variability": HeartRateVariabilitySample;
   /** Distance intervals. */
   distance: DistanceSample;
   /** Active-energy intervals. */
-  activeEnergyBurned: ActiveEnergyBurnedSample;
+  "active-energy-burned": ActiveEnergyBurnedSample;
   /** Hydration intervals. */
   hydration: HydrationSample;
   /** Floors climbed intervals. */
-  floorsClimbed: FloorsClimbedSample;
+  "floors-climbed": FloorsClimbedSample;
   /** Oxygen-saturation readings. */
-  oxygenSaturation: OxygenSaturationSample;
+  "oxygen-saturation": OxygenSaturationSample;
   /** Height measurements. */
   height: HeightSample;
   /** VO2 max readings. */
-  vo2Max: Vo2MaxSample;
+  "vo2-max": Vo2MaxSample;
   /** Tagged sleep session envelopes and stage intervals. */
   sleep: SleepSample;
   /** Body-mass measurements. */
-  bodyMass: BodyMassSample;
+  "body-mass": BodyMassSample;
   /** Workout sessions. */
   workout: WorkoutSample;
   /** Nutrition entries. */

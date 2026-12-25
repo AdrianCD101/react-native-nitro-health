@@ -47,7 +47,7 @@ describe("NitroHealth deletes (native)", () => {
 
     await expect(
       // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-      NitroHealth.deleteRecordsByIds("heartRate", [child]),
+      NitroHealth.deleteRecordsByIds("heart-rate", [child]),
     ).rejects.toThrow("records[0]: an independently deletable record identity is required");
   });
 
@@ -136,8 +136,8 @@ describe("NitroHealth deletes (native)", () => {
   // HKCorrelation AND its member quantity samples on iOS, so the re-read finds nothing.
   it("round-trips save, delete by record identity, and re-read for blood pressure", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "bloodPressure" },
-      { accessType: "read", dataType: "bloodPressure" },
+      { accessType: "write", dataType: "blood-pressure" },
+      { accessType: "read", dataType: "blood-pressure" },
     ]);
 
     await NitroHealth.saveBloodPressure([
@@ -156,7 +156,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("bloodPressure", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("blood-pressure", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readBloodPressure(deleteReadRange);
@@ -197,8 +197,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for blood glucose", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "bloodGlucose" },
-      { accessType: "read", dataType: "bloodGlucose" },
+      { accessType: "write", dataType: "blood-glucose" },
+      { accessType: "read", dataType: "blood-glucose" },
     ]);
 
     await NitroHealth.saveBloodGlucose([
@@ -214,7 +214,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("bloodGlucose", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("blood-glucose", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readBloodGlucose(deleteReadRange);
@@ -225,8 +225,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for body temperature", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "bodyTemperature" },
-      { accessType: "read", dataType: "bodyTemperature" },
+      { accessType: "write", dataType: "body-temperature" },
+      { accessType: "read", dataType: "body-temperature" },
     ]);
 
     await NitroHealth.saveBodyTemperature([{ date: deleteInterval.startDate, celsius: 38.5 }]);
@@ -240,7 +240,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("bodyTemperature", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("body-temperature", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readBodyTemperature(deleteReadRange);
@@ -251,8 +251,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for respiratory rate", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "respiratoryRate" },
-      { accessType: "read", dataType: "respiratoryRate" },
+      { accessType: "write", dataType: "respiratory-rate" },
+      { accessType: "read", dataType: "respiratory-rate" },
     ]);
 
     await NitroHealth.saveRespiratoryRate([
@@ -268,7 +268,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("respiratoryRate", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("respiratory-rate", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readRespiratoryRate(deleteReadRange);
@@ -279,8 +279,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for VO2 max", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "vo2Max" },
-      { accessType: "read", dataType: "vo2Max" },
+      { accessType: "write", dataType: "vo2-max" },
+      { accessType: "read", dataType: "vo2-max" },
     ]);
 
     await NitroHealth.saveVo2Max([
@@ -299,7 +299,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("vo2Max", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("vo2-max", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readVo2Max(deleteReadRange);
@@ -310,11 +310,11 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for floors climbed", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "floorsClimbed" },
-      { accessType: "read", dataType: "floorsClimbed" },
+      { accessType: "write", dataType: "floors-climbed" },
+      { accessType: "read", dataType: "floors-climbed" },
     ]);
 
-    await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", deleteReadRange);
+    await NitroHealth.deleteRecordsByTimeRange("floors-climbed", deleteReadRange);
     await NitroHealth.saveFloorsClimbed([
       {
         ...deleteInterval,
@@ -338,7 +338,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("floorsClimbed", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("floors-climbed", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readFloorsClimbed(deleteReadRange);
@@ -387,8 +387,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for body fat", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "bodyFat" },
-      { accessType: "read", dataType: "bodyFat" },
+      { accessType: "write", dataType: "body-fat" },
+      { accessType: "read", dataType: "body-fat" },
     ]);
 
     await NitroHealth.saveBodyFat([{ date: deleteInterval.startDate, percentage: 27.5 }]);
@@ -402,7 +402,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("bodyFat", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("body-fat", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readBodyFat(deleteReadRange);
@@ -413,8 +413,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for lean body mass", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "leanBodyMass" },
-      { accessType: "read", dataType: "leanBodyMass" },
+      { accessType: "write", dataType: "lean-body-mass" },
+      { accessType: "read", dataType: "lean-body-mass" },
     ]);
 
     await NitroHealth.saveLeanBodyMass([{ date: deleteInterval.startDate, kilograms: 48.5 }]);
@@ -428,7 +428,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("leanBodyMass", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("lean-body-mass", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readLeanBodyMass(deleteReadRange);
@@ -439,8 +439,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("round-trips save, delete by record identity, and re-read for basal body temperature", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "basalBodyTemperature" },
-      { accessType: "read", dataType: "basalBodyTemperature" },
+      { accessType: "write", dataType: "basal-body-temperature" },
+      { accessType: "read", dataType: "basal-body-temperature" },
     ]);
 
     await NitroHealth.saveBasalBodyTemperature([{ date: deleteInterval.startDate, celsius: 35.9 }]);
@@ -454,7 +454,7 @@ describe("NitroHealth deletes (native)", () => {
       return;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("basalBodyTemperature", [saved.identity]);
+    const result = await NitroHealth.deleteRecordsByIds("basal-body-temperature", [saved.identity]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readBasalBodyTemperature(deleteReadRange);
@@ -465,8 +465,8 @@ describe("NitroHealth deletes (native)", () => {
 
   it("deletes a heart-rate record and explicitly selects a parent for record children", async () => {
     await requireVerifiedPermissions([
-      { accessType: "write", dataType: "heartRate" },
-      { accessType: "read", dataType: "heartRate" },
+      { accessType: "write", dataType: "heart-rate" },
+      { accessType: "read", dataType: "heart-rate" },
     ]);
 
     const siblingDate = new Date(deleteInterval.startDate.getTime() + 5 * 60 * 1000);
@@ -489,14 +489,14 @@ describe("NitroHealth deletes (native)", () => {
     if (target.identity.kind === "record-child") {
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.deleteRecordsByIds("heartRate", [target.identity]),
+        NitroHealth.deleteRecordsByIds("heart-rate", [target.identity]),
       ).rejects.toThrow("an independently deletable record identity is required");
       record = target.identity.record;
     } else {
       record = target.identity;
     }
 
-    const result = await NitroHealth.deleteRecordsByIds("heartRate", [record]);
+    const result = await NitroHealth.deleteRecordsByIds("heart-rate", [record]);
     assertCompletedIdentityDelete(result);
 
     const afterDelete = await NitroHealth.readHeartRate(deleteReadRange);

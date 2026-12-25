@@ -8,8 +8,6 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `HealthPermissionStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class HealthPermissionStatus; }
 // Forward declaration of `HybridNitroHealthSpec` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { class HybridNitroHealthSpec; }
 // Forward declaration of `NativeActiveEnergyBurnedSampleInput` to properly resolve imports.
@@ -132,6 +130,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthMetricValue; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermissionStatusEntry; }
 // Forward declaration of `NativeHealthPermissionStatusResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermissionStatusResult; }
+// Forward declaration of `NativeHealthPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeHealthPermissionStatus; }
 // Forward declaration of `NativeHealthPermission` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermission; }
 // Forward declaration of `NativeHealthRecordingMethod` to properly resolve imports.
@@ -260,7 +260,6 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 
 // Include C++ defined types
-#include "HealthPermissionStatus.hpp"
 #include "HybridNitroHealthSpec.hpp"
 #include "NativeActiveEnergyBurnedSample.hpp"
 #include "NativeActiveEnergyBurnedSampleInput.hpp"
@@ -321,6 +320,7 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeHealthMetricValue.hpp"
 #include "NativeHealthMetricValueStatus.hpp"
 #include "NativeHealthPermission.hpp"
+#include "NativeHealthPermissionStatus.hpp"
 #include "NativeHealthPermissionStatusEntry.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"
 #include "NativeHealthRecordingMethod.hpp"

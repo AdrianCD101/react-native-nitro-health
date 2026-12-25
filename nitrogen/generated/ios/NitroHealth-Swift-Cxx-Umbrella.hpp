@@ -10,8 +10,6 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `BackgroundDeliveryFrequency` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class BackgroundDeliveryFrequency; }
-// Forward declaration of `HealthPermissionStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class HealthPermissionStatus; }
 // Forward declaration of `HybridNitroHealthSpec` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { class HybridNitroHealthSpec; }
 // Forward declaration of `NativeActiveEnergyBurnedSampleInput` to properly resolve imports.
@@ -138,6 +136,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthMetricValue; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermissionStatusEntry; }
 // Forward declaration of `NativeHealthPermissionStatusResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermissionStatusResult; }
+// Forward declaration of `NativeHealthPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeHealthPermissionStatus; }
 // Forward declaration of `NativeHealthPermission` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermission; }
 // Forward declaration of `NativeHealthRecordingMethod` to properly resolve imports.
@@ -269,7 +269,6 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 
 // Include C++ defined types
 #include "BackgroundDeliveryFrequency.hpp"
-#include "HealthPermissionStatus.hpp"
 #include "HybridNitroHealthSpec.hpp"
 #include "NativeActiveEnergyBurnedSample.hpp"
 #include "NativeActiveEnergyBurnedSampleInput.hpp"
@@ -332,6 +331,7 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeHealthMetricValue.hpp"
 #include "NativeHealthMetricValueStatus.hpp"
 #include "NativeHealthPermission.hpp"
+#include "NativeHealthPermissionStatus.hpp"
 #include "NativeHealthPermissionStatusEntry.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"
 #include "NativeHealthRecordingMethod.hpp"

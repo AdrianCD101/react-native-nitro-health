@@ -2,24 +2,24 @@
 export interface StatisticsMetricsByDataType {
   steps: "sum";
   distance: "sum";
-  activeEnergyBurned: "sum";
-  basalEnergyBurned: "sum";
-  totalEnergyBurned: "sum";
+  "active-energy-burned": "sum";
+  "basal-energy-burned": "sum";
+  "total-energy-burned": "sum";
   hydration: "sum";
-  floorsClimbed: "sum";
-  heartRate: "avg" | "min" | "max";
-  restingHeartRate: "avg" | "min" | "max";
+  "floors-climbed": "sum";
+  "heart-rate": "avg" | "min" | "max";
+  "resting-heart-rate": "avg" | "min" | "max";
   height: "avg" | "min" | "max";
-  bodyMass: "avg" | "min" | "max";
+  "body-mass": "avg" | "min" | "max";
   sleep: "duration";
   workout: "duration";
-  nutritionEnergyConsumed: "sum";
-  nutritionProtein: "sum";
-  nutritionTotalCarbohydrate: "sum";
-  nutritionTotalFat: "sum";
-  nutritionDietaryFiber: "sum";
-  nutritionSugar: "sum";
-  nutritionSodium: "sum";
+  "nutrition-energy-consumed": "sum";
+  "nutrition-protein": "sum";
+  "nutrition-total-carbohydrate": "sum";
+  "nutrition-total-fat": "sum";
+  "nutrition-dietary-fiber": "sum";
+  "nutrition-sugar": "sum";
+  "nutrition-sodium": "sum";
 }
 
 /**
@@ -27,7 +27,7 @@ export interface StatisticsMetricsByDataType {
  *
  * @example
  * ```ts
- * const metrics: Array<StatisticsMetricFor<"heartRate">> = showRange ? ["min", "max"] : ["avg"];
+ * const metrics: Array<StatisticsMetricFor<"heart-rate">> = showRange ? ["min", "max"] : ["avg"];
  * ```
  */
 export type StatisticsMetricFor<T extends keyof StatisticsMetricsByDataType> =

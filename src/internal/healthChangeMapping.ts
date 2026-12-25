@@ -88,68 +88,68 @@ function makeUpsertSamples(
       }
       samples = change.stepSamples.map(makeStepSample);
       break;
-    case "heartRate":
+    case "heart-rate":
       if (change.heartRateSamples === undefined) {
-        throw new HealthError("internal", "Native 'heartRate' upsert is missing samples");
+        throw new HealthError("internal", "Native 'heart-rate' upsert is missing samples");
       }
       samples = change.heartRateSamples.map(makeHeartRateSample);
       break;
-    case "bloodPressure":
+    case "blood-pressure":
       if (change.bloodPressureSamples === undefined) {
-        throw new HealthError("internal", "Native 'bloodPressure' upsert is missing samples");
+        throw new HealthError("internal", "Native 'blood-pressure' upsert is missing samples");
       }
       samples = change.bloodPressureSamples.map(makeBloodPressureSample);
       break;
-    case "bloodGlucose":
+    case "blood-glucose":
       if (change.bloodGlucoseSamples === undefined) {
-        throw new HealthError("internal", "Native 'bloodGlucose' upsert is missing samples");
+        throw new HealthError("internal", "Native 'blood-glucose' upsert is missing samples");
       }
       samples = change.bloodGlucoseSamples.map(makeBloodGlucoseSample);
       break;
-    case "bodyTemperature":
+    case "body-temperature":
       if (change.bodyTemperatureSamples === undefined) {
-        throw new HealthError("internal", "Native 'bodyTemperature' upsert is missing samples");
+        throw new HealthError("internal", "Native 'body-temperature' upsert is missing samples");
       }
       samples = change.bodyTemperatureSamples.map(makeBodyTemperatureSample);
       break;
-    case "respiratoryRate":
+    case "respiratory-rate":
       if (change.respiratoryRateSamples === undefined) {
-        throw new HealthError("internal", "Native 'respiratoryRate' upsert is missing samples");
+        throw new HealthError("internal", "Native 'respiratory-rate' upsert is missing samples");
       }
       samples = change.respiratoryRateSamples.map(makeRespiratoryRateSample);
       break;
-    case "bodyFat":
+    case "body-fat":
       if (change.bodyFatSamples === undefined) {
-        throw new HealthError("internal", "Native 'bodyFat' upsert is missing samples");
+        throw new HealthError("internal", "Native 'body-fat' upsert is missing samples");
       }
       samples = change.bodyFatSamples.map(makeBodyFatSample);
       break;
-    case "leanBodyMass":
+    case "lean-body-mass":
       if (change.leanBodyMassSamples === undefined) {
-        throw new HealthError("internal", "Native 'leanBodyMass' upsert is missing samples");
+        throw new HealthError("internal", "Native 'lean-body-mass' upsert is missing samples");
       }
       samples = change.leanBodyMassSamples.map(makeLeanBodyMassSample);
       break;
-    case "basalBodyTemperature":
+    case "basal-body-temperature":
       if (change.basalBodyTemperatureSamples === undefined) {
         throw new HealthError(
           "internal",
-          "Native 'basalBodyTemperature' upsert is missing samples",
+          "Native 'basal-body-temperature' upsert is missing samples",
         );
       }
       samples = change.basalBodyTemperatureSamples.map(makeBasalBodyTemperatureSample);
       break;
-    case "restingHeartRate":
+    case "resting-heart-rate":
       if (change.restingHeartRateSamples === undefined) {
-        throw new HealthError("internal", "Native 'restingHeartRate' upsert is missing samples");
+        throw new HealthError("internal", "Native 'resting-heart-rate' upsert is missing samples");
       }
       samples = change.restingHeartRateSamples.map(makeRestingHeartRateSample);
       break;
-    case "heartRateVariability":
+    case "heart-rate-variability":
       if (change.heartRateVariabilitySamples === undefined) {
         throw new HealthError(
           "internal",
-          "Native 'heartRateVariability' upsert is missing samples",
+          "Native 'heart-rate-variability' upsert is missing samples",
         );
       }
       samples = change.heartRateVariabilitySamples.map(makeHeartRateVariabilitySample);
@@ -160,9 +160,12 @@ function makeUpsertSamples(
       }
       samples = change.distanceSamples.map(makeDistanceSample);
       break;
-    case "activeEnergyBurned":
+    case "active-energy-burned":
       if (change.activeEnergyBurnedSamples === undefined) {
-        throw new HealthError("internal", "Native 'activeEnergyBurned' upsert is missing samples");
+        throw new HealthError(
+          "internal",
+          "Native 'active-energy-burned' upsert is missing samples",
+        );
       }
       samples = change.activeEnergyBurnedSamples.map(makeActiveEnergyBurnedSample);
       break;
@@ -172,15 +175,15 @@ function makeUpsertSamples(
       }
       samples = change.hydrationSamples.map(makeHydrationSample);
       break;
-    case "floorsClimbed":
+    case "floors-climbed":
       if (change.floorsClimbedSamples === undefined) {
-        throw new HealthError("internal", "Native 'floorsClimbed' upsert is missing samples");
+        throw new HealthError("internal", "Native 'floors-climbed' upsert is missing samples");
       }
       samples = change.floorsClimbedSamples.map(makeFloorsClimbedSample);
       break;
-    case "oxygenSaturation":
+    case "oxygen-saturation":
       if (change.oxygenSaturationSamples === undefined) {
-        throw new HealthError("internal", "Native 'oxygenSaturation' upsert is missing samples");
+        throw new HealthError("internal", "Native 'oxygen-saturation' upsert is missing samples");
       }
       samples = change.oxygenSaturationSamples.map(makeOxygenSaturationSample);
       break;
@@ -190,9 +193,9 @@ function makeUpsertSamples(
       }
       samples = change.heightSamples.map(makeHeightSample);
       break;
-    case "vo2Max":
+    case "vo2-max":
       if (change.vo2MaxSamples === undefined) {
-        throw new HealthError("internal", "Native 'vo2Max' upsert is missing samples");
+        throw new HealthError("internal", "Native 'vo2-max' upsert is missing samples");
       }
       samples = change.vo2MaxSamples.map(makeVo2MaxSample);
       break;
@@ -202,9 +205,9 @@ function makeUpsertSamples(
       }
       samples = change.sleepSamples.map(makeSleepSample);
       break;
-    case "bodyMass":
+    case "body-mass":
       if (change.bodyMassSamples === undefined) {
-        throw new HealthError("internal", "Native 'bodyMass' upsert is missing samples");
+        throw new HealthError("internal", "Native 'body-mass' upsert is missing samples");
       }
       samples = change.bodyMassSamples.map(makeBodyMassSample);
       break;

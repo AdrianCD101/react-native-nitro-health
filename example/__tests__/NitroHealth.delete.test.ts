@@ -41,7 +41,7 @@ describe("NitroHealth delete contract", () => {
     });
 
     await expect(
-      NitroHealth.deleteRecordsByIds("heartRate", [{ kind: "record", id: "heart-record" }]),
+      NitroHealth.deleteRecordsByIds("heart-rate", [{ kind: "record", id: "heart-record" }]),
     ).resolves.toEqual({
       status: "completed",
       requestedCount: 1,
@@ -58,7 +58,7 @@ describe("NitroHealth delete contract", () => {
     });
 
     await expect(
-      NitroHealth.deleteRecordsByTimeRange("heartRate", { startDate, endDate }),
+      NitroHealth.deleteRecordsByTimeRange("heart-rate", { startDate, endDate }),
     ).resolves.toEqual({
       status: "completed",
       deletedCount: { status: "known", value: 3 },
@@ -71,7 +71,7 @@ describe("NitroHealth delete contract", () => {
 
   it("rejects child, invalid, and duplicate identities before crossing native", async () => {
     await expect(
-      NitroHealth.deleteRecordsByIds("heartRate", [
+      NitroHealth.deleteRecordsByIds("heart-rate", [
         {
           // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           kind: "record-child",
@@ -125,12 +125,14 @@ describe("NitroHealth delete contract", () => {
 
     await expect(
       // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-      NitroHealth.deleteRecordsByIds("heartRateVariability", [{ kind: "record", id: "record-1" }]),
-    ).rejects.toThrow(`'heartRateVariability' is not a writable health data type`);
+      NitroHealth.deleteRecordsByIds("heart-rate-variability", [
+        { kind: "record", id: "record-1" },
+      ]),
+    ).rejects.toThrow(`'heart-rate-variability' is not a writable health data type`);
     await expect(
       // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-      NitroHealth.deleteRecordsByTimeRange("heartRateVariability", range),
-    ).rejects.toThrow(`'heartRateVariability' is not a writable health data type`);
+      NitroHealth.deleteRecordsByTimeRange("heart-rate-variability", range),
+    ).rejects.toThrow(`'heart-rate-variability' is not a writable health data type`);
     // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
     await expect(NitroHealth.deleteRecordsByTimeRange("not-a-data-type", range)).rejects.toThrow(
       `'not-a-data-type' is not a writable health data type`,

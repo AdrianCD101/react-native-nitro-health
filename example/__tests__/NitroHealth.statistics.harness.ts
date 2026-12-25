@@ -212,7 +212,7 @@ describe("NitroHealth statistics (native)", () => {
         assertStatisticsEntry(entry, ["sum"]);
       }
 
-      const hourlyHeartRate = await NitroHealth.readStatistics("heartRate", {
+      const hourlyHeartRate = await NitroHealth.readStatistics("heart-rate", {
         ...lastDayRange,
         bucket: "hour",
         metrics: ["avg", "min", "max"],
@@ -224,7 +224,7 @@ describe("NitroHealth statistics (native)", () => {
         assertStatisticsEntry(entry, ["avg", "min", "max"]);
       }
 
-      const dailyRestingHeartRate = await NitroHealth.readStatistics("restingHeartRate", {
+      const dailyRestingHeartRate = await NitroHealth.readStatistics("resting-heart-rate", {
         ...last7DaysRange,
         bucket: "day",
         metrics: ["avg", "min", "max"],
@@ -251,13 +251,15 @@ describe("NitroHealth statistics (native)", () => {
 
     it("rejects unsupported metric/data-type combinations and invalid inputs before crossing the native boundary", async () => {
       await expect(
-        NitroHealth.readStatistics("heartRate", {
+        NitroHealth.readStatistics("heart-rate", {
           ...emptyRange,
           bucket: "day",
           // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["sum"],
         }),
-      ).rejects.toThrow(`Metric 'sum' is not supported for 'heartRate' (supported: avg, min, max)`);
+      ).rejects.toThrow(
+        `Metric 'sum' is not supported for 'heart-rate' (supported: avg, min, max)`,
+      );
 
       await expect(
         NitroHealth.readStatistics("steps", {
@@ -283,21 +285,21 @@ describe("NitroHealth statistics (native)", () => {
       // instead.
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("heartRateVariability", {
+        NitroHealth.readStatistics("heart-rate-variability", {
           ...emptyRange,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'heartRateVariability' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'heart-rate-variability' data type`);
 
       await expect(
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-        NitroHealth.readStatistics("oxygenSaturation", {
+        NitroHealth.readStatistics("oxygen-saturation", {
           ...emptyRange,
           bucket: "day",
           metrics: ["avg"],
         }),
-      ).rejects.toThrow(`readStatistics does not support the 'oxygenSaturation' data type`);
+      ).rejects.toThrow(`readStatistics does not support the 'oxygen-saturation' data type`);
 
       await expect(
         NitroHealth.readStatistics("steps", {
@@ -481,11 +483,11 @@ describe("NitroHealth statistics (native)", () => {
         return;
       }
 
-      await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", statisticsRange);
+      await NitroHealth.deleteRecordsByTimeRange("floors-climbed", statisticsRange);
 
       try {
         const query = { ...statisticsRange, bucket: "day" as const, metrics: ["sum" as const] };
-        const baseline = sumStatistics(await NitroHealth.readStatistics("floorsClimbed", query));
+        const baseline = sumStatistics(await NitroHealth.readStatistics("floors-climbed", query));
 
         await NitroHealth.saveFloorsClimbed([
           {
@@ -497,7 +499,7 @@ describe("NitroHealth statistics (native)", () => {
 
         await expectActivityRoundTrip({
           readAggregate: async () =>
-            sumStatistics(await NitroHealth.readStatistics("floorsClimbed", query)),
+            sumStatistics(await NitroHealth.readStatistics("floors-climbed", query)),
           aggregateTarget: baseline + 12.5,
           hasSavedRecord: async () =>
             (await NitroHealth.readFloorsClimbed(statisticsRange)).samples.some(
@@ -505,7 +507,7 @@ describe("NitroHealth statistics (native)", () => {
             ),
         });
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("floorsClimbed", statisticsRange);
+        await NitroHealth.deleteRecordsByTimeRange("floors-climbed", statisticsRange);
       }
     });
 
@@ -557,15 +559,15 @@ describe("NitroHealth statistics (native)", () => {
         const query = { ...statisticsRange, bucket: "day" as const, metrics: ["sum" as const] };
 
         const proteinBaseline = sumStatistics(
-          await NitroHealth.readStatistics("nutritionProtein", query),
+          await NitroHealth.readStatistics("nutrition-protein", query),
         );
 
         const energyBaseline = sumStatistics(
-          await NitroHealth.readStatistics("nutritionEnergyConsumed", query),
+          await NitroHealth.readStatistics("nutrition-energy-consumed", query),
         );
 
         const sodiumBaseline = sumStatistics(
-          await NitroHealth.readStatistics("nutritionSodium", query),
+          await NitroHealth.readStatistics("nutrition-sodium", query),
         );
 
         await NitroHealth.saveNutrition([
@@ -579,15 +581,15 @@ describe("NitroHealth statistics (native)", () => {
         ]);
 
         expect(
-          sumStatistics(await NitroHealth.readStatistics("nutritionProtein", query)),
+          sumStatistics(await NitroHealth.readStatistics("nutrition-protein", query)),
         ).toBeGreaterThanOrEqual(proteinBaseline + 42 - 0.001);
         expect(
-          sumStatistics(await NitroHealth.readStatistics("nutritionEnergyConsumed", query)),
+          sumStatistics(await NitroHealth.readStatistics("nutrition-energy-consumed", query)),
         ).toBeGreaterThanOrEqual(energyBaseline + 640 - 0.001);
 
         // Sodium was not part of the saved entry, so its sums must not change.
         const sodiumAfterSave = sumStatistics(
-          await NitroHealth.readStatistics("nutritionSodium", query),
+          await NitroHealth.readStatistics("nutrition-sodium", query),
         );
 
         expect(Math.abs(sodiumAfterSave - sodiumBaseline)).toBeLessThan(0.001);
@@ -626,7 +628,7 @@ describe("NitroHealth statistics (native)", () => {
               {
                 startDate: new Date("2005-06-01T21:00:00.000Z"),
                 endDate: new Date("2005-06-02T01:00:00.000Z"),
-                stage: "asleepCore",
+                stage: "asleep-core",
               },
               {
                 startDate: new Date("2005-06-02T01:00:00.000Z"),
@@ -636,7 +638,7 @@ describe("NitroHealth statistics (native)", () => {
               {
                 startDate: new Date("2005-06-02T01:30:00.000Z"),
                 endDate: new Date("2005-06-02T05:00:00.000Z"),
-                stage: "asleepDeep",
+                stage: "asleep-deep",
               },
             ],
             sync: { id: "nitro-health-harness-sleep-statistics", version: 1 },
@@ -661,7 +663,7 @@ describe("NitroHealth statistics (native)", () => {
           aggregateTarget: 7.5 * 3600,
           hasSavedRecord: async () =>
             (await NitroHealth.readSleepSamples({ ...sleepRange, limit: 1000 })).samples.some(
-              (sample) => sample.kind === "stage" && sample.stage === "asleepDeep",
+              (sample) => sample.kind === "stage" && sample.stage === "asleep-deep",
             ),
           isAggregationVisible: isSleepAggregationVisible,
         });
@@ -725,7 +727,7 @@ describe("NitroHealth statistics (native)", () => {
     it("reads basal energy statistics from native code without crashing", async () => {
       await requireVerifiedPermissions(basalEnergyReadPermission);
 
-      const dailyBasalEnergy = await NitroHealth.readStatistics("basalEnergyBurned", {
+      const dailyBasalEnergy = await NitroHealth.readStatistics("basal-energy-burned", {
         ...last7DaysRange,
         bucket: "day",
         metrics: ["sum"],
@@ -768,7 +770,7 @@ describe("NitroHealth statistics (native)", () => {
 
       const query = { ...energyIslandRange, bucket: "day" as const, metrics: ["sum" as const] };
 
-      await NitroHealth.deleteRecordsByTimeRange("activeEnergyBurned", energyIslandRange);
+      await NitroHealth.deleteRecordsByTimeRange("active-energy-burned", energyIslandRange);
 
       try {
         await NitroHealth.saveActiveEnergyBurned([
@@ -781,7 +783,7 @@ describe("NitroHealth statistics (native)", () => {
 
         await expectActivityRoundTrip({
           readAggregate: async () =>
-            sumStatistics(await NitroHealth.readStatistics("activeEnergyBurned", query)),
+            sumStatistics(await NitroHealth.readStatistics("active-energy-burned", query)),
           aggregateTarget: 250,
           hasSavedRecord: async () =>
             (await NitroHealth.readActiveEnergyBurned(energyIslandRange)).samples.some(
@@ -791,25 +793,25 @@ describe("NitroHealth statistics (native)", () => {
 
         if (Platform.OS === "ios") {
           // No basal data exists on this island, so no bucket may pose as a "total".
-          expect(await NitroHealth.readStatistics("totalEnergyBurned", query)).toEqual([]);
+          expect(await NitroHealth.readStatistics("total-energy-burned", query)).toEqual([]);
         } else if (await isActivityAggregationVisible()) {
           // With the app on the priority list, the derived total must cover the active
           // component we just saved.
           expect(
-            sumStatistics(await NitroHealth.readStatistics("totalEnergyBurned", query)),
+            sumStatistics(await NitroHealth.readStatistics("total-energy-burned", query)),
           ).toBeGreaterThanOrEqual(250 - 0.001);
         } else {
           // Health Connect derives totals through the same priority-filtered Activity
           // aggregation (see expectActivityRoundTrip), so the composed value is unobservable
           // on a `pm grant`-provisioned emulator — assert only the bucket shape here.
-          const totals = await NitroHealth.readStatistics("totalEnergyBurned", query);
+          const totals = await NitroHealth.readStatistics("total-energy-burned", query);
 
           for (const entry of totals) {
             assertStatisticsEntry(entry, ["sum"]);
           }
         }
       } finally {
-        await NitroHealth.deleteRecordsByTimeRange("activeEnergyBurned", energyIslandRange);
+        await NitroHealth.deleteRecordsByTimeRange("active-energy-burned", energyIslandRange);
       }
     });
   });

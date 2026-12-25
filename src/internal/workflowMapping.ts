@@ -18,6 +18,7 @@ import type {
   HealthPermissionManagementResult,
   HealthPermissionRevocationResult,
 } from "../HealthPermissionManagementResult";
+import type { HealthPermissionStatus } from "../HealthPermissionStatus";
 import type { HealthPermissionStatusEntry } from "../HealthPermissionStatusEntry";
 import type { HealthPermissionStatusResult } from "../HealthPermissionStatusResult";
 import type { NativeBackgroundChangesResult } from "../NativeBackgroundChangesResult";
@@ -31,8 +32,11 @@ import type {
   NativeHealthCapabilities,
 } from "../NativeHealthCapabilities";
 import type { NativeHealthDeleteResult } from "../NativeHealthDeleteResult";
+import type { NativeHealthPermission } from "../NativeHealthPermission";
+import type { NativeHealthPermissionStatus } from "../NativeHealthPermissionStatus";
 import type { NativeHealthPermissionStatusResult } from "../NativeHealthPermissionStatusResult";
 import type { NativePermissionWorkflowResult } from "../NativePermissionWorkflowResult";
+import { toNativeName } from "./nativeNames";
 
 export function makeHealthAvailability(availability: NativeHealthAvailability): HealthAvailability {
   if (availability.status === "available") {
@@ -288,6 +292,30 @@ function isUnverifiablePermissionStatusEntry(
   return entry.status === "unverifiable";
 }
 
+function makePermissionStatus(
+  status: NativeHealthPermissionStatus,
+  index: number,
+): HealthPermissionStatus {
+  switch (status) {
+    case "granted":
+    case "unverifiable":
+      return status;
+    case "notGranted":
+      return "not-granted";
+    case "notDetermined":
+      return "not-determined";
+    default:
+      throw new HealthError(
+        "internal",
+        `Unsupported native permission status at permissions[${index}]`,
+      );
+  }
+}
+
+export function makeNativeHealthPermission(permission: HealthPermission): NativeHealthPermission {
+  return { accessType: permission.accessType, dataType: toNativeName(permission.dataType) };
+}
+
 function makePermissionStatusResult(
   result: NativeHealthPermissionStatusResult,
   requestedPermissions: Array<HealthPermission>,
@@ -307,7 +335,7 @@ function makePermissionStatusResult(
     if (
       requested === undefined ||
       entry.permission.accessType !== requested.accessType ||
-      entry.permission.dataType !== requested.dataType
+      entry.permission.dataType !== toNativeName(requested.dataType)
     ) {
       throw new HealthError(
         "internal",
@@ -315,19 +343,7 @@ function makePermissionStatusResult(
       );
     }
 
-    if (
-      entry.status !== "granted" &&
-      entry.status !== "notGranted" &&
-      entry.status !== "notDetermined" &&
-      entry.status !== "unverifiable"
-    ) {
-      throw new HealthError(
-        "internal",
-        `Unsupported native permission status at permissions[${index}]`,
-      );
-    }
-
-    return { permission: requested, status: entry.status };
+    return { permission: requested, status: makePermissionStatus(entry.status, index) };
   });
 
   if (availability.status === "available") {

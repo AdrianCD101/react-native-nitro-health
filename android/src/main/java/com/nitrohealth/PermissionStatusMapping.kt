@@ -1,6 +1,6 @@
 package com.nitrohealth
 
-import com.margelo.nitro.nitrohealth.HealthPermissionStatus
+import com.margelo.nitro.nitrohealth.NativeHealthPermissionStatus
 import com.margelo.nitro.nitrohealth.NativeHealthPermission
 import com.margelo.nitro.nitrohealth.NativeHealthPermissionStatusEntry
 
@@ -10,10 +10,10 @@ internal fun makePermissionStatusEntries(
 ): Array<NativeHealthPermissionStatusEntry> {
     return permissions.map { permission ->
         val status = when {
-            grantedHealthConnectPermissions == null -> HealthPermissionStatus.UNVERIFIABLE
+            grantedHealthConnectPermissions == null -> NativeHealthPermissionStatus.UNVERIFIABLE
             toHealthConnectPermission(permission.dataType, permission.accessType) in
-                grantedHealthConnectPermissions -> HealthPermissionStatus.GRANTED
-            else -> HealthPermissionStatus.NOTGRANTED
+                grantedHealthConnectPermissions -> NativeHealthPermissionStatus.GRANTED
+            else -> NativeHealthPermissionStatus.NOTGRANTED
         }
         NativeHealthPermissionStatusEntry(permission = permission, status = status)
     }.toTypedArray()

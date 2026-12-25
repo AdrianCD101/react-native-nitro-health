@@ -764,7 +764,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     private func makeHealthKitPermissionStatusEntry(
         permission: NativeHealthPermission
     ) throws -> NativeHealthPermissionStatusEntry {
-        let status: HealthPermissionStatus
+        let status: NativeHealthPermissionStatus
 
         switch permission.accessType {
         case "read":
@@ -796,7 +796,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         return NativeHealthPermissionStatusEntry(permission: permission, status: status)
     }
 
-    private func makeWriteStatus(_ authorizationStatus: HKAuthorizationStatus) -> HealthPermissionStatus {
+    private func makeWriteStatus(_ authorizationStatus: HKAuthorizationStatus) -> NativeHealthPermissionStatus {
         switch authorizationStatus {
         case .notDetermined:
             return .notdetermined
@@ -811,7 +811,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
 
     private func makeWorstOfWriteStatus(
         _ authorizationStatuses: [HKAuthorizationStatus]
-    ) -> HealthPermissionStatus {
+    ) -> NativeHealthPermissionStatus {
         let statuses = authorizationStatuses.map(makeWriteStatus)
 
         if statuses.contains(.notgranted) {

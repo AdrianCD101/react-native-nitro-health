@@ -306,7 +306,7 @@ describe("NitroHealth Jest mock", () => {
       {
         ...interval,
         recordingMethod: "manual" as const,
-        stages: [{ ...interval, stage: "asleepDeep" as const }],
+        stages: [{ ...interval, stage: "asleep-deep" as const }],
       },
       {
         startDate: new Date("2026-01-01T12:00:00.000Z"),
@@ -465,7 +465,7 @@ describe("NitroHealth Jest mock", () => {
 
 const stepsRead: HealthPermission = { accessType: "read", dataType: "steps" };
 const stepsWrite: HealthPermission = { accessType: "write", dataType: "steps" };
-const heartRateRead: HealthPermission = { accessType: "read", dataType: "heartRate" };
+const heartRateRead: HealthPermission = { accessType: "read", dataType: "heart-rate" };
 
 describe("NitroHealth Jest mock Health Connect permissions", () => {
   beforeEach(() => {
@@ -475,7 +475,7 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
   it("starts with nothing granted and allows every permission by default", async () => {
     await expect(NitroHealth.getPermissionStatuses([stepsRead])).resolves.toEqual({
       status: "available",
-      statuses: [{ permission: stepsRead, status: "notGranted" }],
+      statuses: [{ permission: stepsRead, status: "not-granted" }],
     });
     await expect(NitroHealth.requestAuthorization([stepsRead, stepsWrite])).resolves.toEqual({
       status: "completed",
@@ -498,7 +498,7 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
       status: "completed",
       statuses: [
         { permission: stepsRead, status: "granted" },
-        { permission: heartRateRead, status: "notGranted" },
+        { permission: heartRateRead, status: "not-granted" },
       ],
     });
     expect(allows.mock.calls).toEqual([[stepsRead], [heartRateRead]]);
@@ -517,7 +517,7 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
       status: "available",
       statuses: [
         { permission: stepsRead, status: "granted" },
-        { permission: heartRateRead, status: "notGranted" },
+        { permission: heartRateRead, status: "not-granted" },
         { permission: stepsWrite, status: "granted" },
       ],
     });
@@ -533,8 +533,8 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
     await expect(NitroHealth.getPermissionStatuses([stepsRead, stepsWrite])).resolves.toEqual({
       status: "available",
       statuses: [
-        { permission: stepsRead, status: "notGranted" },
-        { permission: stepsWrite, status: "notGranted" },
+        { permission: stepsRead, status: "not-granted" },
+        { permission: stepsWrite, status: "not-granted" },
       ],
     });
   });
@@ -615,13 +615,13 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
       status: "completed",
       statuses: [
         { permission: stepsRead, status: "granted" },
-        { permission: stepsWrite, status: "notGranted" },
+        { permission: stepsWrite, status: "not-granted" },
       ],
     });
     await expect(health.getPermissionStatuses([stepsWrite, stepsRead])).resolves.toEqual({
       status: "available",
       statuses: [
-        { permission: stepsWrite, status: "notGranted" },
+        { permission: stepsWrite, status: "not-granted" },
         { permission: stepsRead, status: "granted" },
       ],
     });
@@ -676,7 +676,7 @@ describe("NitroHealth Jest mock statistics", () => {
     ]);
 
     await expect(
-      NitroHealth.readStatistics("heartRate", {
+      NitroHealth.readStatistics("heart-rate", {
         startDate: new Date("2026-01-01T10:00:00.000Z"),
         endDate: new Date("2026-01-01T13:00:00.000Z"),
         bucket: "hour",
@@ -710,7 +710,7 @@ describe("NitroHealth Jest mock statistics", () => {
     ]);
 
     await expect(
-      NitroHealth.readStatistics("bodyMass", {
+      NitroHealth.readStatistics("body-mass", {
         startDate: new Date("2026-01-15T05:00:00.000Z"),
         endDate: new Date("2026-03-15T04:00:00.000Z"),
         bucket: "month",
@@ -819,10 +819,10 @@ describe("NitroHealth Jest mock statistics", () => {
     await expect(observer.readStatistics("distance", query)).resolves.toEqual([
       { ...day, sum: 1000, scope: "walking-running" },
     ]);
-    await expect(NitroHealth.readStatistics("nutritionProtein", query)).resolves.toEqual([
+    await expect(NitroHealth.readStatistics("nutrition-protein", query)).resolves.toEqual([
       { ...day, sum: 30 },
     ]);
-    await expect(NitroHealth.readStatistics("basalEnergyBurned", query)).resolves.toEqual([]);
+    await expect(NitroHealth.readStatistics("basal-energy-burned", query)).resolves.toEqual([]);
   });
 
   it("rejects the queries the real API rejects", async () => {
@@ -839,8 +839,8 @@ describe("NitroHealth Jest mock statistics", () => {
       NitroHealth.readStatistics("steps", { ...query, metrics: ["avg"] }),
     ).rejects.toThrow("Metric 'avg' is not supported for 'steps' (supported: sum)");
     // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-    await expect(NitroHealth.readStatistics("bloodPressure", query)).rejects.toThrow(
-      "readStatistics does not support the 'bloodPressure' data type",
+    await expect(NitroHealth.readStatistics("blood-pressure", query)).rejects.toThrow(
+      "readStatistics does not support the 'blood-pressure' data type",
     );
     await expect(NitroHealth.readStatistics("steps", { ...query, metrics: [] })).rejects.toThrow(
       "At least one metric is required",
@@ -863,7 +863,7 @@ describe("NitroHealth Jest mock statistics", () => {
     ]);
 
     await expect(
-      NitroHealth.readStatistics("heartRate", {
+      NitroHealth.readStatistics("heart-rate", {
         startDate: new Date("2026-03-07T07:30:00.000Z"),
         endDate: new Date("2026-03-09T07:30:00.000Z"),
         bucket: "day",
@@ -879,7 +879,7 @@ describe("NitroHealth Jest mock statistics", () => {
       },
     ]);
     await expect(
-      NitroHealth.readStatistics("heartRate", {
+      NitroHealth.readStatistics("heart-rate", {
         startDate: new Date("2026-10-24T00:30:00.000Z"),
         endDate: new Date("2026-10-26T01:30:00.000Z"),
         bucket: "day",
@@ -957,13 +957,51 @@ describe("NitroHealth Jest mock errors", () => {
     await expect(
       NitroHealth.requestAuthorization([
         // @ts-expect-error -- untyped callers can pass any data type; the mock must reject it
-        { accessType: "write", dataType: "heartRateVariability" },
+        { accessType: "write", dataType: "heart-rate-variability" },
       ]),
     ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
     await expect(
       // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
       NitroHealth.readStatistics("steps", { ...range, bucket: "day", metrics: ["avg"] }),
     ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
+  });
+
+  it.each<{ call: string; run: () => Promise<unknown>; message: string }>([
+    {
+      call: "a permission",
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+      run: () => NitroHealth.requestAuthorization([{ accessType: "read", dataType: "heartRate" }]),
+      message: "permissions[0]: 'heartRate' is now 'heart-rate'",
+    },
+    {
+      call: "a changes token",
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+      run: () => NitroHealth.createChangesToken("bodyMass"),
+      message: "'bodyMass' is now 'body-mass'",
+    },
+    {
+      call: "background changes",
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+      run: () => NitroHealth.disableBackgroundChanges(["steps", "vo2Max"]),
+      message: "dataTypes[1]: 'vo2Max' is now 'vo2-max'",
+    },
+    {
+      call: "statistics",
+      run: () =>
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+        NitroHealth.readStatistics("nutritionProtein", {
+          ...range,
+          bucket: "day",
+          metrics: ["sum"],
+        }),
+      message: "'nutritionProtein' is now 'nutrition-protein'",
+    },
+  ])("names the new data type when $call uses one from before 0.7", async ({ run, message }) => {
+    await expect(run()).rejects.toMatchObject({
+      name: "HealthError",
+      code: "unsupported",
+      message,
+    });
   });
 
   it("rejects reads and writes with unavailable when health data is unavailable", async () => {

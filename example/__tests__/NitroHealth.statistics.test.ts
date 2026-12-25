@@ -158,7 +158,7 @@ describe("NitroHealth readStatistics contract", () => {
       },
     ]);
 
-    const result = await NitroHealth.readStatistics("heartRate", {
+    const result = await NitroHealth.readStatistics("heart-rate", {
       startDate,
       endDate,
       bucket: "week",
@@ -175,9 +175,9 @@ describe("NitroHealth readStatistics contract", () => {
     mockNitroHealth.readStatistics.mockResolvedValue([
       { startTimeMs: 0, endTimeMs: 1, avg: 70, timeZone: "UTC" },
     ]);
-    const metrics: Array<StatisticsMetricFor<"heartRate">> = ["avg"];
+    const metrics: Array<StatisticsMetricFor<"heart-rate">> = ["avg"];
 
-    const [bucket] = await NitroHealth.readStatistics("heartRate", {
+    const [bucket] = await NitroHealth.readStatistics("heart-rate", {
       startDate: new Date("2026-01-01T00:00:00.000Z"),
       endDate: new Date("2026-01-02T00:00:00.000Z"),
       bucket: "day",
@@ -195,7 +195,7 @@ describe("NitroHealth readStatistics contract", () => {
     ]);
 
     await expect(
-      NitroHealth.readStatistics("heartRate", {
+      NitroHealth.readStatistics("heart-rate", {
         startDate: new Date("2026-01-01T00:00:00.000Z"),
         endDate: new Date("2026-01-02T00:00:00.000Z"),
         bucket: "day",
@@ -304,19 +304,19 @@ describe("NitroHealth readStatistics contract", () => {
     expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
   });
 
-  it("rejects 'sum' for heartRate before crossing the native boundary", async () => {
+  it("rejects 'sum' for heart-rate before crossing the native boundary", async () => {
     const startDate = new Date("2026-01-01T00:00:00.000Z");
     const endDate = new Date("2026-01-08T00:00:00.000Z");
 
     await expect(
-      NitroHealth.readStatistics("heartRate", {
+      NitroHealth.readStatistics("heart-rate", {
         startDate,
         endDate,
         bucket: "day",
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         metrics: ["sum"],
       }),
-    ).rejects.toThrow(`Metric 'sum' is not supported for 'heartRate' (supported: avg, min, max)`);
+    ).rejects.toThrow(`Metric 'sum' is not supported for 'heart-rate' (supported: avg, min, max)`);
 
     expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
   });

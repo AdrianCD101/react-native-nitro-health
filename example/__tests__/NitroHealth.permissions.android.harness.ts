@@ -3,7 +3,7 @@ import { NitroHealth } from "react-native-nitro-health";
 
 import { requireVerifiedPermissions, stepsReadPermission } from "./support/harnessSupport";
 
-const permissionStatuses = new Set(["granted", "notGranted", "notDetermined", "unverifiable"]);
+const permissionStatuses = new Set(["granted", "not-granted", "not-determined", "unverifiable"]);
 
 describe("NitroHealth Android permissions (native)", () => {
   it("returns one post-request status per entry once authorization is granted", async () => {

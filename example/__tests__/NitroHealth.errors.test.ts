@@ -145,7 +145,7 @@ describe("NitroHealth error codes", () => {
       run: () =>
         NitroHealth.getPermissionStatuses([
           // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-          { accessType: "write", dataType: "heartRateVariability" },
+          { accessType: "write", dataType: "heart-rate-variability" },
         ]),
       code: "unsupported",
     },

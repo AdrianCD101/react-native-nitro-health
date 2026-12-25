@@ -21,13 +21,13 @@ describe("NitroHealth sleep session save contract", () => {
     const laterStage = {
       startDate: new Date("2026-01-11T06:30:00.000Z"),
       endDate: new Date("2026-01-11T08:00:00.000Z"),
-      stage: "asleepDeep" as const,
+      stage: "asleep-deep" as const,
     };
 
     const earlierStage = {
       startDate: new Date("2026-01-11T04:00:00.000Z"),
       endDate: new Date("2026-01-11T06:30:00.000Z"),
-      stage: "asleepCore" as const,
+      stage: "asleep-core" as const,
     };
 
     const stages = [laterStage, earlierStage];
@@ -152,7 +152,7 @@ describe("NitroHealth sleep session save contract", () => {
             {
               startDate: new Date("2026-01-11T05:00:00.000Z"),
               endDate: new Date("2026-01-11T07:00:00.000Z"),
-              stage: "asleepCore",
+              stage: "asleep-core",
             },
           ],
         },
@@ -169,12 +169,12 @@ describe("NitroHealth sleep session save contract", () => {
               startDate: sessionStart,
               endDate: sessionEnd,
               // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
-              stage: "outOfBed",
+              stage: "out-of-bed",
             },
           ],
         },
       ]),
-    ).rejects.toThrow("stage must be awake, asleep, asleepCore, asleepDeep, or asleepREM");
+    ).rejects.toThrow("stage must be awake, asleep, asleep-core, asleep-deep, or asleep-rem");
   });
 
   it("rejects unsupported or blank platform metadata before crossing native", async () => {

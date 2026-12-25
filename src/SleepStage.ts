@@ -1,10 +1,10 @@
 /** Normalized sleep stage returned by {@linkcode NitroHealth.readSleepSamples}. */
 export type SleepStage =
   | "awake"
-  | "awakeInBed"
+  | "awake-in-bed"
   | "asleep"
-  | "asleepCore"
-  | "asleepDeep"
-  | "asleepREM"
-  | "outOfBed"
+  | "asleep-core"
+  | "asleep-deep"
+  | "asleep-rem"
+  | "out-of-bed"
   | "unknown";

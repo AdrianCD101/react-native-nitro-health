@@ -236,7 +236,7 @@ describe("NitroHealth workouts contract", () => {
     });
 
     it("rejects activities that cannot round-trip cross-platform", async () => {
-      for (const activityType of ["archery", "calisthenics", "underwaterDiving"]) {
+      for (const activityType of ["archery", "calisthenics", "underwater-diving"]) {
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         await expect(NitroHealth.saveWorkout({ startDate, endDate, activityType })).rejects.toThrow(
           "activityType is not supported for cross-platform writes",
