@@ -279,7 +279,7 @@ const readCards = {
       const statistics = await NitroHealth.readHeartRateStatistics(lastDays(1));
 
       return [
-        `Average bpm: ${statistics.average ?? "n/a"}`,
+        `Average bpm: ${statistics.avg ?? "n/a"}`,
         `Min bpm: ${statistics.min ?? "n/a"}`,
         `Max bpm: ${statistics.max ?? "n/a"}`,
       ];

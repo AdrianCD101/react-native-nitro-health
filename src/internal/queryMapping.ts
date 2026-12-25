@@ -6,8 +6,9 @@ import type { HealthTimeRangeQuery } from "../HealthTimeRangeQuery";
 import type { NativeHealthDateRangeQuery } from "../NativeHealthDateRangeQuery";
 import type { NativeHealthStatisticsQuery } from "../NativeHealthStatisticsQuery";
 import type { NativeHealthTimeRangeQuery } from "../NativeHealthTimeRangeQuery";
-import type { StatisticsBucket } from "../StatisticsBucket";
+import type { StatisticsBucketSize } from "../StatisticsBucketSize";
 import type { StatisticsMetric } from "../StatisticsMetric";
+import type { StatisticsMetricFor } from "../StatisticsMetricFor";
 import { assertStartBeforeEnd, assertValidDate } from "./validation";
 
 export function makeTimeRange(query: { startDate: Date; endDate: Date }) {
@@ -98,7 +99,7 @@ export function makeNativeTimeRangeQuery(query: HealthTimeRangeQuery): NativeHea
   };
 }
 
-const STATISTICS_BUCKETS: ReadonlySet<StatisticsBucket> = new Set<StatisticsBucket>([
+const STATISTICS_BUCKETS: ReadonlySet<StatisticsBucketSize> = new Set<StatisticsBucketSize>([
   "hour",
   "day",
   "week",
@@ -114,22 +115,11 @@ const STATISTICS_METRICS_BY_DATA_TYPE = {
   hydration: ["sum"],
   floorsClimbed: ["sum"],
   heartRate: ["avg", "min", "max"],
-  bloodPressure: [],
-  bloodGlucose: [],
-  bodyTemperature: [],
-  respiratoryRate: [],
-  bodyFat: [],
-  leanBodyMass: [],
-  basalBodyTemperature: [],
   restingHeartRate: ["avg", "min", "max"],
-  heartRateVariability: [],
-  oxygenSaturation: [],
   height: ["avg", "min", "max"],
-  vo2Max: [],
   bodyMass: ["avg", "min", "max"],
   sleep: ["duration"],
   workout: ["duration"],
-  nutrition: [],
   nutritionEnergyConsumed: ["sum"],
   nutritionProtein: ["sum"],
   nutritionTotalCarbohydrate: ["sum"],
@@ -137,7 +127,13 @@ const STATISTICS_METRICS_BY_DATA_TYPE = {
   nutritionDietaryFiber: ["sum"],
   nutritionSugar: ["sum"],
   nutritionSodium: ["sum"],
-} satisfies Record<HealthStatisticsDataType, ReadonlyArray<StatisticsMetric>>;
+} satisfies { [T in HealthStatisticsDataType]: ReadonlyArray<StatisticsMetricFor<T>> };
+
+// Keyed by string, because untyped callers can pass a data type that has no statistics.
+const SUPPORTED_STATISTICS_METRICS: ReadonlyMap<string, ReadonlyArray<StatisticsMetric>> = new Map<
+  string,
+  ReadonlyArray<StatisticsMetric>
+>(Object.entries(STATISTICS_METRICS_BY_DATA_TYPE));
 
 const STATISTICS_METRICS: ReadonlySet<StatisticsMetric> = new Set<StatisticsMetric>(
   Object.values(STATISTICS_METRICS_BY_DATA_TYPE).flat(),
@@ -165,9 +161,9 @@ export function makeNativeStatisticsQuery(
     }
   }
 
-  const supportedMetrics = [...STATISTICS_METRICS_BY_DATA_TYPE[dataType]];
+  const supportedMetrics = SUPPORTED_STATISTICS_METRICS.get(dataType);
 
-  if (supportedMetrics.length === 0) {
+  if (supportedMetrics === undefined) {
     throw new HealthError(
       "unsupported",
       `readStatistics does not support the '${dataType}' data type`,

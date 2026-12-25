@@ -74,6 +74,7 @@ describe("NitroHealth hydration contract", () => {
         startDate,
         endDate,
         bucket: "day",
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         metrics: ["avg"],
       }),
     ).rejects.toThrow("Metric 'avg' is not supported for 'hydration' (supported: sum)");

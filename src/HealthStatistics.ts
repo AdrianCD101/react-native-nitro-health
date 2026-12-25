@@ -1,21 +1,24 @@
-/** Aggregated statistics bucket returned by {@linkcode NitroHealth.readStatistics}. */
+import type { DistanceScope } from "./DistanceScope";
+
+/**
+ * Statistics bucket whose metrics aren't known in advance, for code that handles several data types
+ * or metrics. {@linkcode NitroHealth.readStatistics} returns the more exact
+ * {@linkcode HealthStatisticsByDataType}, which can be passed wherever this type is expected.
+ */
 export interface HealthStatistics {
   /** Inclusive start of this bucket. */
   startDate: Date;
   /** Exclusive end of this bucket. */
   endDate: Date;
-  /** Sum of matching values, present only when 'sum' was requested and supported. */
+  /** Sum of matching values, present when `sum` was requested. */
   sum?: number;
-  /** Average of matching values, present only when 'avg' was requested and supported. */
+  /** Average of matching values, present when `avg` was requested. */
   avg?: number;
-  /** Minimum of matching values, present only when 'min' was requested and supported. */
+  /** Minimum of matching values, present when `min` was requested. */
   min?: number;
-  /** Maximum of matching values, present only when 'max' was requested and supported. */
+  /** Maximum of matching values, present when `max` was requested. */
   max?: number;
-  /**
-   * Total duration in seconds, present only when 'duration' was requested and
-   * supported. Absent means no data in the bucket, never zero.
-   */
+  /** Total duration in seconds, present when `duration` was requested. */
   duration?: number;
   /**
    * Resolved IANA time zone the buckets were computed in — the query's
@@ -27,6 +30,6 @@ export interface HealthStatistics {
 
 /** Distance statistics with explicit native activity coverage. */
 export interface DistanceStatistics extends HealthStatistics {
-  /** Activity coverage represented by the aggregate. */
-  scope: "walking-running" | "activity-unspecified";
+  /** Activity coverage represented by the statistics. */
+  scope: DistanceScope;
 }

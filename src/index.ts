@@ -91,12 +91,12 @@ export type { HealthDataOrigin } from "./HealthDataOrigin";
 export type { HealthDeviceInfo, HealthDeviceType } from "./HealthDeviceInfo";
 
 export type {
-  AggregateOnlyHealthDataType,
   ChangeTrackedHealthDataType,
   HealthDataType,
   HealthPermissionDataType,
   HealthStatisticsDataType,
   NutritionStatisticsDataType,
+  StatisticsOnlyHealthDataType,
   WritableHealthDataType,
 } from "./HealthDataType";
 
@@ -224,9 +224,11 @@ export type { SleepSessionStageInput, WritableSleepStage } from "./SleepSessionS
 
 export type { SleepStage } from "./SleepStage";
 
-export type { StatisticsBucket } from "./StatisticsBucket";
+export type { StatisticsBucketSize } from "./StatisticsBucketSize";
 
 export type { StatisticsMetric } from "./StatisticsMetric";
+
+export type { StatisticsMetricFor } from "./StatisticsMetricFor";
 
 export type { StepSample } from "./StepSample";
 

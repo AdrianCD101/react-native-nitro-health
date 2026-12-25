@@ -1,3 +1,5 @@
+import type { StatisticsMetricsByDataType } from "./StatisticsMetricFor";
+
 /**
  * Health data type supported by authorization, raw reads, and change tracking.
  *
@@ -42,11 +44,11 @@ export type WritableHealthDataType = Exclude<HealthDataType, "heartRateVariabili
 export type ChangeTrackedHealthDataType = HealthDataType;
 
 /**
- * Energy concept that exists only as an aggregate: HealthKit has no total-energy sample type and
+ * Energy concept that exists only as statistics: HealthKit has no total-energy sample type and
  * Health Connect stores basal metabolic rate rather than basal-energy intervals, so neither type
  * supports portable raw reads or writes — only bucketed sums.
  */
-export type AggregateOnlyHealthDataType = "basalEnergyBurned" | "totalEnergyBurned";
+export type StatisticsOnlyHealthDataType = "basalEnergyBurned" | "totalEnergyBurned";
 
 /**
  * Per-nutrient statistics-only types backed by the same records as `nutrition`: they support
@@ -63,11 +65,13 @@ export type NutritionStatisticsDataType =
   | "nutritionSugar"
   | "nutritionSodium";
 
-/** Data type accepted by {@linkcode NitroHealth.readStatistics}. */
-export type HealthStatisticsDataType =
-  | HealthDataType
-  | AggregateOnlyHealthDataType
-  | NutritionStatisticsDataType;
+/**
+ * Data type accepted by {@linkcode NitroHealth.readStatistics}. Data types without statistics, such
+ * as `bloodPressure`, are not part of it.
+ *
+ * @see {@linkcode StatisticsMetricFor}
+ */
+export type HealthStatisticsDataType = keyof StatisticsMetricsByDataType;
 
-/** Data type accepted by read permissions, including aggregate-only energy concepts. */
-export type HealthPermissionDataType = HealthDataType | AggregateOnlyHealthDataType;
+/** Data type accepted by read permissions, including statistics-only energy concepts. */
+export type HealthPermissionDataType = HealthDataType | StatisticsOnlyHealthDataType;

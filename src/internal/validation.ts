@@ -1,5 +1,5 @@
 import type {
-  AggregateOnlyHealthDataType,
+  StatisticsOnlyHealthDataType,
   ChangeTrackedHealthDataType,
   HealthDataType,
   WritableHealthDataType,
@@ -33,10 +33,10 @@ const HEALTH_DATA_TYPES = new Set<string>([
   "nutrition",
 ] satisfies Array<HealthDataType>);
 
-const AGGREGATE_ONLY_DATA_TYPES = new Set<string>([
+const STATISTICS_ONLY_DATA_TYPES = new Set<string>([
   "basalEnergyBurned",
   "totalEnergyBurned",
-] satisfies Array<AggregateOnlyHealthDataType>);
+] satisfies Array<StatisticsOnlyHealthDataType>);
 
 interface HealthPermissionCandidate {
   accessType?: unknown;
@@ -51,8 +51,8 @@ function isHealthDataType(value: string): value is HealthDataType {
   return HEALTH_DATA_TYPES.has(value);
 }
 
-function isAggregateOnlyHealthDataType(value: string): value is AggregateOnlyHealthDataType {
-  return AGGREGATE_ONLY_DATA_TYPES.has(value);
+function isStatisticsOnlyHealthDataType(value: string): value is StatisticsOnlyHealthDataType {
+  return STATISTICS_ONLY_DATA_TYPES.has(value);
 }
 
 export function assertPermissions(permissions: Array<HealthPermission>): void {
@@ -67,7 +67,7 @@ export function assertPermissions(permissions: Array<HealthPermission>): void {
       !isHealthPermissionCandidate(candidate) ||
       (candidate.accessType !== "read" && candidate.accessType !== "write") ||
       typeof candidate.dataType !== "string" ||
-      (!isHealthDataType(candidate.dataType) && !isAggregateOnlyHealthDataType(candidate.dataType))
+      (!isHealthDataType(candidate.dataType) && !isStatisticsOnlyHealthDataType(candidate.dataType))
     ) {
       throw new HealthError(
         "invalid-argument",
@@ -82,10 +82,10 @@ export function assertPermissions(permissions: Array<HealthPermission>): void {
       );
     }
 
-    if (candidate.accessType === "write" && isAggregateOnlyHealthDataType(candidate.dataType)) {
+    if (candidate.accessType === "write" && isStatisticsOnlyHealthDataType(candidate.dataType)) {
       throw new HealthError(
         "unsupported",
-        `permissions[${index}]: ${candidate.dataType} is an aggregate-only read type`,
+        `permissions[${index}]: ${candidate.dataType} is a statistics-only read type`,
       );
     }
   }

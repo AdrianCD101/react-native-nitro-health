@@ -151,6 +151,7 @@ describe("NitroHealth error codes", () => {
     },
     {
       call: "a statistics metric the data type doesn't have",
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
       run: () => NitroHealth.readStatistics("steps", { ...range, bucket: "day", metrics: ["avg"] }),
       code: "unsupported",
     },

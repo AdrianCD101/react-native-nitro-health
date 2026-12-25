@@ -142,6 +142,7 @@ describe("NitroHealth workouts contract", () => {
           startDate,
           endDate,
           bucket: "day",
+          // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["sum"],
         }),
       ).rejects.toThrow(`Metric 'sum' is not supported for 'workout' (supported: duration)`);

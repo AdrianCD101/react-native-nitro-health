@@ -193,7 +193,7 @@ describe("NitroHealth statistics (native)", () => {
   it("reads heart rate statistics from native code without crashing", async () => {
     const statistics = await NitroHealth.readHeartRateStatistics(emptyRange);
 
-    for (const value of [statistics.average, statistics.min, statistics.max]) {
+    for (const value of [statistics.avg, statistics.min, statistics.max]) {
       expect(["number", "undefined"]).toContain(typeof value);
     }
   });
@@ -254,6 +254,7 @@ describe("NitroHealth statistics (native)", () => {
         NitroHealth.readStatistics("heartRate", {
           ...emptyRange,
           bucket: "day",
+          // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["sum"],
         }),
       ).rejects.toThrow(`Metric 'sum' is not supported for 'heartRate' (supported: avg, min, max)`);
@@ -262,6 +263,7 @@ describe("NitroHealth statistics (native)", () => {
         NitroHealth.readStatistics("steps", {
           ...emptyRange,
           bucket: "day",
+          // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["avg"],
         }),
       ).rejects.toThrow(`Metric 'avg' is not supported for 'steps' (supported: sum)`);
@@ -270,6 +272,7 @@ describe("NitroHealth statistics (native)", () => {
         NitroHealth.readStatistics("sleep", {
           ...emptyRange,
           bucket: "day",
+          // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["sum"],
         }),
       ).rejects.toThrow(`Metric 'sum' is not supported for 'sleep' (supported: duration)`);
@@ -279,6 +282,7 @@ describe("NitroHealth statistics (native)", () => {
       // rejected in JS before any native call — use readHeartRateVariability/readOxygenSaturation
       // instead.
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("heartRateVariability", {
           ...emptyRange,
           bucket: "day",
@@ -287,6 +291,7 @@ describe("NitroHealth statistics (native)", () => {
       ).rejects.toThrow(`readStatistics does not support the 'heartRateVariability' data type`);
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("oxygenSaturation", {
           ...emptyRange,
           bucket: "day",
