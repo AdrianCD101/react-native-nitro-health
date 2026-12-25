@@ -31,6 +31,7 @@ let package = Package(
                 "SyncMetadataNormalization.swift",
                 "TimeZoneMapping.swift",
                 "WorkoutActivityTypeMapping.swift",
+                "ZonedDay.swift",
             ]
         ),
         .testTarget(

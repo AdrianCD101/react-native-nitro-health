@@ -328,15 +328,17 @@ const statisticsMetricsByDataType = {
 const statisticsMetrics = new Set(Object.values(statisticsMetricsByDataType).flat());
 const statisticsBuckets = new Set(["hour", "day", "week", "month"]);
 
-function queryTimeMs(value, name) {
+function validTimeMs(value, message) {
   const timeMs = typeof value?.getTime === "function" ? value.getTime() : Number.NaN;
 
   if (!Number.isFinite(timeMs)) {
-    throw new HealthError("invalid-argument", `A valid ${name} is required`);
+    throw new HealthError("invalid-argument", message);
   }
 
   return timeMs;
 }
+
+const queryTimeMs = (value, name) => validTimeMs(value, `A valid ${name} is required`);
 
 function makeStatisticsRange(query) {
   const startMs = queryTimeMs(query.startDate, "startDate");
@@ -387,7 +389,7 @@ function makeStatisticsMetrics(dataType, metrics) {
   return [...new Set(metrics)];
 }
 
-function resolveStatisticsTimeZone(timeZone) {
+function resolveTimeZone(timeZone, methodName) {
   if (timeZone === undefined) {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
   }
@@ -404,7 +406,7 @@ function resolveStatisticsTimeZone(timeZone) {
   } catch {
     throw new HealthError(
       "invalid-argument",
-      `readStatistics: timeZone is not a valid IANA time-zone identifier: ${timeZone}`,
+      `${methodName}: timeZone is not a valid IANA time-zone identifier: ${timeZone}`,
     );
   }
 
@@ -620,7 +622,7 @@ function makeStatisticsBuckets({ storedSamples, distanceScope }, dataType, query
   const { startMs, endMs } = makeStatisticsRange(query);
   assertStatisticsBucket(query.bucket);
   const metrics = makeStatisticsMetrics(dataType, query.metrics);
-  const timeZone = resolveStatisticsTimeZone(query.timeZone);
+  const timeZone = resolveTimeZone(query.timeZone, "readStatistics");
   const samples = dataType.startsWith("nutrition")
     ? storedSamples.nutrition
     : (storedSamples[dataType] ?? []);
@@ -643,6 +645,67 @@ function makeStatisticsBuckets({ storedSamples, distanceScope }, dataType, query
       },
     ];
   });
+}
+
+function zonedDay(timeMs, timeZone) {
+  const { year, month, day } = zonedWallClock(timeMs, timeZone);
+  const midnightMs = (dayOfMonth) =>
+    zonedTimeMs(
+      { year, month, day: dayOfMonth, hour: 0, minute: 0, second: 0, millisecond: 0 },
+      timeZone,
+    );
+
+  return {
+    date: [year, month + 1, day].map((part) => String(part).padStart(2, "0")).join("-"),
+    startMs: midnightMs(day),
+    endMs: midnightMs(day + 1),
+  };
+}
+
+function changedSampleRange(sample, label) {
+  const [startName, endName] = "date" in sample ? ["date", "date"] : ["startDate", "endDate"];
+
+  return {
+    startMs: validTimeMs(sample[startName], `${label}: a valid ${startName} is required`),
+    endMs: validTimeMs(sample[endName], `${label}: a valid ${endName} is required`),
+  };
+}
+
+// A range excludes its end, so one that ends at midnight doesn't touch the next day.
+function daysInRange({ startMs, endMs }, timeZone) {
+  const days = [zonedDay(startMs, timeZone)];
+
+  while (days.at(-1).endMs < endMs) {
+    days.push(zonedDay(days.at(-1).endMs, timeZone));
+  }
+
+  return days;
+}
+
+function makeChangedDays(changes, { timeZone: requestedTimeZone } = {}) {
+  const timeZone = resolveTimeZone(requestedTimeZone, "getChangedDays");
+  const days = changes
+    .flatMap((change, changeIndex) =>
+      (change.samples ?? []).map((sample, sampleIndex) =>
+        changedSampleRange(sample, `changes[${changeIndex}].samples[${sampleIndex}]`),
+      ),
+    )
+    .flatMap((range) => daysInRange(range, timeZone));
+  const uniqueDays = [...new Map(days.map((day) => [day.date, day])).values()];
+
+  return {
+    days: uniqueDays
+      .sort((left, right) => left.startMs - right.startMs)
+      .map(({ date, startMs, endMs }) => ({
+        date,
+        startDate: new Date(startMs),
+        endDate: new Date(endMs),
+      })),
+    hasUndatedChanges: changes.some(
+      (change) => change.type === "delete" || change.samples.length === 0,
+    ),
+    timeZone,
+  };
 }
 
 function createNitroHealthMock(options = {}) {
@@ -1031,6 +1094,9 @@ function createNitroHealthMock(options = {}) {
         hasMore: false,
       });
     }),
+    getChangedDays: createMockFunction((changes, changedDaysOptions) =>
+      Promise.resolve().then(() => makeChangedDays(changes, changedDaysOptions)),
+    ),
     readActiveEnergyBurned: createMockFunction((query) => readSamples("activeEnergyBurned", query)),
     readHydration: createMockFunction((query) => readSamples("hydration", query)),
     readFloorsClimbed: createMockFunction((query) => readSamples("floorsClimbed", query)),
