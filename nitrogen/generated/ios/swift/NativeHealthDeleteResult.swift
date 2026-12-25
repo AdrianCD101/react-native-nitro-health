@@ -18,8 +18,8 @@ public extension NativeHealthDeleteResult {
   /**
    * Create a new instance of `NativeHealthDeleteResult`.
    */
-  init(status: NativeHealthDeleteStatus, deletedCountStatus: NativeDeletedCountStatus, deletedCount: Double?) {
-    self.init(status, deletedCountStatus, { () -> bridge.std__optional_double_ in
+  init(deletedCountStatus: NativeDeletedCountStatus, deletedCount: Double?) {
+    self.init(deletedCountStatus, { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = deletedCount {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
@@ -28,11 +28,6 @@ public extension NativeHealthDeleteResult {
     }())
   }
 
-  @inline(__always)
-  var status: NativeHealthDeleteStatus {
-    return self.__status
-  }
-  
   @inline(__always)
   var deletedCountStatus: NativeDeletedCountStatus {
     return self.__deletedCountStatus

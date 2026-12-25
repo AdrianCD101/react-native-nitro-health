@@ -108,7 +108,7 @@ function recordId(identity: HealthSampleIdentity): string {
 }
 
 function workoutDisplayName(workout: WorkoutSample): string | undefined {
-  return workout.title ?? workout.brandName;
+  return workout.displayName;
 }
 
 async function readIdempotentStepSamples(
@@ -1403,14 +1403,10 @@ describe("NitroHealth idempotent saves (native)", () => {
       );
 
       if (Platform.OS === "android") {
-        expect(replacement[0]?.title).toBe("Nitro Workout Version 2");
-        expect(replacement[0]?.brandName).toBeUndefined();
         expect(replacement[0] ? recordId(replacement[0].identity) : undefined).toBe(
           initial[0] ? recordId(initial[0].identity) : undefined,
         );
       } else if (Platform.OS === "ios") {
-        expect(replacement[0]?.title).toBeUndefined();
-        expect(replacement[0]?.brandName).toBe("Nitro Workout Version 2");
         expect(replacement[0] ? recordId(replacement[0].identity) : undefined).not.toBe(
           initial[0] ? recordId(initial[0].identity) : undefined,
         );

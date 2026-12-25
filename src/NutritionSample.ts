@@ -1,4 +1,4 @@
-import type { HealthSample } from "./HealthSample";
+import type { IntervalHealthSample } from "./IntervalHealthSample";
 import type { NutritionMealType } from "./NutritionMealType";
 
 /**
@@ -11,11 +11,7 @@ import type { NutritionMealType } from "./NutritionMealType";
  *
  * Water is never part of a nutrition entry; use {@linkcode NitroHealth.readHydration}.
  */
-export interface NutritionSample extends HealthSample {
-  /** Inclusive start of the eating event. */
-  startDate: Date;
-  /** Exclusive end of the eating event. */
-  endDate: Date;
+export interface NutritionSample extends IntervalHealthSample {
   /** Name or description of the food. */
   foodName?: string;
   /** Meal associated with this entry. */

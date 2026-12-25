@@ -122,8 +122,6 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthDay; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
-// Forward declaration of `NativeHealthDeleteStatus` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { enum class NativeHealthDeleteStatus; }
 // Forward declaration of `NativeHealthDeviceType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeHealthDeviceType; }
 // Forward declaration of `NativeHealthMetricValueStatus` to properly resolve imports.
@@ -319,7 +317,6 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeHealthDay.hpp"
 #include "NativeHealthDaysResult.hpp"
 #include "NativeHealthDeleteResult.hpp"
-#include "NativeHealthDeleteStatus.hpp"
 #include "NativeHealthDeviceType.hpp"
 #include "NativeHealthMetricValue.hpp"
 #include "NativeHealthMetricValueStatus.hpp"

@@ -53,8 +53,8 @@ describe("NitroHealth Jest mock", () => {
       backgroundChanges: {
         mode: "polling",
         scheduling: "app-owned",
-        backgroundRead: "not-granted",
       },
+      backgroundRead: "not-granted",
       historyRead: "not-granted",
     });
 
@@ -175,7 +175,7 @@ describe("NitroHealth Jest mock", () => {
       { ...interval, kilocalories: 120 },
       { ...interval, milliliters: 500 },
       { ...interval, floors: 4 },
-      { startDate: instant, endDate: instant, kilograms: 75 },
+      { date: instant, kilograms: 75 },
       { date: instant, bpm: 70 },
       { date: instant, systolicMmHg: 120, diastolicMmHg: 80 },
       { date: instant, millimolesPerLiter: 5.2 },
@@ -357,22 +357,22 @@ describe("NitroHealth Jest mock", () => {
           recordingMethod: "manual",
           ...interval,
           elapsedDurationSeconds: 3600,
-          activeDuration: { status: "not-reported" },
+          activeDurationSeconds: { status: "not-reported" },
           activity: {
             status: "known",
             type: "running",
             portability: "portable",
             mapping: "exact",
           },
-          title: "Mock run",
-          totalDistance: { status: "not-reported" },
-          totalActiveEnergyBurned: { status: "not-reported" },
+          displayName: "Mock run",
+          totalDistanceMeters: { status: "not-reported" },
+          totalActiveEnergyBurnedKilocalories: { status: "not-reported" },
         },
       ],
     });
   });
 
-  it("uses the iOS workout label field in the observer profile", async () => {
+  it("reads a workout back with its name in the observer profile", async () => {
     const observer = createNitroHealthMock({ profile: "observer" });
 
     await observer.saveWorkout({
@@ -382,8 +382,7 @@ describe("NitroHealth Jest mock", () => {
     });
 
     const saved = (await observer.readWorkouts(range)).samples[0];
-    expect(saved?.title).toBeUndefined();
-    expect(saved?.brandName).toBe("Observer run");
+    expect(saved?.displayName).toBe("Observer run");
   });
 
   it("isolates created mocks and reset replaces the shared closure state", async () => {
@@ -443,8 +442,8 @@ describe("NitroHealth Jest mock", () => {
       backgroundChanges: {
         mode: "observer",
         frequencies: ["immediate", "hourly", "daily", "weekly"],
-        backgroundRead: "included",
       },
+      backgroundRead: "included",
       historyRead: "included",
     });
     expect(unavailable.getAvailability()).toEqual({

@@ -307,10 +307,13 @@ export interface NitroHealth {
   /**
    * Disables observer delivery or reports app-owned polling cleanup requirements.
    *
-   * @throws {@linkcode HealthError} `invalid-argument` if `dataTypes` is empty, or `unsupported`.
+   * @param dataTypes Data types to stop observing, or `"all"` for every configured one.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument` if `dataTypes` is missing or empty, or
+   * `unsupported`.
    */
   disableBackgroundChanges(
-    dataTypes?: Array<ChangeTrackedHealthDataType>,
+    dataTypes: Array<ChangeTrackedHealthDataType> | "all",
   ): Promise<BackgroundChangesConfigurationResult>;
   /**
    * Subscribes to observer hints or reports that app-owned polling is required.
@@ -735,16 +738,16 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
     );
   },
   async disableBackgroundChanges(dataTypes) {
-    if (dataTypes !== undefined && dataTypes.length === 0) {
+    if (dataTypes !== "all" && (!Array.isArray(dataTypes) || dataTypes.length === 0)) {
       throw new HealthError(
         "invalid-argument",
-        "dataTypes must be omitted or contain at least one health data type",
+        'dataTypes must be "all" or a list with at least one health data type',
       );
     }
 
     return makeBackgroundChangesResult(
       await NitroHealthNative.disableBackgroundChanges(
-        dataTypes === undefined
+        dataTypes === "all"
           ? undefined
           : [...new Set(parseChangeTrackedHealthDataTypes(dataTypes, "dataTypes"))],
       ),

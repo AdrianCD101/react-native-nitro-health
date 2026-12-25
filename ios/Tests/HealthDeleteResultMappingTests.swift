@@ -6,7 +6,6 @@ final class HealthDeleteResultMappingTests: XCTestCase {
         XCTAssertEqual(
             makeHealthDeleteResultMapping(deletedCount: 0),
             HealthDeleteResultMapping(
-                status: .completed,
                 deletedCountStatus: .known,
                 deletedCount: 0
             )

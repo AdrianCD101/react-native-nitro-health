@@ -1,11 +1,7 @@
-import type { HealthSample } from "./HealthSample";
+import type { PointHealthSample } from "./PointHealthSample";
 
 /** Body mass sample returned by {@linkcode NitroHealth.readBodyMass}. */
-export interface BodyMassSample extends HealthSample {
-  /** Start of the body mass sample interval. */
-  startDate: Date;
-  /** End of the body mass sample interval. */
-  endDate: Date;
+export interface BodyMassSample extends PointHealthSample {
   /** Body mass in kilograms. */
   kilograms: number;
 }

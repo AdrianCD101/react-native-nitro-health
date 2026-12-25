@@ -23,22 +23,21 @@ describe("NitroHealth background access (native)", () => {
 
     const background = capabilities.backgroundChanges;
 
+    expect(additionalAccessStatuses).toContain(capabilities.backgroundRead);
     expect(additionalAccessStatuses).toContain(capabilities.historyRead);
 
     if (background.mode === "observer") {
       expect(background).toEqual({
         mode: "observer",
         frequencies: ["immediate", "hourly", "daily", "weekly"],
-        backgroundRead: "included",
       });
     } else {
       expect(background.scheduling).toBe("app-owned");
-      expect(additionalAccessStatuses).toContain(background.backgroundRead);
     }
 
     if (Platform.OS === "android") {
       expect(background.mode).toBe("polling");
-      expect(background.backgroundRead).not.toBe("not-declared");
+      expect(capabilities.backgroundRead).not.toBe("not-declared");
       expect(capabilities.historyRead).not.toBe("not-declared");
     }
   });
@@ -49,7 +48,7 @@ describe("NitroHealth background access (native)", () => {
     if (capabilities.status === "unavailable") {
       return;
     }
-    const currentStatus = capabilities.backgroundChanges.backgroundRead;
+    const currentStatus = capabilities.backgroundRead;
 
     if (currentStatus === "not-granted") {
       return;
@@ -110,7 +109,7 @@ describe("NitroHealth background access (native)", () => {
         status: "user-action-required",
         mode: "polling",
         scheduling: "app-owned",
-        backgroundRead: capabilities.backgroundChanges.backgroundRead,
+        backgroundRead: capabilities.backgroundRead,
       });
       expect(subscription).toEqual({ mode: "polling", scheduling: "app-owned" });
     }

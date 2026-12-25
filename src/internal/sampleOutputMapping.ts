@@ -487,8 +487,7 @@ export function makeFloorsClimbedSample(sample: NativeFloorsClimbedSample): Floo
 export function makeBodyMassSample(sample: NativeBodyMassSample): BodyMassSample {
   return {
     ...makeHealthSampleMetadata(sample.sampleMetadata),
-    startDate: new Date(sample.startTimeMs),
-    endDate: new Date(sample.endTimeMs),
+    date: new Date(sample.startTimeMs),
     kilograms: sample.kilograms,
   };
 }
@@ -820,12 +819,11 @@ export function makeWorkoutSample(sample: NativeWorkoutSample): WorkoutSample {
     startDate: new Date(sample.startTimeMs),
     endDate: new Date(sample.endTimeMs),
     elapsedDurationSeconds: sample.elapsedDurationSeconds,
-    activeDuration: makeHealthMetricValue(sample.activeDuration),
+    activeDurationSeconds: makeHealthMetricValue(sample.activeDuration),
     activity: makeWorkoutActivity(sample.activity),
-    title: sample.title,
-    brandName: sample.brandName,
-    totalDistance: makeHealthMetricValue(sample.totalDistance),
-    totalActiveEnergyBurned: makeHealthMetricValue(sample.totalActiveEnergyBurned),
+    displayName: sample.title ?? sample.brandName,
+    totalDistanceMeters: makeHealthMetricValue(sample.totalDistance),
+    totalActiveEnergyBurnedKilocalories: makeHealthMetricValue(sample.totalActiveEnergyBurned),
   };
 }
 

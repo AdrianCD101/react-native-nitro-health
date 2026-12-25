@@ -90,14 +90,16 @@ const capabilities = await NitroHealth.getCapabilities();
 
 if (capabilities.status === "unavailable") {
   console.log(capabilities.availability.reason);
-} else if (capabilities.backgroundChanges.mode === "observer") {
-  // The system can wake the app and emit change hints.
-  console.log(capabilities.backgroundChanges.frequencies);
-  console.log(capabilities.historyRead);
 } else {
-  // mode is 'polling' and scheduling is always 'app-owned'.
-  console.log(capabilities.backgroundChanges.backgroundRead);
-  console.log(capabilities.historyRead);
+  console.log(capabilities.backgroundRead, capabilities.historyRead);
+
+  if (capabilities.backgroundChanges.mode === "observer") {
+    // The system can wake the app and emit change hints.
+    console.log(capabilities.backgroundChanges.frequencies);
+  } else {
+    // The app schedules its own polling.
+    console.log(capabilities.backgroundChanges.scheduling); // always 'app-owned'
+  }
 }
 ```
 
@@ -106,7 +108,7 @@ Background changes are one of:
 - `observer`: system observer hints, frequencies `immediate`, `hourly`, `daily`, and `weekly`, with normal read authorization covering background reads. iOS reports this capability whenever HealthKit is available; configuration rejects if the host lacks the required background-delivery entitlement.
 - `polling`: the consumer app owns scheduling and separately checks background-read access.
 
-`historyRead` and polling `backgroundRead` use these states:
+`backgroundRead` and `historyRead` are the access to reads in the background and to data older than the default history window. Both use these states:
 
 - `included`: included in normal read authorization.
 - `unsupported`: the health service cannot provide the access.
@@ -119,11 +121,7 @@ Request optional access only when its capability is `not-granted`:
 ```ts
 const capabilities = await NitroHealth.getCapabilities();
 
-if (
-  capabilities.status === "available" &&
-  capabilities.backgroundChanges.mode === "polling" &&
-  capabilities.backgroundChanges.backgroundRead === "not-granted"
-) {
+if (capabilities.status === "available" && capabilities.backgroundRead === "not-granted") {
   const result = await NitroHealth.requestAdditionalAccess("background-read");
   console.log(result.access, result.status);
 }
@@ -378,7 +376,7 @@ All raw reads return `{ samples, nextCursor? }`. Every listed sample also includ
 | `readActiveEnergyBurned`   | `startDate`, `endDate`, `kilocalories`                                            |
 | `readHydration`            | `startDate`, `endDate`, `milliliters`                                             |
 | `readFloorsClimbed`        | `startDate`, `endDate`, `floors`                                                  |
-| `readBodyMass`             | `startDate`, `endDate`, `kilograms`                                               |
+| `readBodyMass`             | `date`, `kilograms`                                                               |
 | `readHeartRate`            | `date`, `bpm`                                                                     |
 | `readBloodPressure`        | `date`, `systolicMmHg`, `diastolicMmHg`                                           |
 | `readBloodGlucose`         | `date`, `millimolesPerLiter`                                                      |
@@ -759,8 +757,8 @@ const { samples: workouts } = await NitroHealth.readWorkouts({
 for (const workout of workouts) {
   console.log(workout.elapsedDurationSeconds);
 
-  if (workout.activeDuration.status === "available") {
-    console.log(workout.activeDuration.value);
+  if (workout.activeDurationSeconds.status === "available") {
+    console.log(workout.activeDurationSeconds.value);
   }
 
   if (workout.activity.status === "known") {
@@ -769,12 +767,12 @@ for (const workout of workouts) {
     console.log("unknown native activity");
   }
 
-  console.log(workout.title, workout.brandName);
-  console.log(workout.totalDistance, workout.totalActiveEnergyBurned);
+  console.log(workout.displayName);
+  console.log(workout.totalDistanceMeters, workout.totalActiveEnergyBurnedKilocalories);
 }
 ```
 
-`elapsedDurationSeconds` is always wall-clock `endDate - startDate`. `activeDuration` is pause-aware when reported. HealthKit returns it as `available`; the Health Connect exercise-session record does not expose it, so Android returns `unsupported`.
+`elapsedDurationSeconds` is always wall-clock `endDate - startDate`. `activeDurationSeconds` is pause-aware when reported. HealthKit returns it as `available`; the Health Connect exercise-session record does not expose it, so Android returns `unsupported`.
 
 `activity` is either `{ status: 'unknown' }` or a known activity with:
 
@@ -784,9 +782,9 @@ for (const workout of workouts) {
 
 Unknown or future native activity values remain explicitly `unknown`; they are not silently converted to `other`.
 
-`title` and `brandName` are separate fields. Android supplies the exercise-session title and currently has no brand field. HealthKit supplies workout brand metadata and currently has no native session title in this mapping.
+`displayName` is the name the saving app gave the workout. Health Connect stores it as the session title. HealthKit has no title and keeps it as the workout's brand name, so for iOS workouts saved by other apps it can be a brand, such as the studio that ran a class. `origin` says which app saved the workout.
 
-`activeDuration`, `totalDistance`, and `totalActiveEnergyBurned` are `HealthMetricValue` values:
+`activeDurationSeconds`, `totalDistanceMeters`, and `totalActiveEnergyBurnedKilocalories` are `HealthMetricValue` values:
 
 ```ts
 type HealthMetricValue =
@@ -1050,7 +1048,7 @@ if (background.mode === "observer") {
 
 In real startup code, retain an observer subscription until teardown rather than removing it immediately. Multiple observer listeners are supported; each returned subscription owns its cleanup. Removing a listener does not disable configured delivery.
 
-Disable selected observer types, or omit the argument to disable all configured types:
+Disable selected observer types, or pass `"all"` to disable every configured type:
 
 ```ts
 const disabled = await NitroHealth.disableBackgroundChanges(["steps"]);
@@ -1060,7 +1058,7 @@ if (disabled.status === "user-action-required") {
   await cancelAppOwnedHealthPolling(["steps"]);
 }
 
-await NitroHealth.disableBackgroundChanges();
+await NitroHealth.disableBackgroundChanges("all");
 ```
 
 In polling mode, configure and disable cannot create or cancel the consumer's scheduler, so both return `user-action-required`. Observer frequencies are HealthKit scheduling hints, not timing guarantees.
@@ -1232,7 +1230,7 @@ console.log(workoutResult.storedRecordingMethods[0]);
 
 `activityType` accepts `WritableWorkoutActivityType`, the portable subset that reads back with the same normalized meaning. Read-only and unknown activities reject rather than silently changing meaning. Canonical writes choose one native subtype where reads broaden several variants.
 
-`displayName` is write intent, not a promise that both stores expose the same native field. It becomes the Android workout `title` and the iOS workout `brandName`; reads keep those fields separate. The workout interval supplies elapsed duration. This API does not write pause events, distance/energy totals, routes, segments, laps, or planned workouts.
+`displayName` is the name shown for the workout, and reads return it in the same field. The workout interval supplies elapsed duration. This API does not write pause events, distance/energy totals, routes, segments, laps, or planned workouts.
 
 ### Write Nutrition
 
@@ -1482,6 +1480,22 @@ await NitroHealth.readStatistics("steps", {
 | type `StatisticsBucket`               | `StatisticsBucketSize`         |
 | type `AggregateOnlyHealthDataType`    | `StatisticsOnlyHealthDataType` |
 
+**Fields and methods**
+
+| Before                                          | After                                 |
+| ----------------------------------------------- | ------------------------------------- |
+| workout `title` or `brandName`                  | `displayName`, on both platforms      |
+| workout `activeDuration`                        | `activeDurationSeconds`               |
+| workout `totalDistance`                         | `totalDistanceMeters`                 |
+| workout `totalActiveEnergyBurned`               | `totalActiveEnergyBurnedKilocalories` |
+| body mass sample `startDate` and `endDate`      | `date`                                |
+| `capabilities.backgroundChanges.backgroundRead` | `capabilities.backgroundRead`         |
+| `disableBackgroundChanges()`                    | `disableBackgroundChanges("all")`     |
+
+`disableBackgroundChanges(undefined)` now rejects with `invalid-argument`. Before, it turned off every data type.
+
+`PointHealthSample` and `IntervalHealthSample` are new types for code that handles any sample with a `date`, or any with a `startDate` and `endDate`.
+
 ## Breaking Migration
 
 This API replaces the previous surface; removed names and shapes are not compatibility aliases.
@@ -1500,7 +1514,7 @@ This API replaces the previous surface; removed names and shapes are not compati
 - Save methods no longer resolve `void`; consume or deliberately ignore their `completed` result and ordered `storedRecordingMethods` (`saveDistance()` also returns `storedScope`).
 - Replace `deleteSamplesByUuids` and `deleteSamplesByTimeRange` with `deleteRecordsByIds` and `deleteRecordsByTimeRange`; both now return typed outcomes.
 - Sleep results are now `session-envelope` or `stage` records. Stage-less sessions no longer produce a synthetic `asleep` interval.
-- Workout `durationSeconds`, `activityType`, `totalDistanceMeters`, and `totalEnergyBurnedKcal` are now `elapsedDurationSeconds`, `activity`, `totalDistance`, and `totalActiveEnergyBurned`. `activeDuration`, `brandName`, and metric availability are explicit. Workout write `title` is now `displayName` intent.
+- Workout `durationSeconds`, `activityType`, `totalDistanceMeters`, and `totalEnergyBurnedKcal` are now `elapsedDurationSeconds`, `activity`, `totalDistanceMeters`, and `totalActiveEnergyBurnedKilocalories`. `activeDurationSeconds` and metric availability are explicit. The workout `title` is now `displayName`.
 - Distance reads/statistics now include `scope`; distance writes require `scope: 'walking-running'` and return `storedScope`.
 - Root exports no longer include `Native*` types or `NitroHealthSpec`. Platform and source subpaths are not package entry points.
 

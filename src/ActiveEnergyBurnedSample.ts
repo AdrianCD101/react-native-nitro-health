@@ -1,11 +1,7 @@
-import type { HealthSample } from "./HealthSample";
+import type { IntervalHealthSample } from "./IntervalHealthSample";
 
 /** Active energy interval returned by {@linkcode NitroHealth.readActiveEnergyBurned}. */
-export interface ActiveEnergyBurnedSample extends HealthSample {
-  /** Inclusive start of the sample interval. */
-  startDate: Date;
-  /** Exclusive end of the sample interval. */
-  endDate: Date;
+export interface ActiveEnergyBurnedSample extends IntervalHealthSample {
   /** Active energy burned in kilocalories. */
   kilocalories: number;
 }

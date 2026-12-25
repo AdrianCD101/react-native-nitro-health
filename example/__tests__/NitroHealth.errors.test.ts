@@ -174,7 +174,6 @@ describe("NitroHealth error codes", () => {
 
   it("rejects a delete that matched no record with not-found", async () => {
     mockNitroHealth.deleteRecordsByIds.mockResolvedValueOnce({
-      status: "completed",
       deletedCountStatus: "known",
       deletedCount: 0,
     });

@@ -20,7 +20,6 @@ describe("NitroHealth delete contract", () => {
     ];
 
     mockNitroHealth.deleteRecordsByIds.mockResolvedValue({
-      status: "completed",
       deletedCountStatus: "known",
       deletedCount: 2,
     });
@@ -38,7 +37,6 @@ describe("NitroHealth delete contract", () => {
 
   it("preserves an unverifiable identity deletion count", async () => {
     mockNitroHealth.deleteRecordsByIds.mockResolvedValue({
-      status: "completed",
       deletedCountStatus: "unverifiable",
     });
 
@@ -51,22 +49,10 @@ describe("NitroHealth delete contract", () => {
     });
   });
 
-  it("rejects a native no-match-or-ownership identity outcome", async () => {
-    mockNitroHealth.deleteRecordsByIds.mockResolvedValue({
-      status: "notFoundOrNotOwned",
-      deletedCountStatus: "unverifiable",
-    });
-
-    await expect(
-      NitroHealth.deleteRecordsByIds("sleep", [{ kind: "record", id: "foreign-record" }]),
-    ).rejects.toThrow("Identity deletion returned an unsupported native status");
-  });
-
   it("deletes caller-owned records by time range with typed count visibility", async () => {
     const startDate = new Date("2026-01-01T09:00:00.000Z");
     const endDate = new Date("2026-01-01T09:30:00.000Z");
     mockNitroHealth.deleteRecordsByTimeRange.mockResolvedValue({
-      status: "completed",
       deletedCountStatus: "known",
       deletedCount: 3,
     });
@@ -156,7 +142,6 @@ describe("NitroHealth delete contract", () => {
 
   it("rejects malformed native deletion results", async () => {
     mockNitroHealth.deleteRecordsByIds.mockResolvedValue({
-      status: "completed",
       deletedCountStatus: "known",
       deletedCount: -1,
     });
@@ -166,18 +151,17 @@ describe("NitroHealth delete contract", () => {
     ).rejects.toThrow("Native deletion result has an invalid deleted count");
 
     mockNitroHealth.deleteRecordsByTimeRange.mockResolvedValue({
-      status: "notFoundOrNotOwned",
       deletedCountStatus: "unverifiable",
+      deletedCount: 1,
     });
     await expect(
       NitroHealth.deleteRecordsByTimeRange("steps", {
         startDate: new Date("2026-01-01T00:00:00.000Z"),
         endDate: new Date("2026-01-02T00:00:00.000Z"),
       }),
-    ).rejects.toThrow("Time-range deletion returned an unsupported native status");
+    ).rejects.toThrow("Unverifiable native deletion result contains a deleted count");
 
     mockNitroHealth.deleteRecordsByIds.mockResolvedValue({
-      status: "completed",
       deletedCountStatus: "known",
       deletedCount: 0,
     });

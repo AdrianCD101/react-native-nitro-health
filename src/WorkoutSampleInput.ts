@@ -13,6 +13,6 @@ export interface WorkoutSampleInput extends HealthWriteMetadataInput {
   endDate: Date;
   /** Portable workout activity recorded during the interval. */
   activityType: WritableWorkoutActivityType;
-  /** Optional user-visible label, stored using the closest native workout metadata. */
+  /** Name shown for the workout. Reads return it as {@linkcode WorkoutSample.displayName}. */
   displayName?: string;
 }

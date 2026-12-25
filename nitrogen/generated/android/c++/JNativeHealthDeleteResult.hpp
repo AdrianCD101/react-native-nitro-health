@@ -11,9 +11,7 @@
 #include "NativeHealthDeleteResult.hpp"
 
 #include "JNativeDeletedCountStatus.hpp"
-#include "JNativeHealthDeleteStatus.hpp"
 #include "NativeDeletedCountStatus.hpp"
-#include "NativeHealthDeleteStatus.hpp"
 #include <optional>
 
 namespace margelo::nitro::nitrohealth {
@@ -35,14 +33,11 @@ namespace margelo::nitro::nitrohealth {
     [[nodiscard]]
     NativeHealthDeleteResult toCpp() const {
       static const auto clazz = javaClassStatic();
-      static const auto fieldStatus = clazz->getField<JNativeHealthDeleteStatus>("status");
-      jni::local_ref<JNativeHealthDeleteStatus> status = this->getFieldValue(fieldStatus);
       static const auto fieldDeletedCountStatus = clazz->getField<JNativeDeletedCountStatus>("deletedCountStatus");
       jni::local_ref<JNativeDeletedCountStatus> deletedCountStatus = this->getFieldValue(fieldDeletedCountStatus);
       static const auto fieldDeletedCount = clazz->getField<jni::JDouble>("deletedCount");
       jni::local_ref<jni::JDouble> deletedCount = this->getFieldValue(fieldDeletedCount);
       return NativeHealthDeleteResult(
-        status->toCpp(),
         deletedCountStatus->toCpp(),
         deletedCount != nullptr ? std::make_optional(deletedCount->value()) : std::nullopt
       );
@@ -54,12 +49,11 @@ namespace margelo::nitro::nitrohealth {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeHealthDeleteResult::javaobject> fromCpp(const NativeHealthDeleteResult& value) {
-      using JSignature = JNativeHealthDeleteResult(jni::alias_ref<JNativeHealthDeleteStatus>, jni::alias_ref<JNativeDeletedCountStatus>, jni::alias_ref<jni::JDouble>);
+      using JSignature = JNativeHealthDeleteResult(jni::alias_ref<JNativeDeletedCountStatus>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
-        JNativeHealthDeleteStatus::fromCpp(value.status),
         JNativeDeletedCountStatus::fromCpp(value.deletedCountStatus),
         value.deletedCount.has_value() ? jni::JDouble::valueOf(value.deletedCount.value()) : nullptr
       );

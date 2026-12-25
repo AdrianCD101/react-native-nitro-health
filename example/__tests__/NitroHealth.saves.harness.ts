@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { describe, expect, it } from "react-native-harness";
 import { NitroHealth } from "react-native-nitro-health";
-import type { HealthSample, WorkoutSample } from "react-native-nitro-health";
+import type { HealthSample } from "react-native-nitro-health";
 
 import {
   requireVerifiedPermissions,
@@ -31,10 +31,6 @@ function assertOrigin(sample: HealthSample): void {
     expect(["string", "undefined"]).toContain(typeof sample.device.manufacturer);
     expect(["string", "undefined"]).toContain(typeof sample.device.model);
   }
-}
-
-function getWorkoutDisplayName(workout: WorkoutSample): string | undefined {
-  return workout.title ?? workout.brandName;
 }
 
 const recordingMethodReadRange = {
@@ -473,7 +469,7 @@ describe("NitroHealth saves (native)", () => {
           sample.activity.status === "known" &&
           sample.activity.type === "running" &&
           sample.activity.portability === "portable" &&
-          getWorkoutDisplayName(sample) === "Nitro Health Harness Run" &&
+          sample.displayName === "Nitro Health Harness Run" &&
           sample.startDate.getTime() === saveInterval.startDate.getTime() &&
           sample.endDate.getTime() === saveInterval.endDate.getTime(),
       );
@@ -482,14 +478,6 @@ describe("NitroHealth saves (native)", () => {
 
       if (saved !== undefined) {
         assertOrigin(saved);
-
-        if (Platform.OS === "ios") {
-          expect(saved.title).toBeUndefined();
-          expect(saved.brandName).toBe("Nitro Health Harness Run");
-        } else {
-          expect(saved.title).toBe("Nitro Health Harness Run");
-          expect(saved.brandName).toBeUndefined();
-        }
       }
     } finally {
       await NitroHealth.deleteRecordsByTimeRange("workout", saveReadRange);

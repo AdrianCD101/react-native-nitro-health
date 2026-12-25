@@ -19,32 +19,23 @@ export type BackgroundChangesCapability =
       mode: "observer";
       /** Frequencies accepted when configuring observer delivery. */
       frequencies: ReadonlyArray<BackgroundDeliveryFrequency>;
-      /** Separate background-read access is included in normal read authorization. */
-      backgroundRead: "included";
     }
   | {
       /** The application must periodically drain change tokens itself. */
       mode: "polling";
       /** Scheduling is owned by the consuming application. */
       scheduling: "app-owned";
-      /** Current access for reads performed while the app is in the background. */
-      backgroundRead: HealthAdditionalAccessStatus;
     };
 
 /** Runtime capabilities for platform-divergent health workflows. */
-export type HealthCapabilities =
-  | {
-      /** System observer delivery is available. */
-      backgroundChanges: Extract<BackgroundChangesCapability, { mode: "observer" }>;
-      /** Historical reads are included in normal authorization. */
-      historyRead: "included";
-    }
-  | {
-      /** The consuming application must own polling. */
-      backgroundChanges: Extract<BackgroundChangesCapability, { mode: "polling" }>;
-      /** Access available for reading outside the default history window. */
-      historyRead: HealthAdditionalAccessStatus;
-    };
+export interface HealthCapabilities {
+  /** How the app learns about changes while it is in the background. */
+  backgroundChanges: BackgroundChangesCapability;
+  /** Access for reads made while the app is in the background. */
+  backgroundRead: HealthAdditionalAccessStatus;
+  /** Access for reading data older than the default history window. */
+  historyRead: HealthAdditionalAccessStatus;
+}
 
 /** Result returned after requesting an additional access capability. */
 export interface HealthAdditionalAccessResult {

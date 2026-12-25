@@ -2,6 +2,8 @@ import type { BackgroundChangesConfigurationResult } from "../BackgroundChangesR
 import type { HealthAuthorizationResult } from "../HealthAuthorizationResult";
 import type { HealthAvailability, HealthAvailabilityRecoveryResult } from "../HealthAvailability";
 import type {
+  BackgroundChangesCapability,
+  HealthAdditionalAccessStatus,
   HealthAdditionalAccess,
   HealthAdditionalAccessResult,
   HealthCapabilities,
@@ -107,7 +109,7 @@ export function makeAvailabilityRecoveryResult(
 
 function makeAdditionalAccessStatus(
   status: NativeHealthAdditionalAccessStatus,
-): HealthCapabilities["historyRead"] {
+): HealthAdditionalAccessStatus {
   const nativeStatus: string = status;
 
   switch (nativeStatus) {
@@ -126,41 +128,28 @@ function makeAdditionalAccessStatus(
   throw new HealthError("internal", `Unsupported native additional access status: ${nativeStatus}`);
 }
 
-export function makeHealthCapabilities(capabilities: NativeHealthCapabilities): HealthCapabilities {
-  const historyRead = makeAdditionalAccessStatus(capabilities.historyRead);
-
-  if (capabilities.backgroundChangesMode === "observer") {
-    if (capabilities.backgroundRead !== "included" || capabilities.historyRead !== "included") {
-      throw new HealthError(
-        "internal",
-        "Observer capabilities require included background and historical access",
-      );
-    }
-
-    return {
-      backgroundChanges: {
-        mode: "observer",
-        frequencies: ["immediate", "hourly", "daily", "weekly"],
-        backgroundRead: "included",
-      },
-      historyRead: "included",
-    };
+function makeBackgroundChangesCapability(
+  mode: NativeHealthCapabilities["backgroundChangesMode"],
+): BackgroundChangesCapability {
+  if (mode === "observer") {
+    return { mode: "observer", frequencies: ["immediate", "hourly", "daily", "weekly"] };
   }
 
-  if (capabilities.backgroundChangesMode !== "polling") {
+  if (mode !== "polling") {
     throw new HealthError(
       "internal",
-      `Unsupported native background changes mode: ${String(capabilities.backgroundChangesMode)}`,
+      `Unsupported native background changes mode: ${String(mode)}`,
     );
   }
 
+  return { mode: "polling", scheduling: "app-owned" };
+}
+
+export function makeHealthCapabilities(capabilities: NativeHealthCapabilities): HealthCapabilities {
   return {
-    backgroundChanges: {
-      mode: "polling",
-      scheduling: "app-owned",
-      backgroundRead: makeAdditionalAccessStatus(capabilities.backgroundRead),
-    },
-    historyRead,
+    backgroundChanges: makeBackgroundChangesCapability(capabilities.backgroundChangesMode),
+    backgroundRead: makeAdditionalAccessStatus(capabilities.backgroundRead),
+    historyRead: makeAdditionalAccessStatus(capabilities.historyRead),
   };
 }
 
@@ -411,8 +400,8 @@ export function makeHealthAuthorizationResult(
 }
 
 function makeKnownDeletedCount(result: NativeHealthDeleteResult): number {
-  if (result.status !== "completed" || result.deletedCountStatus !== "known") {
-    throw new HealthError("internal", "Identity deletion did not return an exact completed count");
+  if (result.deletedCountStatus !== "known") {
+    throw new HealthError("internal", "Identity deletion did not return an exact count");
   }
 
   if (
@@ -430,10 +419,6 @@ export function makeIdentityDeleteResult(
   result: NativeHealthDeleteResult,
   requestedCount: number,
 ): HealthIdentityDeleteResult {
-  if (result.status !== "completed") {
-    throw new HealthError("internal", "Identity deletion returned an unsupported native status");
-  }
-
   if (result.deletedCountStatus === "unverifiable") {
     if (result.deletedCount !== undefined) {
       throw new HealthError(
@@ -472,10 +457,6 @@ export function makeIdentityDeleteResult(
 export function makeTimeRangeDeleteResult(
   result: NativeHealthDeleteResult,
 ): HealthTimeRangeDeleteResult {
-  if (result.status !== "completed") {
-    throw new HealthError("internal", "Time-range deletion returned an unsupported native status");
-  }
-
   if (result.deletedCountStatus === "known") {
     if (
       result.deletedCount === undefined ||
