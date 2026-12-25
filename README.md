@@ -828,6 +828,13 @@ const tokyoDays = await NitroHealth.readStatistics("steps", {
 
 `timeZone` is an optional IANA identifier that day, week, and month buckets are computed in; omitted means the device's current zone at query time. Every returned bucket echoes the resolved zone as `timeZone`, so results stay self-describing after the fact. Invalid identifiers (including fixed offsets like `"+01:00"`) reject; only real IANA names and `"UTC"` resolve.
 
+**Samples recorded in another time zone** can count toward different day, week, and month buckets on each platform. For example, a drink logged at 08:00 on January 2 in Tokyo, read with `timeZone: "America/New_York"`:
+
+- **iOS** counts it toward January 1. HealthKit uses the instant, and it was still January 1 in New York.
+- **Android** counts it toward January 2. Health Connect uses the date and time on the clock where the sample was recorded, whichever zone you query in.
+
+This only matters when a sample's zone differs from the one you query in, for example after the user travels. Hour buckets use the exact instant on both platforms.
+
 | Data type                    | Metrics             | Unit                 |
 | ---------------------------- | ------------------- | -------------------- |
 | `steps`                      | `sum`               | count                |
@@ -973,7 +980,7 @@ if (hasUndatedChanges) {
 ```
 
 - **`days`** lists each day a created or updated sample touches, once and in order. `date` is `YYYY-MM-DD`, and `startDate` and `endDate` follow clock changes. A sample that ends at midnight doesn't touch the next day.
-- **Samples recorded in another time zone** go on the same day as in `readStatistics`, which differs by platform. HealthKit uses the sample's day in `timeZone`. Health Connect uses the date on the clock where the sample was recorded: 08:00 on January 2 in Tokyo counts toward January 2, even though it was still January 1 in New York.
+- **Samples recorded in another time zone** go on the same day as in `readStatistics`, which [differs by platform](#aggregation).
 - **`hasUndatedChanges`** is `true` when a record was deleted, or updated to have no samples, because those changes carry no dates. Handle `{ tokenExpired: true }` the same way: re-read every day you track.
 - **Edits that move a record to another day:** on iOS an edit arrives as a deletion plus an upsert, so `hasUndatedChanges` covers the old day. On Android it arrives as a plain update with only the new dates, and nothing marks the old day. Re-read recent days from time to time to pick those up.
 
