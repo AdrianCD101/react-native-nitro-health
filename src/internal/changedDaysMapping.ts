@@ -3,24 +3,28 @@ import type { ChangeTrackedHealthDataType } from "../HealthDataType";
 import { HealthError } from "../HealthError";
 import type { HealthRecordChange } from "../HealthRecordChange";
 import type { HealthSampleByDataType } from "../HealthSampleByDataType";
+import type { NativeHealthChangedRange } from "../NativeHealthChangedRange";
 import type { NativeHealthDaysResult } from "../NativeHealthDaysResult";
-import type { NativeHealthTimeRangeQuery } from "../NativeHealthTimeRangeQuery";
 import { dateToTimeMs } from "./validation";
 
 type ChangedSample = HealthSampleByDataType[ChangeTrackedHealthDataType];
 
-function makeSampleRange(sample: ChangedSample, label: string): NativeHealthTimeRangeQuery {
+function makeSampleRange(sample: ChangedSample, label: string): NativeHealthChangedRange {
   // Changes can come back from storage, where a Date may have become a string.
-  if ("date" in sample) {
-    const timeMs = dateToTimeMs(sample.date, `${label}: a valid date is required`);
+  const [startName, endName, startDate, endDate] =
+    "date" in sample
+      ? ["date", "date", sample.date, sample.date]
+      : ["startDate", "endDate", sample.startDate, sample.endDate];
+  const range: NativeHealthChangedRange = {
+    startTimeMs: dateToTimeMs(startDate, `${label}: a valid ${startName} is required`),
+    endTimeMs: dateToTimeMs(endDate, `${label}: a valid ${endName} is required`),
+  };
 
-    return { startTimeMs: timeMs, endTimeMs: timeMs };
+  if (sample.zoneOffset !== undefined) {
+    range.zoneOffset = sample.zoneOffset;
   }
 
-  return {
-    startTimeMs: dateToTimeMs(sample.startDate, `${label}: a valid startDate is required`),
-    endTimeMs: dateToTimeMs(sample.endDate, `${label}: a valid endDate is required`),
-  };
+  return range;
 }
 
 export function assertChangedDaysTimeZone(options: HealthChangedDaysOptions | undefined): void {
@@ -36,7 +40,7 @@ export function assertChangedDaysTimeZone(options: HealthChangedDaysOptions | un
 
 export function makeChangedRanges(
   changes: ReadonlyArray<HealthRecordChange<ChangeTrackedHealthDataType>>,
-): Array<NativeHealthTimeRangeQuery> {
+): Array<NativeHealthChangedRange> {
   return changes.flatMap((change, changeIndex) =>
     change.type === "delete"
       ? []

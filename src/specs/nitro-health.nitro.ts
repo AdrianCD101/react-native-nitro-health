@@ -31,6 +31,7 @@ import type {
   NativeBackgroundChangesMode,
   NativeHealthCapabilities,
 } from "../NativeHealthCapabilities";
+import type { NativeHealthChangedRange } from "../NativeHealthChangedRange";
 import type { NativeHealthChangesResult } from "../NativeHealthChangesResult";
 import type { NativeHealthDataOrigin } from "../NativeHealthDataOrigin";
 import type { NativeHealthDateRangeQuery } from "../NativeHealthDateRangeQuery";
@@ -91,7 +92,7 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   createChangesToken(dataType: string): Promise<string>;
   getChanges(dataType: string, changesToken: string): Promise<NativeHealthChangesResult>;
   getDays(
-    ranges: Array<NativeHealthTimeRangeQuery>,
+    ranges: Array<NativeHealthChangedRange>,
     timeZone?: string,
   ): Promise<NativeHealthDaysResult>;
   readSteps(query: NativeHealthDateRangeQuery): Promise<NativeStepSamplePage>;

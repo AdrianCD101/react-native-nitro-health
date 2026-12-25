@@ -21,7 +21,13 @@ export interface HealthChangedDaysOptions {
 
 /** Days touched by a list of changes, returned by {@linkcode NitroHealth.getChangedDays}. */
 export interface HealthChangedDays {
-  /** Every day a created or updated sample touches, once each, earliest first. */
+  /**
+   * Every day a created or updated sample touches, once each, earliest first.
+   *
+   * A sample goes on the same day as in {@linkcode NitroHealth.readStatistics}. On iOS that is its
+   * day in {@linkcode HealthChangedDays.timeZone}. On Android it is the date on the clock where the
+   * sample was recorded, whichever time zone you ask for.
+   */
   days: Array<HealthDay>;
   /**
    * Whether some changes can't be placed on a day: a deletion, or an update that left a record

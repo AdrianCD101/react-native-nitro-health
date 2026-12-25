@@ -80,6 +80,28 @@ describe("NitroHealth changed days", () => {
     );
   });
 
+  it("sends the UTC offset a sample was recorded at", async () => {
+    await NitroHealth.getChangedDays([
+      {
+        ...stepsUpsert,
+        samples: [
+          { ...sampleBase("steps-1"), startDate, endDate, count: 10, zoneOffset: "+09:00" },
+        ],
+      },
+    ]);
+
+    expect(mockNitroHealth.getDays).toHaveBeenCalledWith(
+      [
+        {
+          startTimeMs: startDate.getTime(),
+          endTimeMs: endDate.getTime(),
+          zoneOffset: "+09:00",
+        },
+      ],
+      undefined,
+    );
+  });
+
   it.each<{ change: string; changes: Array<HealthRecordChange<"steps">>; expected: boolean }>([
     { change: "no change", changes: [], expected: false },
     { change: "an upsert with samples", changes: [stepsUpsert], expected: false },

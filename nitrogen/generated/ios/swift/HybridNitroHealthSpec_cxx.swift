@@ -374,7 +374,7 @@ open class HybridNitroHealthSpec_cxx {
   }
   
   @inline(__always)
-  public final func getDays(ranges: bridge.std__vector_NativeHealthTimeRangeQuery_, timeZone: bridge.std__optional_std__string_) -> bridge.Result_std__shared_ptr_Promise_NativeHealthDaysResult___ {
+  public final func getDays(ranges: bridge.std__vector_NativeHealthChangedRange_, timeZone: bridge.std__optional_std__string_) -> bridge.Result_std__shared_ptr_Promise_NativeHealthDaysResult___ {
     do {
       let __result = try self.__implementation.getDays(ranges: ranges.map({ __item in __item }), timeZone: { () -> String? in
         if bridge.has_value_std__optional_std__string_(timeZone) {

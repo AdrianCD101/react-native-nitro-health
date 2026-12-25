@@ -3,11 +3,12 @@ import NitroModules
 
 extension HybridNitroHealth {
     func getDays(
-        ranges: [NativeHealthTimeRangeQuery],
+        ranges: [NativeHealthChangedRange],
         timeZone: String?
     ) throws -> Promise<NativeHealthDaysResult> {
         return Promise<NativeHealthDaysResult>.async {
             let resolvedTimeZone = try resolveIanaTimeZone(timeZone, errorPrefix: "getChangedDays")
+            // Unlike Health Connect, HealthKit buckets by instant, so a range's zoneOffset is unused.
             let days = makeZonedDays(
                 ranges: ranges.map { (startTimeMs: $0.startTimeMs, endTimeMs: $0.endTimeMs) },
                 timeZone: resolvedTimeZone

@@ -72,6 +72,7 @@ import com.margelo.nitro.nitrohealth.NativeHealthAvailability
 import com.margelo.nitro.nitrohealth.NativeHealthAvailabilityRecoveryResult
 import com.margelo.nitro.nitrohealth.NativeHealthAvailabilityStatus
 import com.margelo.nitro.nitrohealth.NativeHealthCapabilities
+import com.margelo.nitro.nitrohealth.NativeHealthChangedRange
 import com.margelo.nitro.nitrohealth.NativeHealthChangesResult
 import com.margelo.nitro.nitrohealth.NativeHealthDateRangeQuery
 import com.margelo.nitro.nitrohealth.NativeHealthDataOrigin
@@ -402,7 +403,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     override fun getDays(
-        ranges: Array<NativeHealthTimeRangeQuery>,
+        ranges: Array<NativeHealthChangedRange>,
         timeZone: String?
     ): Promise<NativeHealthDaysResult> {
         return Promise.async {

@@ -114,6 +114,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAvailability; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthCapabilities; }
 // Forward declaration of `NativeHealthChange` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChange; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeHealthChangesResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChangesResult; }
 // Forward declaration of `NativeHealthDataOrigin` to properly resolve imports.
@@ -321,6 +323,7 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeHealthAvailabilityStatus.hpp"
 #include "NativeHealthCapabilities.hpp"
 #include "NativeHealthChange.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeHealthChangesResult.hpp"
 #include "NativeHealthDataOrigin.hpp"
 #include "NativeHealthDateRangeQuery.hpp"

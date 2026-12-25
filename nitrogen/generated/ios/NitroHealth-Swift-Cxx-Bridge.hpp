@@ -112,6 +112,8 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAvailability; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthCapabilities; }
 // Forward declaration of `NativeHealthChange` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChange; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeHealthChangesResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthChangesResult; }
 // Forward declaration of `NativeHealthDay` to properly resolve imports.
@@ -144,8 +146,6 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthSampleMetadata; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthStatistics; }
 // Forward declaration of `NativeHealthSyncMetadata` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthSyncMetadata; }
-// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
 // Forward declaration of `NativeHealthWriteMetadata` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthWriteMetadata; }
 // Forward declaration of `NativeHealthWriteProvenance` to properly resolve imports.
@@ -314,6 +314,7 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeHealthAvailabilityStatus.hpp"
 #include "NativeHealthCapabilities.hpp"
 #include "NativeHealthChange.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeHealthChangesResult.hpp"
 #include "NativeHealthDay.hpp"
 #include "NativeHealthDaysResult.hpp"
@@ -330,7 +331,6 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeHealthSampleMetadata.hpp"
 #include "NativeHealthStatistics.hpp"
 #include "NativeHealthSyncMetadata.hpp"
-#include "NativeHealthTimeRangeQuery.hpp"
 #include "NativeHealthWriteMetadata.hpp"
 #include "NativeHealthWriteProvenance.hpp"
 #include "NativeHealthWriteResult.hpp"
@@ -1705,13 +1705,13 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return Func_void_NativeHealthDaysResult_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::vector<NativeHealthTimeRangeQuery>
+  // pragma MARK: std::vector<NativeHealthChangedRange>
   /**
-   * Specialized version of `std::vector<NativeHealthTimeRangeQuery>`.
+   * Specialized version of `std::vector<NativeHealthChangedRange>`.
    */
-  using std__vector_NativeHealthTimeRangeQuery_ = std::vector<NativeHealthTimeRangeQuery>;
-  inline std::vector<NativeHealthTimeRangeQuery> create_std__vector_NativeHealthTimeRangeQuery_(size_t size) noexcept {
-    std::vector<NativeHealthTimeRangeQuery> vector;
+  using std__vector_NativeHealthChangedRange_ = std::vector<NativeHealthChangedRange>;
+  inline std::vector<NativeHealthChangedRange> create_std__vector_NativeHealthChangedRange_(size_t size) noexcept {
+    std::vector<NativeHealthChangedRange> vector;
     vector.reserve(size);
     return vector;
   }

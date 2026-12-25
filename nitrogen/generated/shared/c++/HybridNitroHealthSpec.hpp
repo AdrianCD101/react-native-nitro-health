@@ -35,8 +35,8 @@ namespace margelo::nitro::nitrohealth { enum class BackgroundDeliveryFrequency; 
 namespace margelo::nitro::nitrohealth { struct NativeHealthChangesResult; }
 // Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
-// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeStepSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeStepSamplePage; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
@@ -69,6 +69,8 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeBasalBodyTemperatureSamplePage; }
 // Forward declaration of `NativeHeartRateStatistics` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHeartRateStatistics; }
+// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
 // Forward declaration of `NativeRestingHeartRateSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeRestingHeartRateSamplePage; }
 // Forward declaration of `NativeHeartRateVariabilitySamplePage` to properly resolve imports.
@@ -160,7 +162,7 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 #include <functional>
 #include "NativeHealthChangesResult.hpp"
 #include "NativeHealthDaysResult.hpp"
-#include "NativeHealthTimeRangeQuery.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeStepSamplePage.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
 #include "NativeDistanceSamplePage.hpp"
@@ -177,6 +179,7 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 #include "NativeLeanBodyMassSamplePage.hpp"
 #include "NativeBasalBodyTemperatureSamplePage.hpp"
 #include "NativeHeartRateStatistics.hpp"
+#include "NativeHealthTimeRangeQuery.hpp"
 #include "NativeRestingHeartRateSamplePage.hpp"
 #include "NativeHeartRateVariabilitySamplePage.hpp"
 #include "NativeOxygenSaturationSamplePage.hpp"
@@ -259,7 +262,7 @@ namespace margelo::nitro::nitrohealth {
       virtual bool acknowledgeBackgroundChange(const std::string& deliveryId) = 0;
       virtual std::shared_ptr<Promise<std::string>> createChangesToken(const std::string& dataType) = 0;
       virtual std::shared_ptr<Promise<NativeHealthChangesResult>> getChanges(const std::string& dataType, const std::string& changesToken) = 0;
-      virtual std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthTimeRangeQuery>& ranges, const std::optional<std::string>& timeZone) = 0;
+      virtual std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) = 0;
       virtual std::shared_ptr<Promise<NativeStepSamplePage>> readSteps(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeDistanceSamplePage>> readDistance(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeActiveEnergyBurnedSamplePage>> readActiveEnergyBurned(const NativeHealthDateRangeQuery& query) = 0;

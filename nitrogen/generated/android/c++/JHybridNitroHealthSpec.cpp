@@ -207,10 +207,12 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStatus; }
 // Forward declaration of `BackgroundDeliveryFrequency` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class BackgroundDeliveryFrequency; }
-// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDateRangeQuery; }
+// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
 // Forward declaration of `NativeHealthStatisticsQuery` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthStatisticsQuery; }
 // Forward declaration of `NativeStepSampleInput` to properly resolve imports.
@@ -473,10 +475,12 @@ namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 #include "BackgroundDeliveryFrequency.hpp"
 #include "JBackgroundDeliveryFrequency.hpp"
 #include "JFunc_void_std__vector_std__string__std__string.hpp"
-#include "NativeHealthTimeRangeQuery.hpp"
-#include "JNativeHealthTimeRangeQuery.hpp"
+#include "NativeHealthChangedRange.hpp"
+#include "JNativeHealthChangedRange.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
 #include "JNativeHealthDateRangeQuery.hpp"
+#include "NativeHealthTimeRangeQuery.hpp"
+#include "JNativeHealthTimeRangeQuery.hpp"
 #include "NativeHealthStatisticsQuery.hpp"
 #include "JNativeHealthStatisticsQuery.hpp"
 #include "NativeStepSampleInput.hpp"
@@ -749,14 +753,14 @@ namespace margelo::nitro::nitrohealth {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<NativeHealthDaysResult>> JHybridNitroHealthSpec::getDays(const std::vector<NativeHealthTimeRangeQuery>& ranges, const std::optional<std::string>& timeZone) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<JNativeHealthTimeRangeQuery>> /* ranges */, jni::alias_ref<jni::JString> /* timeZone */)>("getDays");
+  std::shared_ptr<Promise<NativeHealthDaysResult>> JHybridNitroHealthSpec::getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<JNativeHealthChangedRange>> /* ranges */, jni::alias_ref<jni::JString> /* timeZone */)>("getDays");
     auto __result = method(_javaPart, [&](auto&& __input) {
       size_t __size = __input.size();
-      jni::local_ref<jni::JArrayClass<JNativeHealthTimeRangeQuery>> __array = jni::JArrayClass<JNativeHealthTimeRangeQuery>::newArray(__size);
+      jni::local_ref<jni::JArrayClass<JNativeHealthChangedRange>> __array = jni::JArrayClass<JNativeHealthChangedRange>::newArray(__size);
       for (size_t __i = 0; __i < __size; __i++) {
         const auto& __element = __input[__i];
-        auto __elementJni = JNativeHealthTimeRangeQuery::fromCpp(__element);
+        auto __elementJni = JNativeHealthChangedRange::fromCpp(__element);
         __array->setElement(__i, *__elementJni);
       }
       return __array;

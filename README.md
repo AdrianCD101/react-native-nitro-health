@@ -973,6 +973,7 @@ if (hasUndatedChanges) {
 ```
 
 - **`days`** lists each day a created or updated sample touches, once and in order. `date` is `YYYY-MM-DD`, and `startDate` and `endDate` follow clock changes. A sample that ends at midnight doesn't touch the next day.
+- **Samples recorded in another time zone** go on the same day as in `readStatistics`, which differs by platform. HealthKit uses the sample's day in `timeZone`. Health Connect uses the date on the clock where the sample was recorded: 08:00 on January 2 in Tokyo counts toward January 2, even though it was still January 1 in New York.
 - **`hasUndatedChanges`** is `true` when a record was deleted, or updated to have no samples, because those changes carry no dates. Handle `{ tokenExpired: true }` the same way: re-read every day you track.
 - **Edits that move a record to another day:** on iOS an edit arrives as a deletion plus an upsert, so `hasUndatedChanges` covers the old day. On Android it arrives as a plain update with only the new dates, and nothing marks the old day. Re-read recent days from time to time to pick those up.
 

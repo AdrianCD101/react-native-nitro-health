@@ -91,7 +91,7 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun getDays(ranges: Array<NativeHealthTimeRangeQuery>, timeZone: String?): Promise<NativeHealthDaysResult>
+  abstract fun getDays(ranges: Array<NativeHealthChangedRange>, timeZone: String?): Promise<NativeHealthDaysResult>
   
   @DoNotStrip
   @Keep

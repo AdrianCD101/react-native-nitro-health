@@ -351,49 +351,57 @@ describe("NitroHealth changes (native)", () => {
     }
   });
 
+  // Hydration, because Health Connect leaves this app's steps out of aggregates in CI.
   it("returns changed days that match the daily statistics buckets", async () => {
     await requireVerifiedPermissions([
-      { accessType: "read", dataType: "steps" },
-      { accessType: "write", dataType: "steps" },
+      { accessType: "read", dataType: "hydration" },
+      { accessType: "write", dataType: "hydration" },
     ]);
 
-    // New York's clocks went forward on this day, so it is 23 hours long.
     const timeZone = "America/New_York";
-    const interval = {
-      startDate: new Date("2003-04-06T16:00:00.000Z"),
-      endDate: new Date("2003-04-06T16:30:00.000Z"),
+    const range = {
+      startDate: new Date("2003-04-05T05:00:00.000Z"),
+      endDate: new Date("2003-04-09T04:00:00.000Z"),
     };
-    const day = {
-      startDate: new Date("2003-04-06T05:00:00.000Z"),
-      endDate: new Date("2003-04-07T04:00:00.000Z"),
-    };
-    const baselineToken = await NitroHealth.createChangesToken("steps");
 
-    try {
-      await NitroHealth.saveSteps([{ ...interval, count: 4321 }]);
-      const { changes } = await drainStepChanges(baselineToken);
-      const saved = changes.filter(
-        (change) =>
-          change.type === "upsert" && change.samples.some((sample) => sample.count === 4321),
-      );
-      expect(saved).toHaveLength(1);
-
-      await expect(NitroHealth.getChangedDays(saved, { timeZone })).resolves.toEqual({
-        days: [{ date: "2003-04-06", ...day }],
-        hasUndatedChanges: false,
+    const samples = [
+      // New York's clocks went forward on this day, so its bucket is 23 hours long.
+      {
         timeZone,
-      });
+        startDate: new Date("2003-04-06T16:00:00.000Z"),
+        endDate: new Date("2003-04-06T16:30:00.000Z"),
+      },
+      // April 7 in Tokyo and April 6 in New York: Health Connect and HealthKit choose differently.
+      {
+        timeZone: "Asia/Tokyo",
+        startDate: new Date("2003-04-06T23:00:00.000Z"),
+        endDate: new Date("2003-04-06T23:30:00.000Z"),
+      },
+    ];
 
-      const buckets = await NitroHealth.readStatistics("steps", {
-        ...day,
-        bucket: "day",
-        metrics: ["sum"],
-        timeZone,
-      });
-      expect(buckets).toHaveLength(1);
-      expect(buckets[0]).toMatchObject(day);
-    } finally {
-      await NitroHealth.deleteRecordsByTimeRange("steps", interval);
+    for (const sample of samples) {
+      await NitroHealth.deleteRecordsByTimeRange("hydration", range);
+      const baselineToken = await NitroHealth.createChangesToken("hydration");
+
+      try {
+        await NitroHealth.saveHydration([{ ...sample, milliliters: 250 }]);
+        const { changes } = await drainHydrationChanges(baselineToken);
+        const { days, hasUndatedChanges } = await NitroHealth.getChangedDays(changes, { timeZone });
+        const buckets = await NitroHealth.readStatistics("hydration", {
+          ...range,
+          bucket: "day",
+          metrics: ["sum"],
+          timeZone,
+        });
+
+        expect(hasUndatedChanges).toBe(false);
+        expect(days).toHaveLength(1);
+        expect(buckets.map(({ startDate, endDate }) => ({ startDate, endDate }))).toEqual(
+          days.map(({ startDate, endDate }) => ({ startDate, endDate })),
+        );
+      } finally {
+        await NitroHealth.deleteRecordsByTimeRange("hydration", range);
+      }
     }
   });
 

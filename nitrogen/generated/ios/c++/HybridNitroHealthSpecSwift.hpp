@@ -142,8 +142,8 @@ namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
 namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDay` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDay; }
-// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
-namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
+// Forward declaration of `NativeHealthChangedRange` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthChangedRange; }
 // Forward declaration of `NativeStepSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeStepSamplePage; }
 // Forward declaration of `NativeHealthDateRangeQuery` to properly resolve imports.
@@ -176,6 +176,8 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeBasalBodyTemperatureSamplePage; }
 // Forward declaration of `NativeHeartRateStatistics` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHeartRateStatistics; }
+// Forward declaration of `NativeHealthTimeRangeQuery` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeHealthTimeRangeQuery; }
 // Forward declaration of `NativeRestingHeartRateSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeRestingHeartRateSamplePage; }
 // Forward declaration of `NativeHeartRateVariabilitySamplePage` to properly resolve imports.
@@ -339,7 +341,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeNutritionMealType.hpp"
 #include "NativeHealthDaysResult.hpp"
 #include "NativeHealthDay.hpp"
-#include "NativeHealthTimeRangeQuery.hpp"
+#include "NativeHealthChangedRange.hpp"
 #include "NativeStepSamplePage.hpp"
 #include "NativeHealthDateRangeQuery.hpp"
 #include "NativeDistanceSamplePage.hpp"
@@ -356,6 +358,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeLeanBodyMassSamplePage.hpp"
 #include "NativeBasalBodyTemperatureSamplePage.hpp"
 #include "NativeHeartRateStatistics.hpp"
+#include "NativeHealthTimeRangeQuery.hpp"
 #include "NativeRestingHeartRateSamplePage.hpp"
 #include "NativeHeartRateVariabilitySamplePage.hpp"
 #include "NativeOxygenSaturationSamplePage.hpp"
@@ -559,7 +562,7 @@ namespace margelo::nitro::nitrohealth {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthTimeRangeQuery>& ranges, const std::optional<std::string>& timeZone) override {
+    inline std::shared_ptr<Promise<NativeHealthDaysResult>> getDays(const std::vector<NativeHealthChangedRange>& ranges, const std::optional<std::string>& timeZone) override {
       auto __result = _swiftPart.getDays(ranges, timeZone);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
