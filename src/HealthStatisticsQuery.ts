@@ -15,6 +15,10 @@ export interface HealthStatisticsQuery {
    * IANA time-zone identifier that day, week, and month buckets are computed in.
    * Defaults to the device's current time zone at query time. The resolved zone is
    * echoed on every returned bucket as {@linkcode HealthStatistics.timeZone}.
+   *
+   * It sets where buckets start and end. A sample recorded in another zone can still land in a
+   * different bucket per platform: iOS uses its time in this zone, and Android uses the date and
+   * time on the clock where it was recorded. Hour buckets always use the exact instant.
    */
   timeZone?: string;
 }
