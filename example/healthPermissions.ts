@@ -1,5 +1,5 @@
 import type {
-  AggregateOnlyHealthDataType,
+  StatisticsOnlyHealthDataType,
   HealthDataType,
   HealthPermission,
   WritableHealthDataType,
@@ -30,8 +30,8 @@ export const healthDataTypes: Array<HealthDataType> = [
   "nutrition",
 ];
 
-// Read-only aggregate energy concepts; no raw reads or writes exist for these.
-export const aggregateOnlyDataTypes: Array<AggregateOnlyHealthDataType> = [
+// Statistics-only energy concepts; no raw reads or writes exist for these.
+export const statisticsOnlyDataTypes: Array<StatisticsOnlyHealthDataType> = [
   "basalEnergyBurned",
   "totalEnergyBurned",
 ];
@@ -62,6 +62,6 @@ export const writableDataTypes: Array<WritableHealthDataType> = [
 
 export const allHealthPermissions: Array<HealthPermission> = [
   ...healthDataTypes.map((dataType) => ({ accessType: "read" as const, dataType })),
-  ...aggregateOnlyDataTypes.map((dataType) => ({ accessType: "read" as const, dataType })),
+  ...statisticsOnlyDataTypes.map((dataType) => ({ accessType: "read" as const, dataType })),
   ...writableDataTypes.map((dataType) => ({ accessType: "write" as const, dataType })),
 ];

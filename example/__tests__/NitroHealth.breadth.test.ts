@@ -1511,6 +1511,7 @@ describe("NitroHealth breadth data types contract", () => {
           startDate,
           endDate,
           bucket: "day",
+          // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
           metrics: ["avg"],
         }),
       ).rejects.toThrow(`Metric 'avg' is not supported for 'floorsClimbed' (supported: sum)`);
@@ -1523,6 +1524,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("heartRateVariability", {
           startDate,
           endDate,
@@ -1539,6 +1541,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("bloodPressure", {
           startDate,
           endDate,
@@ -1555,6 +1558,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("bloodGlucose", {
           startDate,
           endDate,
@@ -1571,6 +1575,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("bodyTemperature", {
           startDate,
           endDate,
@@ -1587,6 +1592,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("respiratoryRate", {
           startDate,
           endDate,
@@ -1603,6 +1609,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("vo2Max", {
           startDate,
           endDate,
@@ -1619,6 +1626,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("bodyFat", {
           startDate,
           endDate,
@@ -1635,6 +1643,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("leanBodyMass", {
           startDate,
           endDate,
@@ -1651,6 +1660,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("basalBodyTemperature", {
           startDate,
           endDate,
@@ -1667,6 +1677,7 @@ describe("NitroHealth breadth data types contract", () => {
       const endDate = new Date("2026-01-08T00:00:00.000Z");
 
       await expect(
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         NitroHealth.readStatistics("oxygenSaturation", {
           startDate,
           endDate,

@@ -43,7 +43,7 @@ describe("NitroHealth permissions (native)", () => {
     }
   });
 
-  it("reports read states for aggregate-only energy permissions without prompting", async () => {
+  it("reports read states for statistics-only energy permissions without prompting", async () => {
     const permissions = [...basalEnergyReadPermission, ...totalEnergyReadPermission];
     const result = await NitroHealth.getPermissionStatuses(permissions);
 

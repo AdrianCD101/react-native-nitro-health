@@ -9,7 +9,7 @@ jest.mock("react-native-nitro-modules", () => ({
 import { NitroHealth } from "react-native-nitro-health";
 import type { HealthPermission } from "react-native-nitro-health";
 
-describe("NitroHealth aggregate-only energy statistics contract", () => {
+describe("NitroHealth statistics-only energy statistics contract", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -66,6 +66,7 @@ describe("NitroHealth aggregate-only energy statistics contract", () => {
         startDate: new Date("2026-01-01T00:00:00.000Z"),
         endDate: new Date("2026-01-08T00:00:00.000Z"),
         bucket: "day",
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         metrics: ["avg"],
       }),
     ).rejects.toThrow(`Metric 'avg' is not supported for 'basalEnergyBurned' (supported: sum)`);
@@ -79,6 +80,7 @@ describe("NitroHealth aggregate-only energy statistics contract", () => {
         startDate: new Date("2026-01-01T00:00:00.000Z"),
         endDate: new Date("2026-01-08T00:00:00.000Z"),
         bucket: "day",
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         metrics: ["max"],
       }),
     ).rejects.toThrow(`Metric 'max' is not supported for 'totalEnergyBurned' (supported: sum)`);
@@ -86,7 +88,7 @@ describe("NitroHealth aggregate-only energy statistics contract", () => {
     expect(mockNitroHealth.readStatistics).not.toHaveBeenCalled();
   });
 
-  it("accepts read permissions for both aggregate-only energy types", async () => {
+  it("accepts read permissions for both statistics-only energy types", async () => {
     const permissions: Array<HealthPermission> = [
       { accessType: "read", dataType: "basalEnergyBurned" },
       { accessType: "read", dataType: "totalEnergyBurned" },
@@ -105,12 +107,12 @@ describe("NitroHealth aggregate-only energy statistics contract", () => {
     expect(mockNitroHealth.requestAuthorization).toHaveBeenCalledWith(permissions);
   });
 
-  it("rejects write permissions for aggregate-only energy types before crossing the bridge", async () => {
+  it("rejects write permissions for statistics-only energy types before crossing the bridge", async () => {
     const permissions = [{ accessType: "write", dataType: "totalEnergyBurned" }] as const;
 
     // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
     await expect(NitroHealth.requestAuthorization(permissions)).rejects.toThrow(
-      "permissions[0]: totalEnergyBurned is an aggregate-only read type",
+      "permissions[0]: totalEnergyBurned is a statistics-only read type",
     );
 
     expect(mockNitroHealth.requestAuthorization).not.toHaveBeenCalled();

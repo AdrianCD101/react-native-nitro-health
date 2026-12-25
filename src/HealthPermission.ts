@@ -6,7 +6,7 @@ export type HealthPermission =
   | {
       /** Requests read access. */
       accessType: Extract<HealthPermissionAccessType, "read">;
-      /** Health data type to read, including aggregate-only energy concepts. */
+      /** Health data type to read, including statistics-only energy concepts. */
       dataType: HealthPermissionDataType;
     }
   | {

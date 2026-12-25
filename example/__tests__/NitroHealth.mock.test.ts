@@ -836,8 +836,10 @@ describe("NitroHealth Jest mock statistics", () => {
     };
 
     await expect(
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
       NitroHealth.readStatistics("steps", { ...query, metrics: ["avg"] }),
     ).rejects.toThrow("Metric 'avg' is not supported for 'steps' (supported: sum)");
+    // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
     await expect(NitroHealth.readStatistics("bloodPressure", query)).rejects.toThrow(
       "readStatistics does not support the 'bloodPressure' data type",
     );
@@ -960,6 +962,7 @@ describe("NitroHealth Jest mock errors", () => {
       ]),
     ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
     await expect(
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
       NitroHealth.readStatistics("steps", { ...range, bucket: "day", metrics: ["avg"] }),
     ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
   });

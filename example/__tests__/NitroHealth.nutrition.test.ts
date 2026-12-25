@@ -169,6 +169,7 @@ describe("NitroHealth nutrition contract", () => {
     const endDate = new Date("2026-01-02T00:00:00.000Z");
 
     await expect(
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
       NitroHealth.readStatistics("nutrition", {
         startDate,
         endDate,

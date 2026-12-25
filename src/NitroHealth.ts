@@ -170,6 +170,7 @@ import type { RestingHeartRateSampleInput } from "./RestingHeartRateSampleInput"
 import type { SleepSample } from "./SleepSample";
 import type { SleepSessionInput } from "./SleepSessionInput";
 import type { NitroHealth as NitroHealthSpec } from "./specs/nitro-health.nitro";
+import type { StatisticsMetricFor } from "./StatisticsMetricFor";
 import type { StepSample } from "./StepSample";
 import type { StepSampleInput } from "./StepSampleInput";
 import type { Vo2MaxSample } from "./Vo2MaxSample";
@@ -509,7 +510,7 @@ export interface NitroHealth {
    */
   readVo2Max(query: HealthDateRangeQuery): Promise<HealthSamplePage<Vo2MaxSample>>;
   /**
-   * Reads bucketed aggregates. Besides the raw-readable types, accepts the aggregate-only
+   * Reads bucketed aggregates. Besides the raw-readable types, accepts the statistics-only
    * energy types: `basalEnergyBurned` (iOS resting-energy sums; Android integrates stored
    * metabolic rates, estimating one from body metrics when none exist) and `totalEnergyBurned`
    * (Android stored totals; iOS composes active + basal and omits buckets without basal data),
@@ -520,10 +521,13 @@ export interface NitroHealth {
    * doesn't have, `permission-required` or `unavailable`. On iOS, `permission-required` only means
    * authorization was never requested.
    */
-  readStatistics<T extends HealthStatisticsDataType>(
+  readStatistics<
+    T extends HealthStatisticsDataType,
+    const Metrics extends ReadonlyArray<StatisticsMetricFor<T>>,
+  >(
     dataType: T,
-    query: HealthStatisticsQuery,
-  ): Promise<Array<HealthStatisticsByDataType<T>>>;
+    query: HealthStatisticsQuery<Metrics>,
+  ): Promise<Array<HealthStatisticsByDataType<T, Metrics>>>;
   /**
    * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
    * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
@@ -955,7 +959,7 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
       makeNativeStatisticsQuery(dataType, query),
     );
 
-    return statistics.map((bucket) => makeHealthStatistics(dataType, bucket));
+    return statistics.map((bucket) => makeHealthStatistics(dataType, query.metrics, bucket));
   },
   async readSleepSamples(query) {
     return makeSamplePage(

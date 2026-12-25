@@ -138,7 +138,7 @@ if (capabilities.status === "available" && capabilities.historyRead === "not-gra
 
 ## Permissions
 
-Supported data types are `steps`, `heartRate`, `bloodPressure`, `bloodGlucose`, `bodyTemperature`, `respiratoryRate`, `bodyFat`, `leanBodyMass`, `basalBodyTemperature`, `restingHeartRate`, `heartRateVariability`, `distance`, `activeEnergyBurned`, `hydration`, `floorsClimbed`, `oxygenSaturation`, `height`, `vo2Max`, `sleep`, `bodyMass`, `workout`, and `nutrition`. Read permissions additionally accept the aggregate-only energy types `basalEnergyBurned` and `totalEnergyBurned` (see [Basal and Total Energy](#basal-and-total-energy)); write permissions for them are rejected in JS.
+Supported data types are `steps`, `heartRate`, `bloodPressure`, `bloodGlucose`, `bodyTemperature`, `respiratoryRate`, `bodyFat`, `leanBodyMass`, `basalBodyTemperature`, `restingHeartRate`, `heartRateVariability`, `distance`, `activeEnergyBurned`, `hydration`, `floorsClimbed`, `oxygenSaturation`, `height`, `vo2Max`, `sleep`, `bodyMass`, `workout`, and `nutrition`. Read permissions additionally accept the statistics-only energy types `basalEnergyBurned` and `totalEnergyBurned` (see [Basal and Total Energy](#basal-and-total-energy)); write permissions for them are rejected in JS.
 
 ### Authorization
 
@@ -858,6 +858,14 @@ This only matters when a sample's zone differs from the one you query in, for ex
 | `nutritionSugar`             | `sum`               | g                    |
 | `nutritionSodium`            | `sum`               | mg                   |
 
+TypeScript accepts only the metrics in this table, and each returned bucket has a value for every metric you list in the call. If you choose metrics at runtime, type them with `StatisticsMetricFor`; their values are then optional:
+
+```ts
+import type { StatisticsMetricFor } from "react-native-nitro-health";
+
+const metrics: Array<StatisticsMetricFor<"heartRate">> = showRange ? ["min", "max"] : ["avg"];
+```
+
 On iOS, `floorsClimbed` statistics aggregate HealthKit flights climbed. See the raw-read portability note above.
 
 `sleep` duration is time asleep per bucket, in seconds, with awake time excluded. Android uses Health Connect's native sleep-duration aggregate. HealthKit has no aggregate for category samples, so iOS computes it from raw intervals: asleep stage intervals are union-merged across sources (each minute counts once even when several apps recorded the same span), and an in-bed interval that no stage sample overlaps counts in full — matching Health Connect's rule for stage-less sessions. Because the platforms aggregate from their own stores, the same person's night can produce slightly different totals per platform when the underlying source data differs.
@@ -883,7 +891,7 @@ const dailyProtein = await NitroHealth.readStatistics("nutritionProtein", {
 
 ### Basal and Total Energy
 
-`basalEnergyBurned` and `totalEnergyBurned` are aggregate-only (`AggregateOnlyHealthDataType`): they are accepted by `readStatistics()` and read permissions, and nothing else. There are no raw reads, writes, deletes, or change tracking, because the underlying stores disagree about what the raw data is — HealthKit stores basal energy as interval samples and has no total-energy type at all, while Health Connect stores basal metabolic rate (an instantaneous kcal/day rate) and has a first-class total-energy record.
+`basalEnergyBurned` and `totalEnergyBurned` are statistics-only (`StatisticsOnlyHealthDataType`): they are accepted by `readStatistics()` and read permissions, and nothing else. There are no raw reads, writes, deletes, or change tracking, because the underlying stores disagree about what the raw data is — HealthKit stores basal energy as interval samples and has no total-energy type at all, while Health Connect stores basal metabolic rate (an instantaneous kcal/day rate) and has a first-class total-energy record.
 
 Bucketed sums are portable, with per-platform semantics worth knowing before charting them:
 
@@ -896,7 +904,7 @@ On iOS a `totalEnergyBurned` read permission authorizes both component quantity 
 
 Buckets anchor at `startDate`. Use local midnight for calendar-day buckets. `week` is a rolling seven-day interval from that anchor. The final bucket is clamped to `endDate`, empty buckets are omitted, and results are ascending. Hour buckets are fixed 3600-second intervals; day, week, and month buckets follow the resolved time zone — the query's `timeZone` when provided, otherwise the device zone at query time — so a day bucket containing a DST transition spans 23 or 25 physical hours. Every bucket echoes the resolved zone as `timeZone`.
 
-`readHeartRateStatistics({ startDate, endDate })` remains the whole-range heart-rate aggregate and returns `{ average?, min?, max? }`.
+`readHeartRateStatistics({ startDate, endDate })` remains the whole-range heart-rate aggregate and returns `{ avg?, min?, max? }`.
 
 ## Change Tracking
 
@@ -1457,6 +1465,22 @@ await NitroHealth.readStatistics("steps", {
   timeZone: "America/New_York",
 }); // [{ startDate, endDate, sum: 100, timeZone: "America/New_York" }]
 ```
+
+## Upgrading To 0.7
+
+0.7 changes names and types across the API. TypeScript flags almost every place to update.
+
+**Statistics**
+
+- `readStatistics()` no longer compiles for a data type without statistics, or a metric the data type doesn't have. Those calls always rejected.
+- Metrics chosen at runtime need the type `StatisticsMetricFor<"heartRate">` instead of `StatisticsMetric`.
+- A returned bucket has only the metrics you requested, and they are no longer optional. Use the `HealthStatistics` type for code that handles any metric.
+
+| Before                                | After                          |
+| ------------------------------------- | ------------------------------ |
+| `readHeartRateStatistics()` `average` | `avg`                          |
+| type `StatisticsBucket`               | `StatisticsBucketSize`         |
+| type `AggregateOnlyHealthDataType`    | `StatisticsOnlyHealthDataType` |
 
 ## Breaking Migration
 

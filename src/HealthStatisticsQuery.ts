@@ -1,16 +1,21 @@
-import type { StatisticsBucket } from "./StatisticsBucket";
+import type { StatisticsBucketSize } from "./StatisticsBucketSize";
 import type { StatisticsMetric } from "./StatisticsMetric";
 
 /** Bucketed aggregate query used by {@linkcode NitroHealth.readStatistics}. */
-export interface HealthStatisticsQuery {
+export interface HealthStatisticsQuery<
+  Metrics extends ReadonlyArray<StatisticsMetric> = ReadonlyArray<StatisticsMetric>,
+> {
   /** Inclusive start of the query range. Also anchors the first bucket boundary. */
   startDate: Date;
   /** Exclusive end of the query range. Must be after {@linkcode startDate}. */
   endDate: Date;
   /** Size of each result bucket. */
-  bucket: StatisticsBucket;
-  /** Aggregate metrics to compute per bucket. Must be compatible with the queried data type. */
-  metrics: Array<StatisticsMetric>;
+  bucket: StatisticsBucketSize;
+  /**
+   * Metrics to compute per bucket. {@linkcode StatisticsMetricFor} lists the ones each data type
+   * supports.
+   */
+  metrics: Metrics;
   /**
    * IANA time-zone identifier that day, week, and month buckets are computed in.
    * Defaults to the device's current time zone at query time. The resolved zone is

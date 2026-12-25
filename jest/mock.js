@@ -33,7 +33,7 @@ const healthDataTypes = new Set([
   "nutrition",
 ]);
 
-const aggregateOnlyDataTypes = new Set(["basalEnergyBurned", "totalEnergyBurned"]);
+const statisticsOnlyDataTypes = new Set(["basalEnergyBurned", "totalEnergyBurned"]);
 
 function validateDataTypes(values, label) {
   for (const [index, value] of values.entries()) {
@@ -67,7 +67,7 @@ function validatePermissions(permissions) {
       permission === null ||
       (permission.accessType !== "read" && permission.accessType !== "write") ||
       (!healthDataTypes.has(permission.dataType) &&
-        !aggregateOnlyDataTypes.has(permission.dataType))
+        !statisticsOnlyDataTypes.has(permission.dataType))
     ) {
       return new HealthError(
         "invalid-argument",
@@ -82,10 +82,10 @@ function validatePermissions(permissions) {
       );
     }
 
-    if (permission.accessType === "write" && aggregateOnlyDataTypes.has(permission.dataType)) {
+    if (permission.accessType === "write" && statisticsOnlyDataTypes.has(permission.dataType)) {
       return new HealthError(
         "unsupported",
-        `permissions[${index}]: ${permission.dataType} is an aggregate-only read type`,
+        `permissions[${index}]: ${permission.dataType} is a statistics-only read type`,
       );
     }
   }
