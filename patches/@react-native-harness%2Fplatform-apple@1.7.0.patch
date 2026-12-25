@@ -217,7 +217,7 @@ index 2c5a95755aa8578f69e29377b3b4bd8f005ad4b6..e56d752b0e63d7c79856632dc250de46
      ]
  
 diff --git a/xctest-agent/HarnessXCTestAgentUITests/PermissionPromptWatchdog.swift b/xctest-agent/HarnessXCTestAgentUITests/PermissionPromptWatchdog.swift
-index bbe30b603bc072490feaebba2ac6724c5684a950..259bf6f84d42ea1c686cf9d5524fe722e351283a 100644
+index bbe30b603bc072490feaebba2ac6724c5684a950..38f978de1a6f2bbf01adda311240d9d67058185a 100644
 --- a/xctest-agent/HarnessXCTestAgentUITests/PermissionPromptWatchdog.swift
 +++ b/xctest-agent/HarnessXCTestAgentUITests/PermissionPromptWatchdog.swift
 @@ -16,6 +16,24 @@ struct PermissionPromptConfiguration: Codable {
@@ -245,7 +245,7 @@ index bbe30b603bc072490feaebba2ac6724c5684a950..259bf6f84d42ea1c686cf9d5524fe722
      static let knownPositiveButtonLabels = [
        "Allow",
        "OK",
-@@ -31,21 +49,147 @@ final class PermissionPromptWatchdog: AgentCapability {
+@@ -31,21 +49,154 @@ final class PermissionPromptWatchdog: AgentCapability {
      ]
    }
  
@@ -373,6 +373,13 @@ index bbe30b603bc072490feaebba2ac6724c5684a950..259bf6f84d42ea1c686cf9d5524fe722
 +        allHistory.tap()
 +        return true
 +      }
++
++      // iOS ignores a tap that lands while the type list is still scrolling.
++      if let continueButton = findElement(labels: ["Continue"], buttonsOnly: true) {
++        log("HealthKit: tapping Continue again")
++        continueButton.tap()
++        return true
++      }
 +    }
 +
 +    if findElement(labels: Constants.healthKitPromptLabels) != nil {
@@ -394,7 +401,7 @@ index bbe30b603bc072490feaebba2ac6724c5684a950..259bf6f84d42ea1c686cf9d5524fe722
      }
    }
  
-@@ -54,6 +198,12 @@ final class PermissionPromptWatchdog: AgentCapability {
+@@ -54,6 +205,12 @@ final class PermissionPromptWatchdog: AgentCapability {
        return
      }
  

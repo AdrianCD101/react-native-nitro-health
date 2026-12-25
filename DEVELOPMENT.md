@@ -238,6 +238,8 @@ iOS 27 splits the Health access sheet into two pages, so the iOS 26 labels no lo
 
 After the select-all tap, the same element reads `Deselect N Topics` and keeps its identifier. Match the `Select All` label rather than the identifier, or the next watchdog pass clears the selection.
 
+iOS ignores a tap on `Continue` that lands while the list is still scrolling, so the patch taps it again until the history page opens.
+
 Harness chooses `All Recorded Data and Future Data` so that tests reading older samples see them. According to the sheet's text, `Past 30 Days and Future Data` shares only the last 30 days. Reads of older samples would then return no data, indistinguishable from an empty store.
 
 After the flow completes, every write permission reports `granted` and every read permission reports `unverifiable`, as on earlier iOS versions.
