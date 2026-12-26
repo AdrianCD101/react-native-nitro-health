@@ -148,7 +148,12 @@ describe("NitroHealth deletes by sync ID (native)", () => {
     const { samples } = await NitroHealth.readNutrition(range);
     expect(samples.map((sample) => sample.sugarGrams)).toEqual([9]);
 
-    // Statistics also count nutrient samples that no longer belong to an entry.
+    if (Platform.OS !== "ios") {
+      return;
+    }
+
+    // HealthKit stores each nutrient as its own sample, and statistics also count the ones that no
+    // longer belong to an entry.
     for (const dataType of ["nutrition-protein", "nutrition-energy-consumed"] as const) {
       await expect(
         NitroHealth.readStatistics(dataType, { ...range, bucket: "day", metrics: ["sum"] }),
