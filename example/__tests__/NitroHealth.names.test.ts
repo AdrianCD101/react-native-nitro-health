@@ -137,12 +137,15 @@ describe("NitroHealth native names", () => {
     async (dataType, nativeName) => {
       const nativeResult = { deletedCountStatus: "known", deletedCount: 1 } as const;
       mockNitroHealth.deleteRecordsByIds.mockResolvedValue(nativeResult);
+      mockNitroHealth.deleteRecordsBySyncIds.mockResolvedValue(nativeResult);
       mockNitroHealth.deleteRecordsByTimeRange.mockResolvedValue(nativeResult);
 
       await NitroHealth.deleteRecordsByIds(dataType, [{ kind: "record", id: "record-1" }]);
+      await NitroHealth.deleteRecordsBySyncIds(dataType, ["sync-1"]);
       await NitroHealth.deleteRecordsByTimeRange(dataType, range);
 
       expect(mockNitroHealth.deleteRecordsByIds).toHaveBeenCalledWith(nativeName, ["record-1"]);
+      expect(mockNitroHealth.deleteRecordsBySyncIds).toHaveBeenCalledWith(nativeName, ["sync-1"]);
       expect(mockNitroHealth.deleteRecordsByTimeRange).toHaveBeenCalledWith(
         nativeName,
         nativeInterval,

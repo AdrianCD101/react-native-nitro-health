@@ -15,7 +15,7 @@
  * - `invalid-cursor`: the cursor doesn't belong to this read. Read again from the first page.
  * - `invalid-changes-token`: the changes token is malformed, or was created for another data type or
  *   platform. Create a new one with {@linkcode NitroHealth.createChangesToken}.
- * - `not-found`: none of the records to delete exist, or none belong to this app.
+ * - `not-found`: none of the record identities to delete exist, or none belong to this app.
  * - `platform-error`: HealthKit or Health Connect failed for a reason without a code of its own.
  *   {@linkcode HealthError.cause} holds the original error. Any method can fail with it.
  * - `internal`: a bug in this library. Please report it. Any method can fail with it.

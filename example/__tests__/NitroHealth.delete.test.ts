@@ -69,6 +69,65 @@ describe("NitroHealth delete contract", () => {
     });
   });
 
+  it("deletes by sync ID and completes when nothing matches", async () => {
+    mockNitroHealth.deleteRecordsBySyncIds
+      .mockResolvedValueOnce({ deletedCountStatus: "known", deletedCount: 1 })
+      .mockResolvedValueOnce({ deletedCountStatus: "known", deletedCount: 0 })
+      .mockResolvedValueOnce({ deletedCountStatus: "unverifiable" });
+
+    await expect(
+      NitroHealth.deleteRecordsBySyncIds("nutrition", ["meal-42", "meal-43"]),
+    ).resolves.toEqual({
+      status: "completed",
+      requestedCount: 2,
+      deletedCount: { status: "known", value: 1 },
+    });
+    await expect(NitroHealth.deleteRecordsBySyncIds("nutrition", ["meal-42"])).resolves.toEqual({
+      status: "completed",
+      requestedCount: 1,
+      deletedCount: { status: "known", value: 0 },
+    });
+    await expect(NitroHealth.deleteRecordsBySyncIds("nutrition", ["meal-42"])).resolves.toEqual({
+      status: "completed",
+      requestedCount: 1,
+      deletedCount: { status: "unverifiable" },
+    });
+    expect(mockNitroHealth.deleteRecordsBySyncIds).toHaveBeenNthCalledWith(1, "nutrition", [
+      "meal-42",
+      "meal-43",
+    ]);
+  });
+
+  it("rejects missing, blank, and duplicate sync IDs before crossing native", async () => {
+    await expect(NitroHealth.deleteRecordsBySyncIds("steps", [])).rejects.toMatchObject({
+      code: "invalid-argument",
+      message: "At least one sync ID is required",
+    });
+    await expect(
+      NitroHealth.deleteRecordsBySyncIds("steps", ["walk-1", "  "]),
+    ).rejects.toMatchObject({
+      code: "invalid-argument",
+      message: "syncIds[1]: a non-empty string is required",
+    });
+    // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+    await expect(NitroHealth.deleteRecordsBySyncIds("steps", [42])).rejects.toMatchObject({
+      code: "invalid-argument",
+      message: "syncIds[0]: a non-empty string is required",
+    });
+    await expect(
+      NitroHealth.deleteRecordsBySyncIds("steps", ["walk-1", "walk-1"]),
+    ).rejects.toMatchObject({
+      code: "invalid-argument",
+      message: "syncIds[1]: duplicate sync ID 'walk-1'",
+    });
+    await expect(
+      // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+      NitroHealth.deleteRecordsBySyncIds("heart-rate-variability", ["reading-1"]),
+    ).rejects.toMatchObject({ code: "unsupported" });
+
+    expect(mockNitroHealth.deleteRecordsBySyncIds).not.toHaveBeenCalled();
+  });
+
   it("rejects child, invalid, and duplicate identities before crossing native", async () => {
     await expect(
       NitroHealth.deleteRecordsByIds("heart-rate", [

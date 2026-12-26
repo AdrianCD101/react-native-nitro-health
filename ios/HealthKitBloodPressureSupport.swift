@@ -15,6 +15,11 @@ import HealthKit
 
 let bloodPressureMmHgUnit = HKUnit.millimeterOfMercury()
 
+enum BloodPressureSyncSuffix {
+    static let systolic = "#systolic"
+    static let diastolic = "#diastolic"
+}
+
 func makeBloodPressureCorrelationType() throws -> HKCorrelationType {
     guard let correlationType = HKObjectType.correlationType(forIdentifier: .bloodPressure) else {
         throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: bloodPressure")

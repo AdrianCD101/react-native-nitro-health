@@ -507,3 +507,10 @@ export function makeTimeRangeDeleteResult(
     deletedCount: { status: "unverifiable" },
   };
 }
+
+export function makeSyncIdDeleteResult(
+  result: NativeHealthDeleteResult,
+  requestedCount: number,
+): HealthIdentityDeleteResult {
+  return { ...makeTimeRangeDeleteResult(result), requestedCount };
+}

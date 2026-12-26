@@ -17,6 +17,10 @@ func sleepStageSyncSuffix(sortedIndex: Int) -> String {
     return "\(sleepStageSyncMarker)\(sortedIndex)"
 }
 
+func sleepStageSyncIds(sessionSyncId: String, indexes: Range<Int>) -> [String] {
+    return indexes.map { "\(sessionSyncId)\(sleepStageSyncSuffix(sortedIndex: $0))" }
+}
+
 func sleepStageSyncPrefix(sessionSyncId: String) -> String {
     return "\(sessionSyncId)\(sleepStageSyncMarker)"
 }

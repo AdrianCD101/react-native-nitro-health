@@ -2,7 +2,7 @@
 //  HybridNitroHealth+Deletes.swift
 //  Pods
 //
-//  Sample deletion by record id and by time range. HealthKit only deletes objects
+//  Sample deletion by record id, by sync id and by time range. HealthKit only deletes objects
 //  this app saved, and deletes are gated on write (sharing) authorization,
 //  like saves. The pure uuid parsing lives in SampleUuidParsing.swift
 //  (SPM-tested); this file is HealthKit-only, so it must NOT be added to
@@ -56,12 +56,40 @@ extension HybridNitroHealth {
         }
     }
 
-    // TODO(#163): implement once Health Connect's behavior for unknown sync IDs is known.
     func deleteRecordsBySyncIds(
         dataType: String,
         syncIds: [String]
     ) throws -> Promise<NativeHealthDeleteResult> {
-        throw NitroHealthError(code: .unsupported, message: "Deleting by sync ID is not implemented yet")
+        if !HKHealthStore.isHealthDataAvailable() {
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
+        }
+
+        return Promise<NativeHealthDeleteResult>.async {
+            if dataType == "bloodPressure" {
+                try self.requireBloodPressureWriteAuthorization()
+                let deletedCount = try await self.deleteBloodPressureRecords(syncIds: syncIds)
+                return makeNativeHealthDeleteResult(deletedCount: deletedCount)
+            }
+
+            if dataType == "nutrition" {
+                try self.requireNutritionWriteAuthorization()
+                let deletedCount = try await self.deleteNutritionRecords(syncIds: syncIds)
+                return makeNativeHealthDeleteResult(deletedCount: deletedCount)
+            }
+
+            let sampleType = try makeHealthKitSampleType(dataType: dataType)
+            try self.requireWriteAuthorization(
+                for: sampleType,
+                label: makeHealthDataTypeLabel(dataType: dataType)
+            )
+
+            let deletedCount = try await self.deleteHealthKitObjects(of: sampleType, syncIds: syncIds)
+
+            if dataType == "sleep" {
+                try await self.deleteSleepStages(sessionSyncIds: syncIds, sampleType: sampleType)
+            }
+            return makeNativeHealthDeleteResult(deletedCount: deletedCount)
+        }
     }
 
     func deleteRecordsByTimeRange(
@@ -105,6 +133,17 @@ extension HybridNitroHealth {
             )
             return makeNativeHealthDeleteResult(deletedCount: deletedCount)
         }
+    }
+
+    // Finds the samples by metadata instead of a query, so it needs no read access.
+    func deleteHealthKitObjects(of objectType: HKObjectType, syncIds: [String]) async throws -> Int {
+        return try await deleteHealthKitObjects(
+            of: objectType,
+            predicate: HKQuery.predicateForObjects(
+                withMetadataKey: HKMetadataKeySyncIdentifier,
+                allowedValues: syncIds
+            )
+        )
     }
 }
 

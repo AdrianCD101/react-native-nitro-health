@@ -223,6 +223,12 @@ Then rebuild/install the example if application native code changed and run:
 bun run harness:ios
 ```
 
+Harness doesn't replace an app that is already on the simulator, even when `HARNESS_APP_PATH` points to a newer build. It then runs the new JavaScript against the old native code. After a native change, boot the simulator and install the new build first:
+
+```sh
+xcrun simctl install booted path/to/NitroHealthExample.app
+```
+
 The automation currently depends on the English accessibility labels listed in the patch. If authorization setup times out after an iOS update, inspect the XCTest agent log and the target-app/SpringBoard accessibility trees before adding labels. Do not work around the failure with conditional passing returns, `--forceExit`, or manual pre-grant instructions.
 
 ##### iOS 27 Authorization Sheet
