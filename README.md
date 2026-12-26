@@ -1299,6 +1299,16 @@ if (heartRateReading.identity.kind === "record-child") {
 
 The same implication applies to Android sleep stages: deleting `stage.identity.record` deletes the complete sleep session envelope and all sibling stages.
 
+Records saved with a `sync` value can be deleted by its `id`, without reading them first:
+
+```ts
+await NitroHealth.deleteRecordsBySyncIds("nutrition", ["meal-42"]);
+```
+
+This removes the whole record, whichever version is stored, including every nutrient of a nutrition entry and every stage of a sleep session. The result has the same shape as `deleteRecordsByIds()`. An ID that matches nothing is skipped, so an app can safely repeat a delete, or delete a record that the person already removed in Apple Health or Health Connect. On iOS, `deletedCount` is then lower than `requestedCount`. IDs are scoped to one data type.
+
+Skipping unknown IDs is tested on Android 16. Health Connect's own reference says such a delete can fail, and Android 13 and older are untested.
+
 Delete caller-owned records overlapping a range with:
 
 ```ts
@@ -1346,7 +1356,7 @@ try {
 | `not-in-foreground`     | Android can't show the permission prompt because the app has no visible Activity.                       |
 | `invalid-cursor`        | The cursor doesn't belong to this read. Read again from the first page.                                 |
 | `invalid-changes-token` | The changes token is malformed, or belongs to another data type or platform.                            |
-| `not-found`             | A delete matched none of this app's own records. iOS only, because Android can't tell.                  |
+| `not-found`             | `deleteRecordsByIds()` matched none of this app's own records. iOS only, because Android can't tell.    |
 | `platform-error`        | HealthKit or Health Connect failed for a reason without its own code. `cause` holds the original error. |
 | `internal`              | A bug in this library. Please report it.                                                                |
 

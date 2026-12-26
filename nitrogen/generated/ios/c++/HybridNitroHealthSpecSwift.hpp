@@ -935,6 +935,14 @@ namespace margelo::nitro::nitrohealth {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsBySyncIds(const std::string& dataType, const std::vector<std::string>& syncIds) override {
+      auto __result = _swiftPart.deleteRecordsBySyncIds(dataType, syncIds);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsByTimeRange(const std::string& dataType, const NativeHealthTimeRangeQuery& query) override {
       auto __result = _swiftPart.deleteRecordsByTimeRange(dataType, std::forward<decltype(query)>(query));
       if (__result.hasError()) [[unlikely]] {

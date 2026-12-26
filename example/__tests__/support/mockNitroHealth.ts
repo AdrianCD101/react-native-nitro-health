@@ -136,6 +136,7 @@ export const mockNitroHealth = {
     storedRecordingMethods: ["unknown"],
   }),
   deleteRecordsByIds: mockNativeMethod<NitroHealthSpec["deleteRecordsByIds"]>(),
+  deleteRecordsBySyncIds: mockNativeMethod<NitroHealthSpec["deleteRecordsBySyncIds"]>(),
   deleteRecordsByTimeRange: mockNativeMethod<NitroHealthSpec["deleteRecordsByTimeRange"]>(),
   getPermissionStatuses: mockNativeMethod<NitroHealthSpec["getPermissionStatuses"]>(),
   requestAuthorization: mockNativeMethod<NitroHealthSpec["requestAuthorization"]>(),

@@ -81,4 +81,26 @@ extension HybridNitroHealth {
             }
         }
     }
+
+    // Stage ids count up from 0 and a re-save removes dropped ones, so a batch that matches nothing
+    // is past the last stage.
+    func deleteSleepStages(sessionSyncIds: [String], sampleType: HKSampleType) async throws {
+        let batchSize = 100
+
+        for sessionSyncId in sessionSyncIds {
+            var firstIndex = 0
+            var deletedCount: Int
+
+            repeat {
+                deletedCount = try await deleteHealthKitObjects(
+                    of: sampleType,
+                    syncIds: sleepStageSyncIds(
+                        sessionSyncId: sessionSyncId,
+                        indexes: firstIndex..<(firstIndex + batchSize)
+                    )
+                )
+                firstIndex += batchSize
+            } while deletedCount > 0
+        }
+    }
 }

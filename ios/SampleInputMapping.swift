@@ -129,7 +129,7 @@ func makeBloodPressureCorrelations(
             end: date,
             device: sample.writeMetadata.healthKitDevice,
             metadata: try sample.writeMetadata.healthKitMetadata(
-                syncIdentifierSuffix: "#systolic"
+                syncIdentifierSuffix: BloodPressureSyncSuffix.systolic
             )
         )
         let diastolic = HKQuantitySample(
@@ -139,7 +139,7 @@ func makeBloodPressureCorrelations(
             end: date,
             device: sample.writeMetadata.healthKitDevice,
             metadata: try sample.writeMetadata.healthKitMetadata(
-                syncIdentifierSuffix: "#diastolic"
+                syncIdentifierSuffix: BloodPressureSyncSuffix.diastolic
             )
         )
 

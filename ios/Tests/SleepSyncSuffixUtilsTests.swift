@@ -8,6 +8,13 @@ final class SleepSyncSuffixUtilsTests: XCTestCase {
         XCTAssertEqual(sleepStageSyncSuffix(sortedIndex: 12), "#stage12")
     }
 
+    func testListsStageIdsForARangeOfPositions() {
+        XCTAssertEqual(
+            sleepStageSyncIds(sessionSyncId: "night-1", indexes: 9..<11),
+            ["night-1#stage9", "night-1#stage10"]
+        )
+    }
+
     func testPrefixComposesSessionIdAndMarker() {
         XCTAssertEqual(sleepStageSyncPrefix(sessionSyncId: "night-1"), "night-1#stage")
     }

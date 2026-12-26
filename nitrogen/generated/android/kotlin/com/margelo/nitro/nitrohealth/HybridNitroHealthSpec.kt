@@ -279,6 +279,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun deleteRecordsBySyncIds(dataType: String, syncIds: Array<String>): Promise<NativeHealthDeleteResult>
+  
+  @DoNotStrip
+  @Keep
   abstract fun deleteRecordsByTimeRange(dataType: String, query: NativeHealthTimeRangeQuery): Promise<NativeHealthDeleteResult>
   
   @DoNotStrip

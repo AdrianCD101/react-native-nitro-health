@@ -141,6 +141,7 @@ import {
   assertNonEmptySessions,
   assertPermissions,
   assertRecordIdentities,
+  assertSyncIds,
   assertUniqueSampleSyncIds,
   assertWritableHealthDataType,
   parseChangeTrackedHealthDataTypes,
@@ -157,6 +158,7 @@ import {
   makeNativeHealthPermission,
   makePermissionManagementResult,
   makePermissionRevocationResult,
+  makeSyncIdDeleteResult,
   makeTimeRangeDeleteResult,
 } from "./internal/workflowMapping";
 import type { LeanBodyMassSample } from "./LeanBodyMassSample";
@@ -670,6 +672,19 @@ export interface NitroHealth {
   deleteRecordsByIds(
     dataType: WritableHealthDataType,
     records: Array<HealthRecordIdentity>,
+  ): Promise<HealthIdentityDeleteResult>;
+  /**
+   * Deletes the records this app saved with the given `sync.id` values, whichever version is stored.
+   *
+   * An ID that matches nothing is skipped, so repeating a delete is safe. The count is known on iOS
+   * and `unverifiable` on Android.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `unsupported`, `permission-required` or
+   * `unavailable`.
+   */
+  deleteRecordsBySyncIds(
+    dataType: WritableHealthDataType,
+    syncIds: Array<string>,
   ): Promise<HealthIdentityDeleteResult>;
   /**
    * Deletes caller-owned records overlapping a time range.
@@ -1195,6 +1210,15 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
         records.map((record) => record.id),
       ),
       records.length,
+    );
+  },
+  async deleteRecordsBySyncIds(dataType, syncIds) {
+    assertWritableHealthDataType(dataType);
+    assertSyncIds(syncIds);
+
+    return makeSyncIdDeleteResult(
+      await NitroHealthNative.deleteRecordsBySyncIds(toNativeName(dataType), syncIds),
+      syncIds.length,
     );
   },
   async deleteRecordsByTimeRange(dataType, query) {

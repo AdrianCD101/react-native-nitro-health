@@ -1004,6 +1004,18 @@ describe("NitroHealth Jest mock errors", () => {
     });
   });
 
+  it("completes a delete by sync ID and rejects an empty list", async () => {
+    await expect(NitroHealth.deleteRecordsBySyncIds("nutrition", ["meal-42"])).resolves.toEqual({
+      status: "completed",
+      requestedCount: 1,
+      deletedCount: { status: "known", value: 1 },
+    });
+    await expect(NitroHealth.deleteRecordsBySyncIds("nutrition", [])).rejects.toMatchObject({
+      name: "HealthError",
+      code: "invalid-argument",
+    });
+  });
+
   it("rejects reads and writes with unavailable when health data is unavailable", async () => {
     const unavailable = createNitroHealthMock({ profile: "unavailable" });
 

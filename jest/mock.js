@@ -1246,6 +1246,19 @@ function createNitroHealthMock(options = {}) {
         deletedCount: { status: "known", value: records.length },
       });
     }),
+    deleteRecordsBySyncIds: createMockFunction((_dataType, syncIds) => {
+      if (syncIds.length === 0) {
+        return Promise.reject(
+          new HealthError("invalid-argument", "At least one sync ID is required"),
+        );
+      }
+
+      return rejectWhenUnavailable({
+        status: "completed",
+        requestedCount: syncIds.length,
+        deletedCount: { status: "known", value: syncIds.length },
+      });
+    }),
     deleteRecordsByTimeRange: createMockFunction(() =>
       rejectWhenUnavailable({ status: "completed", deletedCount: { status: "unverifiable" } }),
     ),

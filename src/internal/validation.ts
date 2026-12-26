@@ -262,6 +262,25 @@ export function assertRecordIdentities(records: ReadonlyArray<HealthRecordIdenti
   }
 }
 
+export function assertSyncIds(syncIds: ReadonlyArray<string>): void {
+  if (syncIds.length === 0) {
+    throw new HealthError("invalid-argument", "At least one sync ID is required");
+  }
+
+  for (const [index, syncId] of syncIds.entries()) {
+    if (typeof syncId !== "string" || syncId.trim() === "") {
+      throw new HealthError(
+        "invalid-argument",
+        `syncIds[${index}]: a non-empty string is required`,
+      );
+    }
+
+    if (syncIds.indexOf(syncId) !== index) {
+      throw new HealthError("invalid-argument", `syncIds[${index}]: duplicate sync ID '${syncId}'`);
+    }
+  }
+}
+
 export function assertChangesToken(changesToken: string): void {
   if (typeof changesToken !== "string" || changesToken.trim() === "") {
     throw new HealthError("invalid-changes-token", "changesToken must be a non-empty string");

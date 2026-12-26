@@ -143,6 +143,24 @@ extension HybridNitroHealth {
         return try await deleteNutritionRecords(correlationPredicate: timeRangePredicate)
     }
 
+    // Each member's sync id is derived from the correlation's, so members are removed even if an
+    // earlier attempt already deleted the correlation.
+    func deleteNutritionRecords(syncIds: [String]) async throws -> Int {
+        let deletedCount = try await deleteHealthKitObjects(
+            of: try makeNutritionCorrelationType(),
+            syncIds: syncIds
+        )
+
+        for descriptor in NutritionNutrients.all {
+            _ = try await deleteHealthKitObjects(
+                of: try makeNutritionQuantityType(descriptor),
+                syncIds: syncIds.map { "\($0)\(descriptor.syncIdentifierSuffix)" }
+            )
+        }
+
+        return deletedCount
+    }
+
     private func deleteNutritionRecords(correlationPredicate: NSPredicate) async throws -> Int {
         let correlationType = try makeNutritionCorrelationType()
 

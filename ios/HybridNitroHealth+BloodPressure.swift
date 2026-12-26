@@ -106,6 +106,26 @@ extension HybridNitroHealth {
         return deletedCount
     }
 
+    // Each member's sync id is derived from the correlation's, so members are removed even if an
+    // earlier attempt already deleted the correlation.
+    func deleteBloodPressureRecords(syncIds: [String]) async throws -> Int {
+        let quantityTypes = try makeBloodPressureQuantityTypes()
+        let deletedCount = try await deleteHealthKitObjects(
+            of: try makeBloodPressureCorrelationType(),
+            syncIds: syncIds
+        )
+        _ = try await deleteHealthKitObjects(
+            of: quantityTypes.systolic,
+            syncIds: syncIds.map { "\($0)\(BloodPressureSyncSuffix.systolic)" }
+        )
+        _ = try await deleteHealthKitObjects(
+            of: quantityTypes.diastolic,
+            syncIds: syncIds.map { "\($0)\(BloodPressureSyncSuffix.diastolic)" }
+        )
+
+        return deletedCount
+    }
+
     // Member samples share their correlation's instant and this library never writes
     // standalone systolic/diastolic samples, so the same own-app time predicate removes
     // exactly the members belonging to the deleted correlations.

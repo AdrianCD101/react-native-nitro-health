@@ -1156,6 +1156,21 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         }
     }
 
+    override fun deleteRecordsBySyncIds(
+        dataType: String,
+        syncIds: Array<String>
+    ): Promise<NativeHealthDeleteResult> {
+        return healthConnectPromise {
+            val client = requireWritableClient(dataType)
+            client.deleteRecords(
+                recordType = healthDataTypeDescriptorFor(dataType).recordType,
+                recordIdsList = emptyList(),
+                clientRecordIdsList = syncIds.toList()
+            )
+            makeCompletedIdDeleteResult()
+        }
+    }
+
     override fun deleteRecordsByTimeRange(
         dataType: String,
         query: NativeHealthTimeRangeQuery

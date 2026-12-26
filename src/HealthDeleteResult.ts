@@ -11,11 +11,11 @@ export type HealthDeletedCount =
       status: "unverifiable";
     };
 
-/** Successful deletion by explicit record identity. */
+/** Successful deletion by explicit record identity or sync ID. */
 export interface HealthIdentityDeleteResult {
   /** The native deletion operation completed. */
   status: "completed";
-  /** Number of record identities supplied. */
+  /** Number of record identities or sync IDs supplied. */
   requestedCount: number;
   /** Native visibility into the number of deleted records. */
   deletedCount: HealthDeletedCount;
