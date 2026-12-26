@@ -286,7 +286,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             statisticsMetrics = mapOf(
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.ENERGY_TOTAL,
-                    extract = { result -> result[NutritionRecord.ENERGY_TOTAL]?.inKilocalories }
+                    extract = { result ->
+                        nutrientEnergyTotal(result[NutritionRecord.ENERGY_TOTAL]?.inKilocalories)
+                    }
                 )
             )
         )
@@ -296,7 +298,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             statisticsMetrics = mapOf(
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.PROTEIN_TOTAL,
-                    extract = { result -> result[NutritionRecord.PROTEIN_TOTAL]?.inGrams }
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.PROTEIN_TOTAL]?.inGrams)
+                    }
                 )
             )
         )
@@ -307,7 +311,7 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL,
                     extract = { result ->
-                        result[NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL]?.inGrams
+                        nutrientTotal(result[NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL]?.inGrams)
                     }
                 )
             )
@@ -318,7 +322,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             statisticsMetrics = mapOf(
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.TOTAL_FAT_TOTAL,
-                    extract = { result -> result[NutritionRecord.TOTAL_FAT_TOTAL]?.inGrams }
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.TOTAL_FAT_TOTAL]?.inGrams)
+                    }
                 )
             )
         )
@@ -328,7 +334,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             statisticsMetrics = mapOf(
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.DIETARY_FIBER_TOTAL,
-                    extract = { result -> result[NutritionRecord.DIETARY_FIBER_TOTAL]?.inGrams }
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.DIETARY_FIBER_TOTAL]?.inGrams)
+                    }
                 )
             )
         )
@@ -338,7 +346,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             statisticsMetrics = mapOf(
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.SUGAR_TOTAL,
-                    extract = { result -> result[NutritionRecord.SUGAR_TOTAL]?.inGrams }
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.SUGAR_TOTAL]?.inGrams)
+                    }
                 )
             )
         )
@@ -348,7 +358,9 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             statisticsMetrics = mapOf(
                 "sum" to StatisticsMetricBinding(
                     metric = NutritionRecord.SODIUM_TOTAL,
-                    extract = { result -> result[NutritionRecord.SODIUM_TOTAL]?.inMilligrams }
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.SODIUM_TOTAL]?.inMilligrams)
+                    }
                 )
             )
         )

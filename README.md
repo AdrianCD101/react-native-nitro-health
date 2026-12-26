@@ -887,6 +887,8 @@ const dailyProtein = await NitroHealth.readStatistics("nutrition-protein", {
 });
 ```
 
+A bucket is left out when none of its entries have the nutrient. On Android this also leaves out a bucket whose logged energy adds up to exactly 0 kcal, because Health Connect reports missing energy as 0. For the other nutrients a logged 0 is kept, unless another entry in the bucket doesn't have that nutrient.
+
 ### Basal and Total Energy
 
 `basal-energy-burned` and `total-energy-burned` are statistics-only (`StatisticsOnlyHealthDataType`): they are accepted by `readStatistics()` and read permissions, and nothing else. There are no raw reads, writes, deletes, or change tracking, because the underlying stores disagree about what the raw data is — HealthKit stores basal energy as interval samples and has no total-energy type at all, while Health Connect stores basal metabolic rate (an instantaneous kcal/day rate) and has a first-class total-energy record.

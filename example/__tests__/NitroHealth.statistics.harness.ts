@@ -1,7 +1,11 @@
 import { Platform } from "react-native";
-import { describe, expect, it } from "react-native-harness";
+import { beforeEach, describe, expect, it } from "react-native-harness";
 import { NitroHealth } from "react-native-nitro-health";
-import type { HealthStatistics, StatisticsMetric } from "react-native-nitro-health";
+import type {
+  HealthStatistics,
+  NutritionStatisticsDataType,
+  StatisticsMetric,
+} from "react-native-nitro-health";
 
 import {
   activeEnergyReadPermission,
@@ -596,6 +600,60 @@ describe("NitroHealth statistics (native)", () => {
       } finally {
         await NitroHealth.deleteRecordsByTimeRange("nutrition", statisticsRange);
       }
+    });
+
+    describe("nutrients an entry doesn't have", () => {
+      // 2008 belongs to these tests: the sums must come from their own entries only.
+      const range = {
+        startDate: new Date("2008-06-01T00:00:00.000Z"),
+        endDate: new Date("2008-06-02T00:00:00.000Z"),
+      };
+
+      const meal = {
+        startDate: new Date("2008-06-01T09:00:00.000Z"),
+        endDate: new Date("2008-06-01T09:30:00.000Z"),
+      };
+
+      const snack = {
+        startDate: new Date("2008-06-01T15:00:00.000Z"),
+        endDate: new Date("2008-06-01T15:10:00.000Z"),
+      };
+
+      async function dailySums(dataType: NutritionStatisticsDataType): Promise<Array<number>> {
+        const buckets = await NitroHealth.readStatistics(dataType, {
+          ...range,
+          bucket: "day",
+          metrics: ["sum"],
+          timeZone: "UTC",
+        });
+
+        return buckets.map((bucket) => bucket.sum);
+      }
+
+      beforeEach(async () => {
+        await requireVerifiedPermissions([...nutritionReadPermission, ...nutritionWritePermission]);
+        await NitroHealth.deleteRecordsByTimeRange("nutrition", range);
+      });
+
+      it("leaves the day out of that nutrient's statistics", async () => {
+        await NitroHealth.saveNutrition([
+          { ...meal, sugarGrams: 9 },
+          { ...snack, sugarGrams: 4 },
+        ]);
+
+        expect({
+          sugar: await dailySums("nutrition-sugar"),
+          protein: await dailySums("nutrition-protein"),
+          sodium: await dailySums("nutrition-sodium"),
+          energy: await dailySums("nutrition-energy-consumed"),
+        }).toEqual({ sugar: [13], protein: [], sodium: [], energy: [] });
+      });
+
+      it("keeps a day with a logged total of 0 g", async () => {
+        await NitroHealth.saveNutrition([{ ...meal, sugarGrams: 0 }]);
+
+        expect(await dailySums("nutrition-sugar")).toEqual([0]);
+      });
     });
 
     it("round-trips a saved sleep session through duration statistics when authorized", async () => {
