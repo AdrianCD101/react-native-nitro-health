@@ -525,20 +525,6 @@ function App(): React.JSX.Element {
     });
   }
 
-  async function readActivitySummaries(): Promise<void> {
-    await runWorkflow("activitySummaries", async () => {
-      await NitroHealthIOS.requestAuthorization([
-        { accessType: "read", dataType: "activity-summary" },
-      ]);
-      const summaries = await NitroHealthIOS.readActivitySummaries(lastDays(7));
-      setWorkflowMessage(
-        summaries.length === 0
-          ? "No activity summaries, or read access was declined"
-          : summaries.map(formatActivitySummary).join("\n"),
-      );
-    });
-  }
-
   async function revokePermissions(): Promise<void> {
     await runWorkflow("revoke", async () => {
       const result = await NitroHealth.revokeAllPermissions();
@@ -872,13 +858,6 @@ function App(): React.JSX.Element {
               }
               onPress={requestAllPermissions}
             />
-            {Platform.OS === "ios" ? (
-              <ActionButton
-                disabled={!isAvailable || workflowActivity !== undefined}
-                label="Read activity rings"
-                onPress={readActivitySummaries}
-              />
-            ) : null}
             <ActionButton
               danger
               disabled={workflowActivity !== undefined}
@@ -887,6 +866,8 @@ function App(): React.JSX.Element {
             />
           </View>
         </View>
+
+        <ActivityRingsCard />
 
         {readPermissions.map(({ dataType, label }) => {
           const card = cards[dataType] ?? {};
@@ -965,6 +946,57 @@ function App(): React.JSX.Element {
         })}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function ActivityRingsCard(): React.JSX.Element | null {
+  const [isReading, setIsReading] = useState(false);
+  const [lines, setLines] = useState<Array<string>>([]);
+  const [error, setError] = useState<string>();
+
+  async function readRings(): Promise<void> {
+    setIsReading(true);
+    setError(undefined);
+
+    try {
+      await NitroHealthIOS.requestAuthorization([
+        { accessType: "read", dataType: "activity-summary" },
+      ]);
+      const summaries = await NitroHealthIOS.readActivitySummaries(lastDays(7));
+      setLines(
+        summaries.length === 0
+          ? ["No activity summaries, or read access was declined"]
+          : summaries.map(formatActivitySummary),
+      );
+    } catch (readError) {
+      setError(getErrorMessage(readError));
+    } finally {
+      setIsReading(false);
+    }
+  }
+
+  if (Platform.OS !== "ios") {
+    return null;
+  }
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>Activity Rings</Text>
+      {lines.map((line) => (
+        <Text key={line} style={styles.detail}>
+          {line}
+        </Text>
+      ))}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <View style={styles.buttonRow}>
+        <ActionButton
+          disabled={isReading}
+          label={isReading ? "Reading..." : "Read activity rings"}
+          onPress={readRings}
+          tone="read"
+        />
+      </View>
+    </View>
   );
 }
 

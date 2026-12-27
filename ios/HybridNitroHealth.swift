@@ -836,9 +836,9 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         for permission in permissions {
             switch permission.accessType {
             case "read":
-                toRead.formUnion(try makeReadPermissionObjectTypes(dataType: permission.dataType))
+                toRead.formUnion(try makeReadAuthorizationObjectTypes(dataType: permission.dataType))
             case "write":
-                toShare.formUnion(try makeWritePermissionSampleTypes(dataType: permission.dataType))
+                toShare.formUnion(try makeWriteAuthorizationSampleTypes(dataType: permission.dataType))
             default:
                 throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
             }

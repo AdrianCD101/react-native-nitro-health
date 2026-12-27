@@ -7,7 +7,9 @@
  *   {@linkcode NitroHealthIOS} method on Android.
  * - `permission-required`: the app lacks a permission the call needs. Call
  *   {@linkcode NitroHealth.requestAuthorization}, or {@linkcode NitroHealth.managePermissions} if
- *   the user already declined. On iOS a declined read isn't an error: it returns no samples.
+ *   the user already declined. Permissions that only iOS has go through
+ *   {@linkcode NitroHealthIOS.requestAuthorization}. On iOS a declined read isn't an error: it
+ *   returns no samples.
  * - `unavailable`: health data can't be used right now. Check
  *   {@linkcode NitroHealth.getAvailability}. If it reports `available` on iOS, the device is
  *   locked, so try again once it is unlocked.

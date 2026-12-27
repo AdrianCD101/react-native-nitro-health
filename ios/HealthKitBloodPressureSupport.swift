@@ -39,22 +39,6 @@ func makeBloodPressureQuantityTypes() throws -> (systolic: HKQuantityType, diast
     return (systolic: systolic, diastolic: diastolic)
 }
 
-// Read-authorization checks go through getRequestStatusForAuthorization, which rejects
-// correlation types; correlation-backed data types resolve to their member quantity
-// types instead.
-func makeReadAuthorizationObjectTypes(dataType: String) throws -> Set<HKObjectType> {
-    if dataType == "bloodPressure" {
-        let types = try makeBloodPressureQuantityTypes()
-        return [types.systolic, types.diastolic]
-    }
-
-    if dataType == "nutrition" {
-        return Set(try makeNutritionQuantityTypes())
-    }
-
-    return [try makeHealthKitSampleType(dataType: dataType)]
-}
-
 // Observer queries and enableBackgroundDelivery reject correlation types, so
 // correlation-backed data types observe their member quantity types instead. Every blood
 // pressure correlation contains a systolic member sample, so that single type is a

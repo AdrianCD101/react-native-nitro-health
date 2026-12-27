@@ -1,6 +1,8 @@
 import HealthKit
 
-func makeReadPermissionObjectTypes(dataType: String) throws -> Set<HKObjectType> {
+// HealthKit can't authorize correlation types or check their authorization, so blood pressure and
+// nutrition resolve to their member quantity types.
+func makeReadAuthorizationObjectTypes(dataType: String) throws -> Set<HKObjectType> {
     switch dataType {
     case "activitySummary":
         return [HKObjectType.activitySummaryType()]
@@ -11,12 +13,11 @@ func makeReadPermissionObjectTypes(dataType: String) throws -> Set<HKObjectType>
             try makeHealthKitQuantityType(dataType: "basalEnergyBurned"),
         ]
     default:
-        return try makeReadAuthorizationObjectTypes(dataType: dataType)
+        return try makeWriteAuthorizationSampleTypes(dataType: dataType)
     }
 }
 
-// requestAuthorization rejects correlation types, so correlation-backed types authorize their members.
-func makeWritePermissionSampleTypes(dataType: String) throws -> Set<HKSampleType> {
+func makeWriteAuthorizationSampleTypes(dataType: String) throws -> Set<HKSampleType> {
     switch dataType {
     case "activitySummary", "totalEnergyBurned":
         throw NitroHealthError(code: .unsupported, message: "\(dataType) is read-only")

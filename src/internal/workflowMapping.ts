@@ -19,7 +19,6 @@ import type {
 } from "../HealthPermissionManagementResult";
 import type { HealthPermissionStatus } from "../HealthPermissionStatus";
 import type { HealthPermissionStatusEntry } from "../HealthPermissionStatusEntry";
-import type { HealthPermissionStatusResult } from "../HealthPermissionStatusResult";
 import type { IOSHealthPermission } from "../IOSHealthPermission";
 import type { NativeBackgroundChangesResult } from "../NativeBackgroundChangesResult";
 import type { NativeHealthAuthorizationResult } from "../NativeHealthAuthorizationResult";
@@ -282,6 +281,10 @@ export function makePermissionRevocationResult(
   };
 }
 
+type PermissionStatusResult<Permission extends IOSHealthPermission> =
+  | { status: "available"; statuses: Array<HealthPermissionStatusEntry<Permission>> }
+  | Extract<HealthAuthorizationResult<Permission>, { status: "unavailable" }>;
+
 type UnverifiablePermissionStatusEntry<Permission extends IOSHealthPermission> =
   HealthPermissionStatusEntry<Permission> & {
     status: "unverifiable";
@@ -322,7 +325,7 @@ export function makeNativeHealthPermission(
 export function makeHealthPermissionStatusResult<Permission extends IOSHealthPermission>(
   result: NativeHealthPermissionStatusResult,
   requestedPermissions: Array<Permission>,
-): HealthPermissionStatusResult<Permission> {
+): PermissionStatusResult<Permission> {
   const availability = makeHealthAvailability(result.availability);
 
   if (result.statuses.length !== requestedPermissions.length) {

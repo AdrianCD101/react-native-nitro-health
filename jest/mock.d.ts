@@ -116,6 +116,7 @@ export type NitroHealthMockOptions =
 
 export const NitroHealth: NitroHealthMock;
 
+/** The type of the mocked {@linkcode NitroHealthIOS}, whose methods are all Jest mock functions. */
 export type NitroHealthIOSMock = {
   [K in keyof NitroHealthIOSApi]: MockFunction<NitroHealthIOSApi[K]>;
 };

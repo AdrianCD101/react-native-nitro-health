@@ -80,7 +80,7 @@ for each area the diff touches, and cite the skill and its rule with each findin
 Comments explain what the code cannot: public contracts, _why_ a choice exists, OS quirks, and
 invariants (Google Style Guide / Ousterhout).
 
-- **Public API** (`src/NitroHealth.ts`, the public types in `src/`, `jest/mock.d.ts`):
+- **Public API** (`src/NitroHealth.ts`, `src/NitroHealthIOS.ts`, the public types in `src/`, `jest/mock.d.ts`):
   doc-comment the contract, errors, and platform caveats.
 - **Internal code** (`src/specs/`, `src/internal/`, `ios/`, `android/`, `example/`, tests):
   leave helpers, local types, and UI components bare by default; add a one-line comment only for
