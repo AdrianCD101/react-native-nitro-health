@@ -51,6 +51,7 @@ public protocol HybridNitroHealthSpec_protocol: HybridObject {
   func readSleepSamples(query: NativeHealthDateRangeQuery) throws -> Promise<NativeSleepSamplePage>
   func readWorkouts(query: NativeHealthDateRangeQuery) throws -> Promise<NativeWorkoutSamplePage>
   func readNutrition(query: NativeHealthDateRangeQuery) throws -> Promise<NativeNutritionSamplePage>
+  func readActivitySummaries(query: NativeHealthTimeRangeQuery) throws -> Promise<[NativeActivitySummary]>
   func saveSteps(samples: [NativeStepSampleInput]) throws -> Promise<NativeHealthWriteResult>
   func saveDistance(samples: [NativeDistanceSampleInput]) throws -> Promise<NativeDistanceWriteResult>
   func saveActiveEnergyBurned(samples: [NativeActiveEnergyBurnedSampleInput]) throws -> Promise<NativeHealthWriteResult>

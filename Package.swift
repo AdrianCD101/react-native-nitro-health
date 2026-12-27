@@ -15,7 +15,10 @@ let package = Package(
             path: "ios",
             exclude: ["Tests"],
             sources: [
+                "ActivityGoalMapping.swift",
+                "ActivitySummaryDayRange.swift",
                 "DailyBucketUtils.swift",
+                "DateComponents+DayString.swift",
                 "DurationBucketUtils.swift",
                 "HealthDeleteResultMapping.swift",
                 "HealthChangesToken.swift",

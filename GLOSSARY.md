@@ -92,6 +92,12 @@ _Avoid_: in-bed sample
 A **Sample** covering one interval of a **Sleep session** in a single sleep state.
 _Avoid_: phase, segment
 
+### Activity
+
+**Activity summary**:
+One **Day** of the user's Activity rings (Move, Exercise and Stand), with the goals that applied that day. Only iOS has them. A missing summary or goal means there is none, never zero.
+_Avoid_: ring data, daily goals
+
 ### Statistics
 
 **Statistics**:

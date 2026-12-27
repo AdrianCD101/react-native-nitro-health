@@ -198,6 +198,10 @@ namespace margelo::nitro::nitrohealth { struct NativeSleepSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeWorkoutSamplePage; }
 // Forward declaration of `NativeNutritionSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSamplePage; }
+// Forward declaration of `NativeActivitySummary` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
+// Forward declaration of `NativeActivityMoveMode` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeActivityMoveMode; }
 // Forward declaration of `NativeHealthWriteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthWriteResult; }
 // Forward declaration of `NativeStepSampleInput` to properly resolve imports.
@@ -367,6 +371,8 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeSleepSamplePage.hpp"
 #include "NativeWorkoutSamplePage.hpp"
 #include "NativeNutritionSamplePage.hpp"
+#include "NativeActivitySummary.hpp"
+#include "NativeActivityMoveMode.hpp"
 #include "NativeHealthWriteResult.hpp"
 #include "NativeStepSampleInput.hpp"
 #include "NativeHealthWriteMetadata.hpp"
@@ -753,6 +759,14 @@ namespace margelo::nitro::nitrohealth {
     }
     inline std::shared_ptr<Promise<NativeNutritionSamplePage>> readNutrition(const NativeHealthDateRangeQuery& query) override {
       auto __result = _swiftPart.readNutrition(std::forward<decltype(query)>(query));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> readActivitySummaries(const NativeHealthTimeRangeQuery& query) override {
+      auto __result = _swiftPart.readActivitySummaries(std::forward<decltype(query)>(query));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

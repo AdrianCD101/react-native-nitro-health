@@ -1,5 +1,3 @@
-import { NitroModules } from "react-native-nitro-modules";
-
 import type { ActiveEnergyBurnedSample } from "./ActiveEnergyBurnedSample";
 import type { ActiveEnergyBurnedSampleInput } from "./ActiveEnergyBurnedSampleInput";
 import type {
@@ -77,6 +75,7 @@ import {
 import { makeHealthChangesResult } from "./internal/healthChangeMapping";
 import { withHealthErrors } from "./internal/healthErrorBoundary";
 import { toNativeName, toPublicName } from "./internal/nativeNames";
+import { NitroHealthNative } from "./internal/nitroHealthNative";
 import {
   makeNativeSampleQuery,
   makeNativeStatisticsQuery,
@@ -173,7 +172,6 @@ import type { RestingHeartRateSample } from "./RestingHeartRateSample";
 import type { RestingHeartRateSampleInput } from "./RestingHeartRateSampleInput";
 import type { SleepSample } from "./SleepSample";
 import type { SleepSessionInput } from "./SleepSessionInput";
-import type { NitroHealth as NitroHealthSpec } from "./specs/nitro-health.nitro";
 import type { StatisticsMetricFor } from "./StatisticsMetricFor";
 import type { StepSample } from "./StepSample";
 import type { StepSampleInput } from "./StepSampleInput";
@@ -181,8 +179,6 @@ import type { Vo2MaxSample } from "./Vo2MaxSample";
 import type { Vo2MaxSampleInput } from "./Vo2MaxSampleInput";
 import type { WorkoutSample } from "./WorkoutSample";
 import type { WorkoutSampleInput } from "./WorkoutSampleInput";
-
-const NitroHealthNative = NitroModules.createHybridObject<NitroHealthSpec>("NitroHealth");
 
 const changeNotificationListeners = new Map<
   number,

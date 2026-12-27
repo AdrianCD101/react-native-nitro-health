@@ -3,6 +3,7 @@ import type { HybridObject } from "react-native-nitro-modules";
 import type { BackgroundDeliveryFrequency } from "../BackgroundDeliveryFrequency";
 import type { NativeActiveEnergyBurnedSampleInput } from "../NativeActiveEnergyBurnedSampleInput";
 import type { NativeActiveEnergyBurnedSamplePage } from "../NativeActiveEnergyBurnedSamplePage";
+import type { NativeActivitySummary } from "../NativeActivitySummary";
 import type { NativeBackgroundChangesResult } from "../NativeBackgroundChangesResult";
 import type { NativeBasalBodyTemperatureSampleInput } from "../NativeBasalBodyTemperatureSampleInput";
 import type { NativeBasalBodyTemperatureSamplePage } from "../NativeBasalBodyTemperatureSamplePage";
@@ -132,6 +133,7 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   readSleepSamples(query: NativeHealthDateRangeQuery): Promise<NativeSleepSamplePage>;
   readWorkouts(query: NativeHealthDateRangeQuery): Promise<NativeWorkoutSamplePage>;
   readNutrition(query: NativeHealthDateRangeQuery): Promise<NativeNutritionSamplePage>;
+  readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>;
   saveSteps(samples: Array<NativeStepSampleInput>): Promise<NativeHealthWriteResult>;
   saveDistance(samples: Array<NativeDistanceSampleInput>): Promise<NativeDistanceWriteResult>;
   saveActiveEnergyBurned(

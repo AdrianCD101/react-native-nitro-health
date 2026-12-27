@@ -92,6 +92,7 @@ namespace margelo::nitro::nitrohealth {
     std::shared_ptr<Promise<NativeSleepSamplePage>> readSleepSamples(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<NativeWorkoutSamplePage>> readWorkouts(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<NativeNutritionSamplePage>> readNutrition(const NativeHealthDateRangeQuery& query) override;
+    std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> readActivitySummaries(const NativeHealthTimeRangeQuery& query) override;
     std::shared_ptr<Promise<NativeHealthWriteResult>> saveSteps(const std::vector<NativeStepSampleInput>& samples) override;
     std::shared_ptr<Promise<NativeDistanceWriteResult>> saveDistance(const std::vector<NativeDistanceSampleInput>& samples) override;
     std::shared_ptr<Promise<NativeHealthWriteResult>> saveActiveEnergyBurned(const std::vector<NativeActiveEnergyBurnedSampleInput>& samples) override;

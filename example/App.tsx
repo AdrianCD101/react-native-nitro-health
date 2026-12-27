@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
-import { NitroHealth } from "react-native-nitro-health";
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { NitroHealth, NitroHealthIOS } from "react-native-nitro-health";
 import type {
+  ActivitySummary,
   BackgroundChangesConfigurationResult,
   HealthAdditionalAccess,
   HealthAuthorizationResult,
@@ -73,6 +74,25 @@ function formatActivity(activity: WorkoutActivity): string {
   return activity.status === "known"
     ? `${activity.type} (${activity.portability}, ${activity.mapping})`
     : "unknown activity";
+}
+
+function formatProgress(value: number, goal: number | undefined, unit: string): string {
+  return goal === undefined
+    ? `${Math.round(value)} ${unit}`
+    : `${Math.round(value)} of ${Math.round(goal)} ${unit}`;
+}
+
+function formatActivitySummary({ date, move, exercise, stand }: ActivitySummary): string {
+  const moveProgress =
+    move.mode === "active-energy"
+      ? formatProgress(move.kilocalories, move.goalKilocalories, "kcal")
+      : formatProgress(move.minutes, move.goalMinutes, "min");
+
+  return [
+    `${date}: move ${moveProgress}`,
+    `exercise ${formatProgress(exercise.minutes, exercise.goalMinutes, "min")}`,
+    `stand ${formatProgress(stand.hours, stand.goalHours, "h")}`,
+  ].join(" | ");
 }
 
 function formatPermissionStatuses(result: HealthPermissionStatusResult): string {
@@ -505,6 +525,20 @@ function App(): React.JSX.Element {
     });
   }
 
+  async function readActivitySummaries(): Promise<void> {
+    await runWorkflow("activitySummaries", async () => {
+      await NitroHealthIOS.requestAuthorization([
+        { accessType: "read", dataType: "activity-summary" },
+      ]);
+      const summaries = await NitroHealthIOS.readActivitySummaries(lastDays(7));
+      setWorkflowMessage(
+        summaries.length === 0
+          ? "No activity summaries, or read access was declined"
+          : summaries.map(formatActivitySummary).join("\n"),
+      );
+    });
+  }
+
   async function revokePermissions(): Promise<void> {
     await runWorkflow("revoke", async () => {
       const result = await NitroHealth.revokeAllPermissions();
@@ -838,6 +872,13 @@ function App(): React.JSX.Element {
               }
               onPress={requestAllPermissions}
             />
+            {Platform.OS === "ios" ? (
+              <ActionButton
+                disabled={!isAvailable || workflowActivity !== undefined}
+                label="Read activity rings"
+                onPress={readActivitySummaries}
+              />
+            ) : null}
             <ActionButton
               danger
               disabled={workflowActivity !== undefined}

@@ -1,4 +1,8 @@
-import type { HealthPermission, NitroHealth as NitroHealthApi } from "../src";
+import type {
+  HealthPermission,
+  NitroHealth as NitroHealthApi,
+  NitroHealthIOS as NitroHealthIOSApi,
+} from "../src";
 
 export { HealthError } from "../src";
 export type { HealthErrorCode } from "../src";
@@ -112,7 +116,21 @@ export type NitroHealthMockOptions =
 
 export const NitroHealth: NitroHealthMock;
 
+export type NitroHealthIOSMock = {
+  [K in keyof NitroHealthIOSApi]: MockFunction<NitroHealthIOSApi[K]>;
+};
+
+/**
+ * Mock of the iOS-only API. In the `observer` profile, `readActivitySummaries` returns no summaries
+ * until a test provides some. In the other profiles every method rejects with `unsupported`, as on
+ * Android. {@linkcode resetNitroHealthMock} resets it too.
+ */
+export const NitroHealthIOS: NitroHealthIOSMock;
+
 /** Creates an independent mock with empty sample storage and nothing granted. */
 export function createNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock;
-/** Replaces the exported mock's methods, clears its sample storage, and revokes every permission. */
+/**
+ * Replaces the methods of the exported mocks, clears the sample storage, and revokes every
+ * permission.
+ */
 export function resetNitroHealthMock(options?: NitroHealthMockOptions): NitroHealthMock;

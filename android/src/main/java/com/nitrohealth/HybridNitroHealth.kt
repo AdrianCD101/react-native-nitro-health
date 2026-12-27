@@ -44,6 +44,7 @@ import com.margelo.nitro.nitrohealth.BackgroundDeliveryFrequency
 import com.margelo.nitro.nitrohealth.HybridNitroHealthSpec
 import com.margelo.nitro.nitrohealth.NativeActiveEnergyBurnedSampleInput
 import com.margelo.nitro.nitrohealth.NativeActiveEnergyBurnedSamplePage
+import com.margelo.nitro.nitrohealth.NativeActivitySummary
 import com.margelo.nitro.nitrohealth.NativeBloodGlucoseSampleInput
 import com.margelo.nitro.nitrohealth.NativeBloodGlucoseSamplePage
 import com.margelo.nitro.nitrohealth.NativeBasalBodyTemperatureSampleInput
@@ -400,6 +401,15 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                 )
             }
         }
+    }
+
+    override fun readActivitySummaries(
+        query: NativeHealthTimeRangeQuery
+    ): Promise<Array<NativeActivitySummary>> {
+        throw NitroHealthException(
+            NitroHealthErrorCode.UNSUPPORTED,
+            "Health Connect has no activity summaries"
+        )
     }
 
     override fun getDays(

@@ -53,6 +53,7 @@ namespace margelo::nitro::nitrohealth {
       prototype.registerHybridMethod("readSleepSamples", &HybridNitroHealthSpec::readSleepSamples);
       prototype.registerHybridMethod("readWorkouts", &HybridNitroHealthSpec::readWorkouts);
       prototype.registerHybridMethod("readNutrition", &HybridNitroHealthSpec::readNutrition);
+      prototype.registerHybridMethod("readActivitySummaries", &HybridNitroHealthSpec::readActivitySummaries);
       prototype.registerHybridMethod("saveSteps", &HybridNitroHealthSpec::saveSteps);
       prototype.registerHybridMethod("saveDistance", &HybridNitroHealthSpec::saveDistance);
       prototype.registerHybridMethod("saveActiveEnergyBurned", &HybridNitroHealthSpec::saveActiveEnergyBurned);
