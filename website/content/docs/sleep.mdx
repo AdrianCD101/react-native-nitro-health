@@ -1,0 +1,83 @@
+---
+title: "Sleep"
+description: "Read and write sleep sessions and stages, and get time asleep."
+---
+
+## Read sessions and stages
+
+`readSleepSamples()` returns one flat list with two kinds of sample:
+
+```ts
+const { samples } = await NitroHealth.readSleepSamples({ startDate, endDate });
+
+for (const sample of samples) {
+  if (sample.kind === "session-envelope") {
+    console.log("session", sample.startDate, sample.endDate, sample.stageData);
+  } else {
+    console.log(sample.stage, sample.startDate, sample.endDate);
+  }
+}
+```
+
+A **session envelope** is the start and end of the night. A **stage** is one interval of `awake`,
+`awake-in-bed`, `asleep`, `asleep-core`, `asleep-deep`, `asleep-rem`, `out-of-bed` or `unknown`.
+
+|                 | iOS                                                                | Android                                                          |
+| --------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Envelope**    | One per in-bed interval. Apps that write only stages produce none. | One per sleep session                                            |
+| **Stage**       | A record of its own, with no link to its envelope                  | A child of its session, in `identity.record`                     |
+| **`stageData`** | Always `not-reported`                                              | `reported` when the session has stages, otherwise `not-reported` |
+
+A session without stages stays an envelope. The library doesn't invent an `asleep` stage for it, and
+doesn't rebuild sessions from loose iOS stages.
+
+## Time asleep
+
+```ts
+const nights = await NitroHealth.readStatistics("sleep", {
+  startDate,
+  endDate,
+  bucket: "day",
+  metrics: ["duration"],
+}); // duration is in seconds
+```
+
+Time awake doesn't count. When several apps recorded the same minutes, iOS counts them once. A
+session without stages counts in full. The platforms compute this from their own stores, so one
+night can give slightly different totals on each.
+
+Buckets start at `startDate`. Start them at noon rather than midnight to keep a night in one bucket.
+
+## Write sessions
+
+```ts
+await NitroHealth.saveSleepSessions([
+  {
+    startDate: new Date("2026-01-11T03:00:00.000Z"),
+    endDate: new Date("2026-01-11T11:30:00.000Z"),
+    timeZone: "America/New_York",
+    device: { type: "watch", manufacturer: "Example", model: "Sleep Watch" },
+    stages: [
+      {
+        startDate: new Date("2026-01-11T03:15:00.000Z"),
+        endDate: new Date("2026-01-11T06:30:00.000Z"),
+        stage: "asleep-core",
+      },
+      {
+        startDate: new Date("2026-01-11T06:30:00.000Z"),
+        endDate: new Date("2026-01-11T08:00:00.000Z"),
+        stage: "asleep-deep",
+      },
+    ],
+    sync: { id: "night-2026-01-11", version: 1 },
+  },
+]);
+```
+
+- **Stages are optional.** You can write `awake`, `asleep`, `asleep-core`, `asleep-deep` and
+  `asleep-rem`. They must fit inside the session and can't overlap. Gaps are fine.
+- **`device` belongs to the session** and applies to every stage.
+- **`metadata: { android: { title, notes } }`** sets the Health Connect title and notes. Reads
+  return them on the envelope. iOS has no equivalent and ignores it.
+- **Saving a higher `sync.version` replaces the whole night,** including stages you left out of the
+  new version.

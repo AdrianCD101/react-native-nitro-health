@@ -1,0 +1,82 @@
+---
+title: "Background sync"
+description: "Learn about changes while the app is in the background."
+---
+
+iOS can wake your app when data changes. Android can't, so your app checks on a schedule. Both end
+in the same place: run the [changes sync](/docs/changes) for each data type.
+
+```ts
+const configured = await NitroHealth.configureBackgroundChanges({
+  dataTypes: ["steps", "sleep"],
+  frequency: "hourly",
+});
+
+if (configured.status === "user-action-required") {
+  // Android: schedule the work yourself.
+  if (configured.backgroundRead === "not-granted") {
+    await NitroHealth.requestAdditionalAccess("background-read");
+  }
+  await scheduleHealthPolling();
+}
+
+const background = NitroHealth.subscribeToBackgroundChanges(({ dataTypes }) => {
+  for (const dataType of dataTypes) queueSync(dataType);
+});
+
+// Later, to stop listening on iOS:
+if (background.mode === "observer") background.subscription.remove();
+```
+
+|                                  | iOS                                      | Android                                          |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------------ |
+| `configureBackgroundChanges()`   | `completed`, `mode: "observer"`          | `user-action-required`, `mode: "polling"`        |
+| `subscribeToBackgroundChanges()` | `mode: "observer"` with a `subscription` | `mode: "polling"`. No listener is added.         |
+| `disableBackgroundChanges()`     | `completed`                              | `user-action-required`: cancel your own schedule |
+
+The first and last return `status: "unavailable"` when health data can't be used, and the
+subscription returns `mode: "unavailable"`.
+
+To stop delivery, pass the data types, or `"all"`:
+
+```ts
+await NitroHealth.disableBackgroundChanges(["steps"]);
+await NitroHealth.disableBackgroundChanges("all");
+```
+
+## iOS observers
+
+Add the background-delivery entitlement to the app target:
+
+```xml
+<key>com.apple.developer.healthkit.background-delivery</key>
+<true/>
+```
+
+Without it, `configureBackgroundChanges()` rejects with `permission-required`. The entitlement is
+the only setup. The library remembers the configuration and restores it at launch, with no
+AppDelegate code.
+
+- **A notification is only a hint.** It lists data types, not records, and can be late, repeated or
+  merged with others. It waits until your listener is attached.
+- **`frequency` is a request.** HealthKit can deliver less often, and enforces a slower minimum for
+  some types.
+- **Sync on launch and when the app comes to the foreground too.** iOS may not relaunch an app the
+  user force-quit.
+- **Health data can be locked with the device.** Calls then reject with `unavailable`, so try again
+  later.
+- **Removing a listener doesn't stop delivery.** Use `disableBackgroundChanges()` for that.
+- **Test on a real iPhone.** The Simulator doesn't get background delivery.
+
+## Android polling
+
+Schedule the work with WorkManager, an Expo background task or whatever your app already uses. The
+library never schedules or cancels anything.
+
+Background reads need [`READ_HEALTH_DATA_IN_BACKGROUND`](/docs/availability#additional-access) as
+well as the data type's read permission. On each run:
+
+1. Check `getAvailability()`, `getCapabilities()` and the read permissions, since the user can
+   change them at any time.
+2. Sync each data type until `hasMore` is `false`.
+3. Start over with a full read if the token has expired.

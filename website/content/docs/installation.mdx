@@ -1,0 +1,86 @@
+---
+title: "Installation"
+description: "Requirements and setup for iOS and Android."
+---
+
+## Requirements
+
+- **React Native** 0.76+ and `react-native-nitro-modules` 0.37.2+.
+- **iOS** 16+.
+- **Android** 9+ (API 28) with Health Connect available.
+- **Node.js** 18+.
+
+## Add the package
+
+```bash
+bun add react-native-nitro-health react-native-nitro-modules
+cd ios && pod install
+```
+
+Rebuild the app afterwards. Both platforms autolink, but each one needs the setup below before it
+shows a permission prompt.
+
+## iOS
+
+Add the HealthKit capability to the app target in Xcode, then say why you need the data in
+`Info.plist`:
+
+```xml
+<key>NSHealthShareUsageDescription</key>
+<string>Explain the user-visible feature that reads health data.</string>
+<key>NSHealthUpdateUsageDescription</key>
+<string>Explain the user-visible feature that writes health data.</string>
+```
+
+Background delivery needs one more entitlement ([iOS observers](/docs/background#ios-observers)).
+
+## Android
+
+The library adds no health permissions of its own. Declare each one your app requests in
+`AndroidManifest.xml`, and let the app see the Health Connect provider:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_STEPS" />
+<uses-permission android:name="android.permission.health.WRITE_STEPS" />
+
+<queries>
+  <package android:name="com.google.android.apps.healthdata" />
+</queries>
+```
+
+Health Connect leaves undeclared permissions out of its sheet, so the user can't grant them. The
+full list is in [Android manifest permissions](/docs/permissions#android-manifest-permissions).
+
+Health Connect also links to your privacy policy from its permission screen. Add an activity that
+shows it, with an alias for Android 14 and later:
+
+```xml
+<activity
+  android:name=".PermissionsRationaleActivity"
+  android:exported="true">
+  <intent-filter>
+    <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+  </intent-filter>
+</activity>
+
+<activity-alias
+  android:name="ViewPermissionUsageActivity"
+  android:exported="true"
+  android:targetActivity=".PermissionsRationaleActivity"
+  android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+  <intent-filter>
+    <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+    <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+  </intent-filter>
+</activity-alias>
+```
+
+The example app has a working
+[manifest](https://github.com/AdrianCD101/react-native-nitro-health/blob/main/example/android/app/src/main/AndroidManifest.xml)
+and
+[activity](https://github.com/AdrianCD101/react-native-nitro-health/blob/main/example/android/app/src/main/java/com/nitrohealth/example/PermissionsRationaleActivity.kt).
+
+## Expo
+
+The package has no config plugin yet. In a prebuild app, apply the iOS and Android setup above with
+your own.

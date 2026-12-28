@@ -1,0 +1,63 @@
+---
+title: "Data types"
+description: "Every data type, with its methods, fields, units and accepted values."
+---
+
+## Methods
+
+Every type with a write method also supports [deletes](/docs/deleting). Every type with a read
+method supports [changes](/docs/changes) and [background delivery](/docs/background).
+
+| Data type                | Read                       | Write                      | [Statistics](/docs/statistics)                    |
+| ------------------------ | -------------------------- | -------------------------- | ------------------------------------------------- |
+| `steps`                  | `readSteps`                | `saveSteps`                | `sum`                                             |
+| `distance`               | `readDistance`             | `saveDistance`             | `sum`                                             |
+| `floors-climbed`         | `readFloorsClimbed`        | `saveFloorsClimbed`        | `sum`                                             |
+| `active-energy-burned`   | `readActiveEnergyBurned`   | `saveActiveEnergyBurned`   | `sum`                                             |
+| `basal-energy-burned`    | None                       | None                       | `sum`                                             |
+| `total-energy-burned`    | None                       | None                       | `sum`                                             |
+| `heart-rate`             | `readHeartRate`            | `saveHeartRate`            | `avg`, `min`, `max`                               |
+| `resting-heart-rate`     | `readRestingHeartRate`     | `saveRestingHeartRate`     | `avg`, `min`, `max`                               |
+| `heart-rate-variability` | `readHeartRateVariability` | None                       | None                                              |
+| `blood-pressure`         | `readBloodPressure`        | `saveBloodPressure`        | None                                              |
+| `blood-glucose`          | `readBloodGlucose`         | `saveBloodGlucose`         | None                                              |
+| `oxygen-saturation`      | `readOxygenSaturation`     | `saveOxygenSaturation`     | None                                              |
+| `respiratory-rate`       | `readRespiratoryRate`      | `saveRespiratoryRate`      | None                                              |
+| `body-temperature`       | `readBodyTemperature`      | `saveBodyTemperature`      | None                                              |
+| `basal-body-temperature` | `readBasalBodyTemperature` | `saveBasalBodyTemperature` | None                                              |
+| `vo2-max`                | `readVo2Max`               | `saveVo2Max`               | None                                              |
+| `body-mass`              | `readBodyMass`             | `saveBodyMass`             | `avg`, `min`, `max`                               |
+| `lean-body-mass`         | `readLeanBodyMass`         | `saveLeanBodyMass`         | None                                              |
+| `body-fat`               | `readBodyFat`              | `saveBodyFat`              | None                                              |
+| `height`                 | `readHeight`               | `saveHeight`               | `avg`, `min`, `max`                               |
+| `hydration`              | `readHydration`            | `saveHydration`            | `sum`                                             |
+| `nutrition`              | `readNutrition`            | `saveNutrition`            | `sum`, [per nutrient](/docs/nutrition#statistics) |
+| `sleep`                  | `readSleepSamples`         | `saveSleepSessions`        | `duration`                                        |
+| `workout`                | `readWorkouts`             | `saveWorkout`              | `duration`                                        |
+
+## Fields and accepted values
+
+A point sample has a `date`. An interval sample has a `startDate` and an `endDate`. A save rejects
+with `invalid-argument` when a value is outside its range, on both platforms.
+
+| Data type                                    | Time     | Fields                                                          | Accepted when writing                       |
+| -------------------------------------------- | -------- | --------------------------------------------------------------- | ------------------------------------------- |
+| `steps`                                      | Interval | `count`                                                         | Whole number from 1 to 1,000,000            |
+| `distance`                                   | Interval | `distanceMeters`, [`scope`](/docs/activity#distance-scope)      | 0 to 1,000,000                              |
+| `floors-climbed`                             | Interval | `floors`                                                        | 0 to 1,000,000                              |
+| `active-energy-burned`                       | Interval | `kilocalories`                                                  | 0 to 1,000,000                              |
+| `hydration`                                  | Interval | `milliliters`                                                   | 0 to 100,000                                |
+| `heart-rate`, `resting-heart-rate`           | Point    | `bpm`                                                           | 1 to 300. Android rounds to a whole number. |
+| `heart-rate-variability`                     | Point    | `milliseconds`, [`method`](/docs/vitals#heart-rate-variability) | Read-only                                   |
+| `blood-pressure`                             | Point    | `systolicMmHg`, `diastolicMmHg`                                 | 20 to 200, and 10 to 180                    |
+| `blood-glucose`                              | Point    | `millimolesPerLiter`                                            | 0.5 to 50                                   |
+| `oxygen-saturation`                          | Point    | `percentage`                                                    | 0 to 100                                    |
+| `respiratory-rate`                           | Point    | `breathsPerMinute`                                              | 0 to 120                                    |
+| `body-temperature`, `basal-body-temperature` | Point    | `celsius`                                                       | 20 to 45                                    |
+| `vo2-max`                                    | Point    | `millilitersPerKilogramPerMinute`                               | 0 to 100                                    |
+| `body-mass`, `lean-body-mass`                | Point    | `kilograms`                                                     | Above 0, up to 1,000                        |
+| `body-fat`                                   | Point    | `percentage`                                                    | 0 to 100                                    |
+| `height`                                     | Point    | `meters`                                                        | Above 0, up to 3                            |
+
+[Sleep](/docs/sleep), [workouts](/docs/workouts) and [nutrition](/docs/nutrition) have their own
+pages. Every sample also has the [common fields](/docs/samples).

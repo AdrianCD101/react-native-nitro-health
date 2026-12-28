@@ -62,6 +62,8 @@ export default defineConfig({
     ".pi/**",
     ".roo/**",
     ".windsurf/**",
+    // The docs site is a Next.js app with its own typecheck.
+    "website/**",
   ],
   rules: {
     // Repository rules, as in the other React Native repos. The preset doesn't set them.

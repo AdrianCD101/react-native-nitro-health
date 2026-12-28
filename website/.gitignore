@@ -1,0 +1,14 @@
+# The root .gitignore drops every lib/ (bob's output); this one is source.
+!/lib/
+
+# deps
+/node_modules
+
+# generated content
+.source
+
+# build
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts

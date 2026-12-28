@@ -1,0 +1,65 @@
+---
+title: "Upgrading"
+description: "What to change when you move to a newer version."
+---
+
+## To 0.7
+
+0.7 changes names and types across the API. TypeScript flags almost every place to update.
+
+### Names
+
+Every string value is now kebab-case. A call with an old name rejects, and the message gives the new
+one: `'heartRate' is now 'heart-rate'`.
+
+| Values              | Before                                | After                                     |
+| ------------------- | ------------------------------------- | ----------------------------------------- |
+| data types          | `heartRate`, `bodyMass`, `vo2Max`     | `heart-rate`, `body-mass`, `vo2-max`      |
+| permission statuses | `notGranted`, `notDetermined`         | `not-granted`, `not-determined`           |
+| sleep stages        | `asleepCore`, `asleepREM`, `outOfBed` | `asleep-core`, `asleep-rem`, `out-of-bed` |
+| workout activities  | `strengthTraining`, `mindAndBody`     | `strength-training`, `mind-and-body`      |
+| sample metadata     | `left_wrist`, `before_meal`           | `left-wrist`, `before-meal`               |
+
+TypeScript can't flag old names that your app stored or gets from a server, so convert those
+yourself. Changes tokens, pagination cursors and the iOS background configuration from earlier
+versions keep working.
+
+### Statistics
+
+- `readStatistics()` no longer compiles for a data type without statistics, or a metric the data
+  type doesn't have. Those calls always rejected.
+- Metrics chosen at runtime need the type `StatisticsMetricFor<"heart-rate">` instead of
+  `StatisticsMetric`.
+- A returned bucket has only the metrics you requested, and they are no longer optional. Use the
+  `HealthStatistics` type for code that handles any metric.
+
+| Before                                | After                          |
+| ------------------------------------- | ------------------------------ |
+| `readHeartRateStatistics()` `average` | `avg`                          |
+| type `StatisticsBucket`               | `StatisticsBucketSize`         |
+| type `AggregateOnlyHealthDataType`    | `StatisticsOnlyHealthDataType` |
+
+### Fields and methods
+
+| Before                                          | After                                 |
+| ----------------------------------------------- | ------------------------------------- |
+| workout `title` or `brandName`                  | `displayName`, on both platforms      |
+| workout `activeDuration`                        | `activeDurationSeconds`               |
+| workout `totalDistance`                         | `totalDistanceMeters`                 |
+| workout `totalActiveEnergyBurned`               | `totalActiveEnergyBurnedKilocalories` |
+| body mass sample `startDate` and `endDate`      | `date`                                |
+| `capabilities.backgroundChanges.backgroundRead` | `capabilities.backgroundRead`         |
+| `disableBackgroundChanges()`                    | `disableBackgroundChanges("all")`     |
+
+`disableBackgroundChanges(undefined)` now rejects with `invalid-argument`. Before, it turned off
+every data type.
+
+`PointHealthSample` and `IntervalHealthSample` are new types for code that handles any sample with a
+`date`, or any with a `startDate` and `endDate`.
+
+## To 0.3
+
+The library restores iOS background observers by itself. Delete the
+`NitroHealthRegisterPersistedObservers()` call from your AppDelegate, and its declaration (or
+`#import <NitroHealth/NitroHealthBackgroundDelivery.h>`) from your bridging header. The function no
+longer exists, so leaving the call in fails at link time.

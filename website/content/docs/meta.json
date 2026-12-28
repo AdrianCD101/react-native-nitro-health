@@ -1,0 +1,32 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "installation",
+    "quick-start",
+    "---Access---",
+    "availability",
+    "permissions",
+    "---Health data---",
+    "data-types",
+    "samples",
+    "reading",
+    "statistics",
+    "writing",
+    "deleting",
+    "---Data type guides---",
+    "activity",
+    "vitals",
+    "sleep",
+    "workouts",
+    "nutrition",
+    "---Sync---",
+    "changes",
+    "background",
+    "---Reference---",
+    "errors",
+    "testing",
+    "upgrading"
+  ]
+}

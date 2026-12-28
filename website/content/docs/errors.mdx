@@ -1,0 +1,47 @@
+---
+title: "Errors"
+description: "HealthError and its codes."
+---
+
+Every method fails with a `HealthError`. Branch on its `code`, which means the same on both
+platforms. The `message` is for logs, and its wording can change in any release. `cause` has the
+original error when there is one.
+
+```ts
+import { HealthError, NitroHealth } from "react-native-nitro-health";
+
+try {
+  await NitroHealth.saveSteps(samples);
+} catch (error) {
+  if (!(error instanceof HealthError)) throw error;
+
+  switch (error.code) {
+    case "permission-required":
+      await NitroHealth.requestAuthorization([{ accessType: "write", dataType: "steps" }]);
+      break;
+    case "unavailable":
+      // Health data can't be used right now. Try again later.
+      break;
+    default:
+      console.error(error.code, error.message, error.cause);
+  }
+}
+```
+
+| Code                    | Meaning                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `invalid-argument`      | A value you passed is invalid. The message names it.                                                        |
+| `unsupported`           | The data type, metric, option or method can't be used here, or needs a newer OS version.                    |
+| `permission-required`   | The app lacks a permission the call needs. If the user already declined, use `managePermissions()`.         |
+| `unavailable`           | Health data can't be used right now. If `getAvailability()` says `available` on iOS, the device is locked.  |
+| `not-in-foreground`     | Android can't show the permission prompt without the app on screen.                                         |
+| `invalid-cursor`        | The cursor doesn't belong to this read. Start again from the first page.                                    |
+| `invalid-changes-token` | The changes token is malformed, or belongs to another data type or platform.                                |
+| `not-found`             | `deleteRecordsByIds()` matched none of your app's records. iOS only, because Android can't tell.            |
+| `platform-error`        | HealthKit or Health Connect failed for a reason without its own code. See `cause`.                          |
+| `internal`              | A bug in this library. Please [report it](https://github.com/AdrianCD101/react-native-nitro-health/issues). |
+
+Keep a `default` case, because a minor release can add codes.
+
+Outcomes you should expect are results, not errors. A declined permission is an entry in `statuses`,
+an expired changes token is `{ tokenExpired: true }`, and a declined read on iOS is an empty page.

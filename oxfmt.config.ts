@@ -24,5 +24,10 @@ export default defineConfig({
     ".pi/**",
     ".roo/**",
     ".windsurf/**",
+    "website/node_modules/**",
+    "website/.next/**",
+    "website/.source/**",
+    "website/out/**",
+    "website/next-env.d.ts",
   ],
 });

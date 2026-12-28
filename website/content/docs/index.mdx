@@ -1,0 +1,44 @@
+---
+title: "Introduction"
+---
+
+Read and write a user's health data in Apple HealthKit (iOS) and Health Connect (Android) from one
+typed React Native API, built on [Nitro Modules](https://nitro.margelo.com). Swift on iOS, Kotlin on
+Android.
+
+## Overview
+
+| Task                                                     | API                                                                                            |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Check the device](/docs/availability)                   | `getAvailability`, `performAvailabilityRecovery`, `getCapabilities`, `requestAdditionalAccess` |
+| [Ask for access](/docs/permissions)                      | `requestAuthorization`, `getPermissionStatuses`, `managePermissions`, `revokeAllPermissions`   |
+| [Read samples](/docs/reading)                            | A `read*` method for each of the 22 [data types](/docs/data-types)                             |
+| [Read totals and averages](/docs/statistics)             | `readStatistics`, `readHeartRateStatistics`                                                    |
+| [Write](/docs/writing)                                   | A `save*` method for every data type except heart rate variability                             |
+| [Delete](/docs/deleting)                                 | `deleteRecordsByIds`, `deleteRecordsBySyncIds`, `deleteRecordsByTimeRange`                     |
+| [Sync changes](/docs/changes)                            | `createChangesToken`, `getChanges`, `getChangedDays`                                           |
+| [Sync in the background](/docs/background)               | `configureBackgroundChanges`, `disableBackgroundChanges`, `subscribeToBackgroundChanges`       |
+| [Read Activity rings](/docs/activity#activity-rings-ios) | `NitroHealthIOS.readActivitySummaries`                                                         |
+
+All of these are on `NitroHealth`, except the iOS-only `NitroHealthIOS`.
+
+## Core rules
+
+- **You don't check `Platform.OS`.** Where HealthKit and Health Connect differ, the result has a
+  `status`, `mode` or `kind` to branch on. The one exception is `NitroHealthIOS`, whose methods
+  reject with `unsupported` on Android.
+- **Missing data stays missing.** A field or bucket without data is left out, never filled with
+  zero. When a platform won't disclose a fact, such as whether the user allowed a read on iOS, the
+  answer is `unverifiable`.
+- **Field names carry the unit.** `distanceMeters`, `kilocalories` and `celsius` mean the same on
+  both platforms, and the native code converts where the store uses another unit.
+- **Ranges include `startDate` and exclude `endDate`.**
+- **Every failure is a `HealthError`.** Branch on its `code` ([Errors](/docs/errors)).
+
+## Package entry points
+
+- `react-native-nitro-health`: `NitroHealth`, `NitroHealthIOS`, `HealthError` and the public types.
+- `react-native-nitro-health/jest/mock` and `react-native-nitro-health/jest/setup`: the [Jest
+  mock](/docs/testing).
+
+There are no iOS or Android subpaths, and the native transport types aren't exported.

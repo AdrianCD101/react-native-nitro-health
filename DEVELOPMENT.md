@@ -63,7 +63,8 @@ Add the platform-native, Harness, build, and device checks that match the change
 | iOS pods or native dependencies                                | `cd example && bun run pod`, then iOS rebuild                                                 |
 | Example JavaScript only                                        | Jest/typecheck as relevant, then Metro Fast Refresh                                           |
 | Permission, availability, observer, history, or store behavior | Native semantic tests plus Harness or manual physical-device coverage                         |
-| Documentation only                                             | Review examples against `src/NitroHealth.ts`, public types, and current native outcomes       |
+| Usage docs in `website/`                                       | Review examples against the source, then `bun run types:check` and `bun run build` in it      |
+| Other documentation                                            | Review examples against `src/NitroHealth.ts`, public types, and current native outcomes       |
 
 ## Codegen Workflow
 

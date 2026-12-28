@@ -1,0 +1,111 @@
+---
+title: "Permissions"
+description: "Ask for read and write access, check what was granted, and send the user to change it."
+---
+
+## Ask for access
+
+Pass every permission you need in one call, so the user sees one sheet:
+
+```ts
+import { NitroHealth, type HealthPermission } from "react-native-nitro-health";
+
+const permissions: HealthPermission[] = [
+  { accessType: "read", dataType: "steps" },
+  { accessType: "read", dataType: "sleep" },
+  { accessType: "write", dataType: "workout" },
+];
+
+const { statuses } = await NitroHealth.requestAuthorization(permissions);
+
+for (const { permission, status } of statuses) {
+  console.log(permission.accessType, permission.dataType, status);
+}
+```
+
+You get one entry per permission, in the order you asked. There is no overall "granted" result,
+because the user can allow some and decline others. `getPermissionStatuses(permissions)` returns the
+same entries without showing a prompt.
+
+| `status`         | iOS                                     | Android                                                     |
+| ---------------- | --------------------------------------- | ----------------------------------------------------------- |
+| `granted`        | Writes only                             | Reads and writes                                            |
+| `not-granted`    | Writes only                             | Declined, or never asked. Health Connect doesn't say which. |
+| `not-determined` | Writes the user hasn't been asked about | Never                                                       |
+| `unverifiable`   | Every read, before and after asking     | Only while health data is unavailable                       |
+
+- **Declined reads on iOS look like empty data.** HealthKit never discloses them. A read rejects
+  with `permission-required` until you have asked at least once, and then returns no samples if the
+  user declined.
+- **Declined reads on Android reject** with `permission-required`. So do writes without permission,
+  on both platforms.
+- **When health data is unavailable,** both methods return `status: "unavailable"` with the
+  `availability`, and every entry is `unverifiable`.
+- **Android needs the app on screen** to show the prompt. Without a foreground Activity,
+  `requestAuthorization()` rejects with `not-in-foreground`.
+
+Read permissions also accept `basal-energy-burned` and `total-energy-burned`, which exist only as
+[statistics](/docs/activity#basal-and-total-energy). `heart-rate-variability` is read-only. One
+`nutrition` permission covers [every nutrient](/docs/nutrition#permission).
+
+## Change or revoke access
+
+Both methods say whether they finished or the user still has something to do:
+
+```ts
+const management = await NitroHealth.managePermissions();
+
+if (management.status === "user-action-required" && management.action.kind === "manual") {
+  // iOS: explain how to open Health app > Sharing > Apps.
+}
+
+const revocation = await NitroHealth.revokeAllPermissions();
+```
+
+| Platform        | `managePermissions()`                          | `revokeAllPermissions()`                |
+| --------------- | ---------------------------------------------- | --------------------------------------- |
+| iOS             | `user-action-required`, action `manual`        | `user-action-required`, action `manual` |
+| Android 9 to 13 | Opens Health Connect settings, action `opened` | `completed`                             |
+| Android 14+     | Opens Health Connect settings, action `opened` | `scheduled`                             |
+
+`scheduled` means Android revokes the permissions once every process of the app has ended. Until
+then, `getPermissionStatuses()` keeps reporting `granted`, and a running foreground service
+postpones it further. Use `managePermissions()` when the user wants access gone right away.
+
+Both can also return `{ status: "unavailable", availability }`. After a permission change, read the
+statuses again and resync your data. Neither cached samples nor a stored changes token proves the
+app still has access.
+
+## Android manifest permissions
+
+Every name starts with `android.permission.health.`:
+
+| Data type                | Read                          | Write                          |
+| ------------------------ | ----------------------------- | ------------------------------ |
+| `steps`                  | `READ_STEPS`                  | `WRITE_STEPS`                  |
+| `distance`               | `READ_DISTANCE`               | `WRITE_DISTANCE`               |
+| `floors-climbed`         | `READ_FLOORS_CLIMBED`         | `WRITE_FLOORS_CLIMBED`         |
+| `active-energy-burned`   | `READ_ACTIVE_CALORIES_BURNED` | `WRITE_ACTIVE_CALORIES_BURNED` |
+| `basal-energy-burned`    | `READ_BASAL_METABOLIC_RATE`   | Not supported                  |
+| `total-energy-burned`    | `READ_TOTAL_CALORIES_BURNED`  | Not supported                  |
+| `heart-rate`             | `READ_HEART_RATE`             | `WRITE_HEART_RATE`             |
+| `resting-heart-rate`     | `READ_RESTING_HEART_RATE`     | `WRITE_RESTING_HEART_RATE`     |
+| `heart-rate-variability` | `READ_HEART_RATE_VARIABILITY` | Not supported                  |
+| `blood-pressure`         | `READ_BLOOD_PRESSURE`         | `WRITE_BLOOD_PRESSURE`         |
+| `blood-glucose`          | `READ_BLOOD_GLUCOSE`          | `WRITE_BLOOD_GLUCOSE`          |
+| `oxygen-saturation`      | `READ_OXYGEN_SATURATION`      | `WRITE_OXYGEN_SATURATION`      |
+| `respiratory-rate`       | `READ_RESPIRATORY_RATE`       | `WRITE_RESPIRATORY_RATE`       |
+| `body-temperature`       | `READ_BODY_TEMPERATURE`       | `WRITE_BODY_TEMPERATURE`       |
+| `basal-body-temperature` | `READ_BASAL_BODY_TEMPERATURE` | `WRITE_BASAL_BODY_TEMPERATURE` |
+| `vo2-max`                | `READ_VO2_MAX`                | `WRITE_VO2_MAX`                |
+| `body-mass`              | `READ_WEIGHT`                 | `WRITE_WEIGHT`                 |
+| `lean-body-mass`         | `READ_LEAN_BODY_MASS`         | `WRITE_LEAN_BODY_MASS`         |
+| `body-fat`               | `READ_BODY_FAT`               | `WRITE_BODY_FAT`               |
+| `height`                 | `READ_HEIGHT`                 | `WRITE_HEIGHT`                 |
+| `hydration`              | `READ_HYDRATION`              | `WRITE_HYDRATION`              |
+| `nutrition`              | `READ_NUTRITION`              | `WRITE_NUTRITION`              |
+| `sleep`                  | `READ_SLEEP`                  | `WRITE_SLEEP`                  |
+| `workout`                | `READ_EXERCISE`               | `WRITE_EXERCISE`               |
+
+Rebuild the app after you add one. Background and history reads have [their own
+permissions](/docs/availability#additional-access).

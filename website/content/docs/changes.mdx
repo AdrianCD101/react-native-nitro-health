@@ -1,0 +1,99 @@
+---
+title: "Changes"
+description: "Keep a local copy in sync by asking only for what changed."
+---
+
+A **changes token** marks a point in one data type's history on one device. Store it, pass it to
+`getChanges()` later, and you get every record created, updated or deleted since.
+
+Create the token before the first full read, so nothing that changes during the read is lost:
+
+```ts
+import { NitroHealth, type HealthRecordChange } from "react-native-nitro-health";
+
+async function startSync() {
+  const token = await NitroHealth.createChangesToken("steps");
+  await replaceAllSteps(); // reads every page
+  await saveToken(token);
+  return token;
+}
+
+async function syncSteps() {
+  let token = (await loadToken()) ?? (await startSync());
+
+  for (;;) {
+    const result = await NitroHealth.getChanges("steps", token);
+
+    if (result.tokenExpired) {
+      token = await startSync();
+      continue;
+    }
+
+    await database.transaction(async () => {
+      for (const change of result.changes) await applyChange(change);
+      await saveToken(result.nextChangesToken);
+    });
+
+    token = result.nextChangesToken;
+    if (!result.hasMore) break;
+  }
+}
+
+async function applyChange(change: HealthRecordChange<"steps">) {
+  await removeSamplesOfRecord(change.record.id);
+  if (change.type === "upsert") await insertSamples(change.record.id, change.samples);
+}
+```
+
+- **An upsert is the record's complete content.** Replace every sample you stored for
+  `change.record`, as above. Adding to them creates duplicates.
+- **Save the next token together with the changes.** Reusing an old token only replays changes.
+  Saving a new one too early loses them.
+- **Run one sync per data type at a time,** so a background run and a foreground run can't save
+  tokens out of order.
+- **Apply changes in the order you get them,** but don't read that order as a timeline.
+- **Match your own items by `sync.id`.** The record's id can change when you save a new version.
+
+## Tokens
+
+A token works for one data type on one device. Don't parse it or move it between devices. A
+malformed token, or one from another data type or platform, rejects with `invalid-changes-token`.
+
+Health Connect tokens expire after about 30 days, and `getChanges()` then returns
+`{ tokenExpired: true }`. HealthKit doesn't report expired tokens. The first token on iOS can take a
+while to create if
+the user has a lot of data.
+
+## Which days changed
+
+If you store daily totals instead of samples, `getChangedDays()` says which days to read again:
+
+```ts
+const timeZone = "America/New_York";
+const { days, hasUndatedChanges } = await NitroHealth.getChangedDays(result.changes, { timeZone });
+
+if (hasUndatedChanges) {
+  await refreshEveryTrackedDay();
+} else {
+  for (const { date, startDate, endDate } of days) {
+    const [total] = await NitroHealth.readStatistics("steps", {
+      startDate,
+      endDate,
+      bucket: "day",
+      metrics: ["sum"],
+      timeZone,
+    });
+
+    await saveDailySteps(date, total?.sum ?? 0);
+  }
+}
+```
+
+- **`days`** has each day a created or updated sample touches, once, in order. `date` is
+  `YYYY-MM-DD`. Samples from another time zone go on the same day as in
+  [statistics](/docs/statistics#samples-from-another-time-zone).
+- **`hasUndatedChanges`** is `true` when a record was deleted or lost all its samples, because those
+  changes carry no date. Read every day you track again, and do the same when the token has expired.
+- **An edit can move a record to another day.** On iOS the old day is covered by
+  `hasUndatedChanges`. On Android you see only the new day, and nothing marks the old one, so
+  refresh recent days from time to time.

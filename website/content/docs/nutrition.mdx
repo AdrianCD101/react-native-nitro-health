@@ -1,0 +1,94 @@
+---
+title: "Nutrition"
+description: "Read and write meals, and get daily totals per nutrient."
+---
+
+One sample is one eating event, such as a meal or a snack.
+
+## Write entries
+
+```ts
+await NitroHealth.saveNutrition([
+  {
+    startDate: new Date("2026-08-04T12:00:00.000Z"),
+    endDate: new Date("2026-08-04T12:30:00.000Z"),
+    foodName: "Chicken salad",
+    mealType: "lunch",
+    energyKilocalories: 640,
+    proteinGrams: 42,
+    totalCarbohydrateGrams: 38.5,
+    totalFatGrams: 22,
+    sodiumMilligrams: 820,
+    sync: { id: "lunch-2026-08-04", version: 1 },
+  },
+]);
+```
+
+| Field                                                                                                                                  | Accepted                                |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `foodName`                                                                                                                             | Any text that isn't blank               |
+| `mealType`                                                                                                                             | `breakfast`, `lunch`, `dinner`, `snack` |
+| `energyKilocalories`, `proteinGrams`, `totalCarbohydrateGrams`, `totalFatGrams`, `dietaryFiberGrams`, `sugarGrams`, `sodiumMilligrams` | 0 to 100,000                            |
+
+- An entry needs at least one nutrient. Everything else is optional.
+- Water isn't part of nutrition. Use `saveHydration()`.
+- Saving a higher `sync.version` replaces the whole entry, including nutrients you left out of the
+  new version.
+- HealthKit has no meal type, so the library stores it under its own key,
+  `com.nitrohealth.meal_type`. Other iOS apps won't understand it.
+
+## Read entries
+
+```ts
+const { samples } = await NitroHealth.readNutrition({ startDate, endDate });
+
+for (const { foodName, energyKilocalories } of samples) {
+  console.log(foodName, energyKilocalories);
+}
+```
+
+Nutrients the writer left out are absent, not zero. On iOS, the read returns food entries only. If
+another app saved a nutrient on its own, outside a food entry, you'll see it in statistics but not
+here.
+
+## Statistics
+
+Each nutrient has its own data type for `readStatistics()`, with the `sum` metric:
+
+| Data type                      | Unit |
+| ------------------------------ | ---- |
+| `nutrition-energy-consumed`    | kcal |
+| `nutrition-protein`            | g    |
+| `nutrition-total-carbohydrate` | g    |
+| `nutrition-total-fat`          | g    |
+| `nutrition-dietary-fiber`      | g    |
+| `nutrition-sugar`              | g    |
+| `nutrition-sodium`             | mg   |
+
+```ts
+const dailyProtein = await NitroHealth.readStatistics("nutrition-protein", {
+  startDate,
+  endDate,
+  bucket: "day",
+  metrics: ["sum"],
+});
+```
+
+A bucket is left out when none of its entries have the nutrient. On Android, energy that adds up to
+exactly 0 kcal is left out too, because Health Connect reports missing energy as 0. A logged 0 of
+any other nutrient is kept, unless another entry in the bucket lacks that nutrient.
+
+## Permission
+
+The single `nutrition` permission covers reads, writes and all seven statistics types. Don't request
+a `nutrition-*` type: those reject.
+
+On iOS, the Health sheet still shows one row per nutrient. If the user turns off any of them, the
+`nutrition` write status is `not-granted`.
+
+## Changes
+
+- **On iOS, saving a new version arrives as a delete and an upsert,** because HealthKit replaces the
+  record. Android updates it in place.
+- **Background hints can be empty on iOS.** The library watches each nutrient, so a nutrient another
+  app saved on its own can wake your app with nothing to fetch.
