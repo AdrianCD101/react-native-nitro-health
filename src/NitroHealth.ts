@@ -655,6 +655,9 @@ export interface NitroHealth {
   /**
    * Saves nutrition entries. Each entry must carry at least one nutrient value.
    *
+   * On iOS, the user allows each nutrient separately. A save needs only the nutrients in its entries,
+   * and rejects with `permission-required` if one of them is turned off. The message names it.
+   *
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveNutrition(samples: Array<NutritionSampleInput>): Promise<HealthWriteResult>;

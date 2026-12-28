@@ -83,8 +83,15 @@ any other nutrient is kept, unless another entry in the bucket lacks that nutrie
 The single `nutrition` permission covers reads, writes and all seven statistics types. Don't request
 a `nutrition-*` type: those reject.
 
-On iOS, the Health sheet still shows one row per nutrient. If the user turns off any of them, the
-`nutrition` write status is `not-granted`.
+On iOS, the Health sheet still shows one row per nutrient, and the user can turn any of them off:
+
+- **The `nutrition` write status is then `not-granted`,** even if only one nutrient is off.
+- **Saves still work for entries without that nutrient.** An entry that has it rejects with
+  `permission-required`, and the message names the nutrient.
+- **A stored entry that has it can't be deleted,** or replaced by a version without it. HealthKit
+  would keep the nutrient in the user's totals, so the call rejects and changes nothing. If the user
+  turned off reading it as well, the library can't see it: the rest of the entry is deleted and the
+  nutrient stays.
 
 ## Changes
 

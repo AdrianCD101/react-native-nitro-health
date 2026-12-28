@@ -34,10 +34,10 @@ extension HybridNitroHealth {
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }
 
-            // Nutrition entries are food HKCorrelations; deletion is write-gated on every
-            // member quantity type and removes the members alongside the correlation.
+            // Nutrition entries are food HKCorrelations; deletion is write-gated on the member
+            // quantity types an entry has and removes the members alongside the correlation.
             if dataType == "nutrition" {
-                try self.requireNutritionWriteAuthorization()
+                try self.requireAnyNutritionWriteAuthorization()
                 let deletedCount = try await self.deleteNutritionRecords(uuids: sampleUuids)
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }
@@ -72,7 +72,7 @@ extension HybridNitroHealth {
             }
 
             if dataType == "nutrition" {
-                try self.requireNutritionWriteAuthorization()
+                try self.requireAnyNutritionWriteAuthorization()
                 let deletedCount = try await self.deleteNutritionRecords(syncIds: syncIds)
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }
@@ -116,7 +116,7 @@ extension HybridNitroHealth {
             }
 
             if dataType == "nutrition" {
-                try self.requireNutritionWriteAuthorization()
+                try self.requireAnyNutritionWriteAuthorization()
                 let deletedCount = try await self.deleteNutritionRecords(timeRangePredicate: predicate)
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }

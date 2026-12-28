@@ -26,6 +26,8 @@ let package = Package(
                 "NitroHealthError.swift",
                 "NitroHealthError+fromHealthKit.swift",
                 "NitroHealthErrorCode.swift",
+                "Nutrient.swift",
+                "NutrientWriteAccess.swift",
                 "SampleCursorUtils.swift",
                 "SampleUuidParsing.swift",
                 "SleepStageMapping.swift",
