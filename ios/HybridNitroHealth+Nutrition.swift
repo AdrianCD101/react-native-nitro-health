@@ -6,7 +6,7 @@
 //  wrapping one dietary HKQuantitySample per present nutrient, so the quantity
 //  read/save helpers do not apply: reads unpack correlations (dietary samples written by
 //  other apps outside a correlation are invisible by design), saves build each correlation
-//  atomically, and write authorization is the worst-of across every member quantity type.
+//  atomically, and a write needs access only to the nutrients it touches.
 //  This file is HealthKit-only, so it must NOT be added to Package.swift's pure-Foundation
 //  SPM test target; the podspec globs ios/**/*.swift and picks it up automatically.
 //
@@ -47,7 +47,17 @@ extension HybridNitroHealth {
         }
 
         return Promise<NativeHealthWriteResult>.async {
-            try self.requireNutritionWriteAuthorization()
+            let blocked = try self.nutrientsWithoutWriteAccess()
+            let written = NutritionNutrients.all.filter { descriptor in
+                samples.contains { $0[keyPath: descriptor.inputValue] != nil }
+            }
+            try requireNutrientWriteAccess(Set(written.map(\.nutrient)), blocked: blocked)
+
+            // A versioned re-save that DROPS a nutrient has no new member to replace the old
+            // one, so the stale member must be removed explicitly or it lingers as a loose
+            // dietary sample visible to other HealthKit consumers.
+            let staleMembers = try await self.staleNutritionMembers(samples: samples)
+            try requireNutrientWriteAccess(Set(staleMembers.keys), blocked: blocked)
 
             let correlations = try makeNutritionCorrelations(
                 samples: samples,
@@ -56,10 +66,7 @@ extension HybridNitroHealth {
             // One save call persists each correlation together with its member samples, so
             // an entry can never be stored half-written.
             try await self.saveHealthKitSamples(correlations)
-            // A versioned re-save that DROPS a nutrient has no new member to replace the old
-            // one, so the stale member must be removed explicitly or it lingers as a loose
-            // dietary sample visible to other HealthKit consumers.
-            try await self.removeStaleNutritionMembers(samples: samples)
+            try await self.deleteNutritionMembers(staleMembers)
             return NativeHealthWriteResult(
                 storedRecordingMethods: await self.storedRecordingMethods(for: correlations)
             )
@@ -68,11 +75,15 @@ extension HybridNitroHealth {
 
     // For every synced input, each nutrient ABSENT from the input may have a member sample
     // left over from an earlier version of the same logical record (sync id + member
-    // suffix). Only members with a strictly lower stored sync version are removed: when the
-    // incoming save was ignored because a newer version is already stored, the stored
+    // suffix). Only members with a strictly lower stored sync version are stale: when the
+    // incoming save is ignored because a newer version is already stored, the stored
     // members carry a version >= the incoming one and are preserved, matching HealthKit's
     // own replacement semantics.
-    private func removeStaleNutritionMembers(samples: [NativeNutritionSampleInput]) async throws {
+    private func staleNutritionMembers(
+        samples: [NativeNutritionSampleInput]
+    ) async throws -> [Nutrient: Set<UUID>] {
+        var staleMembers = [Nutrient: Set<UUID>]()
+
         for descriptor in NutritionNutrients.all {
             var incomingVersionBySyncId = [String: Int64]()
             for sample in samples {
@@ -83,19 +94,10 @@ extension HybridNitroHealth {
                 let memberSyncId = "\(sync.id)\(descriptor.syncIdentifierSuffix)"
                 incomingVersionBySyncId[memberSyncId] = Int64(sync.version)
             }
-            guard !incomingVersionBySyncId.isEmpty else {
-                continue
-            }
 
-            let quantityType = try makeNutritionQuantityType(descriptor)
-            let candidates = try await queryHealthKitSamples(
-                sampleType: quantityType,
-                limit: HKObjectQueryNoLimit,
-                predicate: HKQuery.predicateForObjects(
-                    withMetadataKey: HKMetadataKeySyncIdentifier,
-                    allowedValues: Array(incomingVersionBySyncId.keys)
-                ),
-                sortDescriptors: []
+            let candidates = try await ownNutritionMembers(
+                descriptor,
+                memberSyncIds: Array(incomingVersionBySyncId.keys)
             )
             let staleUuids = candidates.compactMap { candidate -> UUID? in
                 guard
@@ -110,19 +112,63 @@ extension HybridNitroHealth {
             }
 
             if !staleUuids.isEmpty {
-                _ = try await deleteHealthKitObjects(
-                    of: quantityType,
-                    predicate: HKQuery.predicateForObjects(with: Set(staleUuids))
-                )
+                staleMembers[descriptor.nutrient] = Set(staleUuids)
             }
+        }
+
+        return staleMembers
+    }
+
+    private func ownNutritionMembers(
+        _ descriptor: NutritionNutrientDescriptor,
+        memberSyncIds: [String]
+    ) async throws -> [HKSample] {
+        let quantityType = try makeNutritionQuantityType(descriptor)
+        // HealthKit rejects a query for a type the app never asked about, which can't have members.
+        guard !memberSyncIds.isEmpty,
+              healthStore.authorizationStatus(for: quantityType) != .notDetermined else {
+            return []
+        }
+
+        return try await queryHealthKitSamples(
+            sampleType: quantityType,
+            limit: HKObjectQueryNoLimit,
+            predicate: HKQuery.predicateForObjects(
+                withMetadataKey: HKMetadataKeySyncIdentifier,
+                allowedValues: memberSyncIds
+            ),
+            sortDescriptors: []
+        ).filter(\.isFromThisApp)
+    }
+
+    // HealthKit rejects a delete of a type without write access even when nothing matches, so this
+    // touches only the nutrients that have members.
+    private func deleteNutritionMembers(_ members: [Nutrient: Set<UUID>]) async throws {
+        for descriptor in NutritionNutrients.all {
+            guard let uuids = members[descriptor.nutrient] else {
+                continue
+            }
+
+            _ = try await deleteHealthKitObjects(
+                of: try makeNutritionQuantityType(descriptor),
+                predicate: HKQuery.predicateForObjects(with: uuids)
+            )
         }
     }
 
-    // Correlation types have no meaningful authorizationStatus; writes (and deletes, which
-    // are write-gated) require sharing authorization on every member quantity type.
-    func requireNutritionWriteAuthorization() throws {
-        for quantityType in try makeNutritionQuantityTypes() {
-            try requireWriteAuthorization(for: quantityType, label: "nutrition")
+    // Correlation types have no meaningful authorizationStatus, so access is checked on the
+    // member quantity types.
+    private func nutrientsWithoutWriteAccess() throws -> Set<Nutrient> {
+        let blocked = try NutritionNutrients.all.filter { descriptor in
+            let quantityType = try makeNutritionQuantityType(descriptor)
+            return healthStore.authorizationStatus(for: quantityType) != .sharingAuthorized
+        }
+        return Set(blocked.map(\.nutrient))
+    }
+
+    func requireAnyNutritionWriteAuthorization() throws {
+        if try nutrientsWithoutWriteAccess().count == Nutrient.allCases.count {
+            throw NitroHealthError(code: .permissionRequired, message: "Missing permission to write nutrition")
         }
     }
 
@@ -146,12 +192,25 @@ extension HybridNitroHealth {
     // Each member's sync id is derived from the correlation's, so members are removed even if an
     // earlier attempt already deleted the correlation.
     func deleteNutritionRecords(syncIds: [String]) async throws -> Int {
+        let blocked = try nutrientsWithoutWriteAccess()
+        var blockedMembers = Set<Nutrient>()
+        for descriptor in NutritionNutrients.all where blocked.contains(descriptor.nutrient) {
+            let members = try await ownNutritionMembers(
+                descriptor,
+                memberSyncIds: syncIds.map { "\($0)\(descriptor.syncIdentifierSuffix)" }
+            )
+            if !members.isEmpty {
+                blockedMembers.insert(descriptor.nutrient)
+            }
+        }
+        try requireNutrientWriteAccess(blockedMembers, blocked: blocked)
+
         let deletedCount = try await deleteHealthKitObjects(
             of: try makeNutritionCorrelationType(),
             syncIds: syncIds
         )
 
-        for descriptor in NutritionNutrients.all {
+        for descriptor in NutritionNutrients.all where !blocked.contains(descriptor.nutrient) {
             _ = try await deleteHealthKitObjects(
                 of: try makeNutritionQuantityType(descriptor),
                 syncIds: syncIds.map { "\($0)\(descriptor.syncIdentifierSuffix)" }
@@ -170,20 +229,31 @@ extension HybridNitroHealth {
             predicate: correlationPredicate,
             sortDescriptors: []
         ).compactMap { $0 as? HKCorrelation }
-        let memberUuids = Set(correlations.flatMap { correlation in correlation.objects.map { $0.uuid } })
+        let blocked = try nutrientsWithoutWriteAccess()
+        // The predicate can match other apps' entries, which HealthKit leaves alone.
+        let ownMembers = try nutritionMembers(of: correlations.filter(\.isFromThisApp))
+        try requireNutrientWriteAccess(Set(ownMembers.keys), blocked: blocked)
 
         let deletedCount = try await deleteHealthKitObjects(
             of: correlationType,
             predicate: correlationPredicate
         )
+        try await deleteNutritionMembers(ownMembers)
 
-        if !memberUuids.isEmpty {
-            let memberPredicate = HKQuery.predicateForObjects(with: memberUuids)
-            for quantityType in try makeNutritionQuantityTypes() {
-                _ = try await deleteHealthKitObjects(of: quantityType, predicate: memberPredicate)
+        return deletedCount
+    }
+
+    private func nutritionMembers(of correlations: [HKCorrelation]) throws -> [Nutrient: Set<UUID>] {
+        var members = [Nutrient: Set<UUID>]()
+
+        for descriptor in NutritionNutrients.all {
+            let quantityType = try makeNutritionQuantityType(descriptor)
+            let uuids = correlations.flatMap { $0.objects(for: quantityType).map(\.uuid) }
+            if !uuids.isEmpty {
+                members[descriptor.nutrient] = Set(uuids)
             }
         }
 
-        return deletedCount
+        return members
     }
 }

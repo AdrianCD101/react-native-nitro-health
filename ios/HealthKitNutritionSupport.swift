@@ -18,6 +18,7 @@ import HealthKit
 let nutritionMealTypeMetadataKey = "com.nitrohealth.meal_type"
 
 struct NutritionNutrientDescriptor {
+    let nutrient: Nutrient
     let identifier: HKQuantityTypeIdentifier
     let unit: HKUnit
     // Distinguishes member sync identifiers so a versioned re-save replaces every member.
@@ -27,42 +28,49 @@ struct NutritionNutrientDescriptor {
 
 enum NutritionNutrients {
     static let energy = NutritionNutrientDescriptor(
+        nutrient: .energyKilocalories,
         identifier: .dietaryEnergyConsumed,
         unit: .kilocalorie(),
         syncIdentifierSuffix: "#energyKilocalories",
         inputValue: \.energyKilocalories
     )
     static let protein = NutritionNutrientDescriptor(
+        nutrient: .proteinGrams,
         identifier: .dietaryProtein,
         unit: .gram(),
         syncIdentifierSuffix: "#proteinGrams",
         inputValue: \.proteinGrams
     )
     static let totalCarbohydrate = NutritionNutrientDescriptor(
+        nutrient: .totalCarbohydrateGrams,
         identifier: .dietaryCarbohydrates,
         unit: .gram(),
         syncIdentifierSuffix: "#totalCarbohydrateGrams",
         inputValue: \.totalCarbohydrateGrams
     )
     static let totalFat = NutritionNutrientDescriptor(
+        nutrient: .totalFatGrams,
         identifier: .dietaryFatTotal,
         unit: .gram(),
         syncIdentifierSuffix: "#totalFatGrams",
         inputValue: \.totalFatGrams
     )
     static let dietaryFiber = NutritionNutrientDescriptor(
+        nutrient: .dietaryFiberGrams,
         identifier: .dietaryFiber,
         unit: .gram(),
         syncIdentifierSuffix: "#dietaryFiberGrams",
         inputValue: \.dietaryFiberGrams
     )
     static let sugar = NutritionNutrientDescriptor(
+        nutrient: .sugarGrams,
         identifier: .dietarySugar,
         unit: .gram(),
         syncIdentifierSuffix: "#sugarGrams",
         inputValue: \.sugarGrams
     )
     static let sodium = NutritionNutrientDescriptor(
+        nutrient: .sodiumMilligrams,
         identifier: .dietarySodium,
         unit: .gramUnit(with: .milli),
         syncIdentifierSuffix: "#sodiumMilligrams",

@@ -4,6 +4,9 @@
 
 `deleteRecordsBySyncIds` also completes when nothing matches (#163). Record identities come from records the app has just read, but sync ids come from the app's own database, often in a retry after the record is already gone. The app wanted it gone, so rejecting would only make every iOS caller catch `not-found` and treat it as success.
 
+On iOS, a nutrition **Record** has one HealthKit permission per nutrient, and HealthKit won't delete a nutrient whose write access is off. A delete, or a versioned re-save that drops a nutrient, that would leave one behind changes nothing and rejects with `permission-required`, naming the nutrient. If the nutrient's read access is off too, HealthKit hides it even from the app that saved it. The delete then completes, and the nutrient stays in the store.
+
 ## Considered Options
 
+- **Delete the nutrients HealthKit allows:** rejected because the rest would stay in the user's totals with no **Record** left to delete them by.
 - **All-or-nothing delete-by-ID** (promised in #52): would need an ownership check on every id before deleting, which Health Connect doesn't expose. On both stores the check and the delete are two steps, so another app can change the store in between.
