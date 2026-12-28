@@ -14,7 +14,7 @@ The full documentation is at **[adriancd101.github.io/react-native-nitro-health]
 
 <!-- Requirements in website/content/docs/installation.mdx -->
 
-- **React Native** 0.76+ and `react-native-nitro-modules` 0.37.2+.
+- **React Native** 0.76+ and `react-native-nitro-modules` 0.37.2+. Nitro 1.0 isn't supported yet.
 - **iOS** 16+.
 - **Android** 9+ (API 28) with Health Connect available.
 - **Node.js** 18+.

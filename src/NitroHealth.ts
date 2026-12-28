@@ -686,7 +686,7 @@ export interface NitroHealth {
     syncIds: Array<string>,
   ): Promise<HealthIdentityDeleteResult>;
   /**
-   * Deletes caller-owned records overlapping a time range.
+   * Deletes the app's own records that overlap a time range.
    *
    * @throws {@linkcode HealthError} `invalid-argument`, `unsupported`, `permission-required` or
    * `unavailable`. A range without matching records is not an error.

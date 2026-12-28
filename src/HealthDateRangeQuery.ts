@@ -25,7 +25,7 @@ export interface HealthDateRangeQuery {
    * from {@linkcode HealthSample.origin} on samples read on the same platform, or from
    * {@linkcode NitroHealth.ownOrigin}.
    *
-   * An identifier that matches no data source yields empty results rather than an
+   * An identifier that matches no origin yields empty results rather than an
    * error — indistinguishable from that application having recorded no data in the
    * range. An empty array is invalid and throws. Duplicate identifiers are collapsed.
    *
@@ -38,7 +38,7 @@ export interface HealthDateRangeQuery {
    *
    * A cursor is platform-specific and only valid for a query with the same
    * `startDate`, `endDate`, `ascending`, and `origins` that produced it. Treat
-   * cursors as short-lived; do not persist them. Data sources that first appear
+   * cursors as short-lived; do not persist them. Origins that first appear
    * between pages may contribute samples to later pages, just as newly written
    * samples can.
    */

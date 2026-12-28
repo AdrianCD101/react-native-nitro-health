@@ -21,7 +21,7 @@ export type BackgroundChangesCapability =
       frequencies: ReadonlyArray<BackgroundDeliveryFrequency>;
     }
   | {
-      /** The application must periodically drain change tokens itself. */
+      /** The application must periodically drain changes tokens itself. */
       mode: "polling";
       /** Scheduling is owned by the consuming application. */
       scheduling: "app-owned";
