@@ -36,9 +36,8 @@ private func makeZonedDay(timeMs: Double, calendar: Calendar) -> ZonedDay? {
         return nil
     }
 
-    let components = calendar.dateComponents([.year, .month, .day], from: instant)
     return ZonedDay(
-        date: String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0),
+        date: calendar.dateComponents([.year, .month, .day], from: instant).dayString,
         startTimeMs: interval.start.timeIntervalSince1970 * 1000,
         endTimeMs: interval.end.timeIntervalSince1970 * 1000
     )

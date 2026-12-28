@@ -834,59 +834,11 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         var toRead = Set<HKObjectType>()
 
         for permission in permissions {
-            // HealthKit has no total-energy type; a read authorizes both component quantity
-            // types. JS rejects write permissions for aggregate-only types before the bridge,
-            // so anything else arriving here is a contract violation worth failing loudly.
-            if permission.dataType == "totalEnergyBurned" {
-                guard permission.accessType == "read" else {
-                    throw NitroHealthError(code: .unsupported, message: "totalEnergyBurned is an aggregate-only read type")
-                }
-                toRead.insert(try makeHealthKitQuantityType(dataType: "activeEnergyBurned"))
-                toRead.insert(try makeHealthKitQuantityType(dataType: "basalEnergyBurned"))
-                continue
-            }
-
-            // requestAuthorization rejects correlation types; blood pressure authorizes its
-            // two member quantity types instead.
-            if permission.dataType == "bloodPressure" {
-                let quantityTypes = try makeBloodPressureQuantityTypes()
-
-                switch permission.accessType {
-                case "read":
-                    toRead.insert(quantityTypes.systolic)
-                    toRead.insert(quantityTypes.diastolic)
-                case "write":
-                    toShare.insert(quantityTypes.systolic)
-                    toShare.insert(quantityTypes.diastolic)
-                default:
-                    throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
-                }
-                continue
-            }
-
-            // One nutrition grant fans out to every dietary member quantity type, so the
-            // system sheet shows one row per nutrient.
-            if permission.dataType == "nutrition" {
-                let quantityTypes = try makeNutritionQuantityTypes()
-
-                switch permission.accessType {
-                case "read":
-                    quantityTypes.forEach { toRead.insert($0) }
-                case "write":
-                    quantityTypes.forEach { toShare.insert($0) }
-                default:
-                    throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
-                }
-                continue
-            }
-
-            let sampleType = try makeHealthKitSampleType(dataType: permission.dataType)
-
             switch permission.accessType {
             case "read":
-                toRead.insert(sampleType)
+                toRead.formUnion(try makeReadAuthorizationObjectTypes(dataType: permission.dataType))
             case "write":
-                toShare.insert(sampleType)
+                toShare.formUnion(try makeWriteAuthorizationSampleTypes(dataType: permission.dataType))
             default:
                 throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
             }

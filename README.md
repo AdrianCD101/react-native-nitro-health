@@ -28,7 +28,7 @@ import { NitroHealth, type HealthPermission, type StepSample } from "react-nativ
 
 ### Public package surface
 
-The package root exports `NitroHealth`, the `HealthError` class, and consumer-facing types only. Native transport types named `Native*`, the generated `NitroHealthSpec`, generated Nitro files, and internal mapping helpers are not public exports.
+The package root exports `NitroHealth`, `NitroHealthIOS` for features that only iOS has, the `HealthError` class, and consumer-facing types only. Native transport types named `Native*`, the generated `NitroHealthSpec`, generated Nitro files, and internal mapping helpers are not public exports.
 
 Package entry points are intentionally restricted to:
 
@@ -37,7 +37,7 @@ Package entry points are intentionally restricted to:
 - `react-native-nitro-health/jest/setup`
 - `react-native-nitro-health/package.json`
 
-There are no iOS, Android, `src`, spec, or other platform subpath imports. Consumer workflows use capabilities and tagged results instead of importing a platform implementation.
+There are no iOS, Android, `src`, spec, or other platform subpath imports. Consumer workflows use capabilities and tagged results instead of importing a platform implementation. The exception is `NitroHealthIOS`, whose methods reject with `unsupported` on Android.
 
 ## Availability And Recovery
 
@@ -136,7 +136,7 @@ if (capabilities.status === "available" && capabilities.historyRead === "not-gra
 
 ## Permissions
 
-Supported data types are `steps`, `heart-rate`, `blood-pressure`, `blood-glucose`, `body-temperature`, `respiratory-rate`, `body-fat`, `lean-body-mass`, `basal-body-temperature`, `resting-heart-rate`, `heart-rate-variability`, `distance`, `active-energy-burned`, `hydration`, `floors-climbed`, `oxygen-saturation`, `height`, `vo2-max`, `sleep`, `body-mass`, `workout`, and `nutrition`. Read permissions additionally accept the statistics-only energy types `basal-energy-burned` and `total-energy-burned` (see [Basal and Total Energy](#basal-and-total-energy)); write permissions for them are rejected in JS.
+Supported data types are `steps`, `heart-rate`, `blood-pressure`, `blood-glucose`, `body-temperature`, `respiratory-rate`, `body-fat`, `lean-body-mass`, `basal-body-temperature`, `resting-heart-rate`, `heart-rate-variability`, `distance`, `active-energy-burned`, `hydration`, `floors-climbed`, `oxygen-saturation`, `height`, `vo2-max`, `sleep`, `body-mass`, `workout`, and `nutrition`. Read permissions additionally accept the statistics-only energy types `basal-energy-burned` and `total-energy-burned` (see [Basal and Total Energy](#basal-and-total-energy)); write permissions for them are rejected in JS. On iOS, `NitroHealthIOS.requestAuthorization()` also accepts `activity-summary` (see [Activity Summaries](#activity-summaries)).
 
 ### Authorization
 
@@ -795,6 +795,38 @@ type HealthMetricValue =
 
 On iOS, total distance and active energy are `available` when the workout reports them and `not-reported` otherwise. Android currently returns `unsupported` for both exercise-session totals.
 
+### Activity Summaries
+
+On iOS, `NitroHealthIOS.readActivitySummaries()` reads the user's Activity rings and the Move, Exercise and Stand goals they already have, so your app doesn't need to ask for a second set. Health Connect has no goals, so on Android every `NitroHealthIOS` method rejects with `unsupported`:
+
+```ts
+import { Platform } from "react-native";
+import { NitroHealthIOS } from "react-native-nitro-health";
+
+if (Platform.OS === "ios") {
+  await NitroHealthIOS.requestAuthorization([
+    { accessType: "read", dataType: "steps" },
+    { accessType: "read", dataType: "activity-summary" },
+  ]);
+
+  const summaries = await NitroHealthIOS.readActivitySummaries({ startDate, endDate });
+
+  for (const { date, move, exercise, stand } of summaries) {
+    if (move.mode === "active-energy") {
+      console.log(date, move.kilocalories, move.goalKilocalories);
+    } else {
+      console.log(date, move.minutes, move.goalMinutes);
+    }
+
+    console.log(exercise.minutes, exercise.goalMinutes, stand.hours, stand.goalHours);
+  }
+}
+```
+
+`NitroHealthIOS.requestAuthorization()` takes the same permissions as `NitroHealth.requestAuthorization()` plus `activity-summary`, so ask for everything in one call and the user sees one Health sheet. Activity summaries are read-only.
+
+You get one summary for each day the range touches, earliest first. `date` is the calendar day as `YYYY-MM-DD`, and the range is matched to days in the device's time zone. A day without a summary is left out, and a goal the user doesn't have is absent, never zero. The Move ring measures either active energy or time, which `move.mode` tells apart. An empty list can also mean the user declined access, because HealthKit doesn't disclose that.
+
 ## Aggregation
 
 Use native aggregation rather than summing raw samples. HealthKit and Health Connect can account for overlapping sources in ways a JavaScript sum cannot.
@@ -1352,7 +1384,7 @@ try {
 | Code                    | Meaning                                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `invalid-argument`      | A value passed to the method is invalid. The message names it.                                          |
-| `unsupported`           | The data type, metric or option can't be used here, or needs a newer OS version.                        |
+| `unsupported`           | The data type, metric, option or method can't be used here, or needs a newer OS version.                |
 | `permission-required`   | The app lacks a permission the call needs.                                                              |
 | `unavailable`           | Health data can't be used right now. Check `getAvailability()`; on iOS the device may also be locked.   |
 | `not-in-foreground`     | Android can't show the permission prompt because the app has no visible Activity.                       |
@@ -1426,6 +1458,8 @@ resetNitroHealthMock({
 ```
 
 `createNitroHealthMock(options)` creates an independent mock object for dependency injection. `resetNitroHealthMock(options)` mutates and returns the exported `NitroHealth` mock used by the package mock. Overrides are applied after profile defaults.
+
+The mock also exports `NitroHealthIOS`, which follows the profile given to `resetNitroHealthMock()`. In the `observer` profile, `readActivitySummaries()` returns an empty list until a test provides summaries with `mockResolvedValue()`. In the other profiles its methods reject with `unsupported`, as on Android.
 
 The `polling` profile keeps Health Connect's permission state, and nothing is granted at first. `requestAuthorization()` asks `permissions.allows` about each requested permission that isn't granted yet, grants the ones it allows (all of them by default), and reports the result. `permissions.revocation` sets what `revokeAllPermissions()` does: `'completed'` (the default, as on Android 9 to 13) removes every permission at once, and `'scheduled'` (Android 14 and later) keeps them granted until `healthConnect.closeApp()` ends the app's process. Use the mock's `healthConnect` handle to change access mid-test, as the user would in Health Connect's settings:
 

@@ -59,6 +59,7 @@ export const mockNitroHealth = {
   readSleepSamples: mockNativeMethod<NitroHealthSpec["readSleepSamples"]>(),
   readWorkouts: mockNativeMethod<NitroHealthSpec["readWorkouts"]>(),
   readNutrition: mockNativeMethod<NitroHealthSpec["readNutrition"]>(),
+  readActivitySummaries: mockNativeMethod<NitroHealthSpec["readActivitySummaries"]>(),
   saveSteps: mockNativeMethod<NitroHealthSpec["saveSteps"]>().mockResolvedValue({
     storedRecordingMethods: ["unknown"],
   }),

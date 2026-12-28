@@ -2,6 +2,8 @@ export type { ActiveEnergyBurnedSample } from "./ActiveEnergyBurnedSample";
 
 export type { ActiveEnergyBurnedSampleInput } from "./ActiveEnergyBurnedSampleInput";
 
+export type { ActivityMoveSummary, ActivitySummary } from "./ActivitySummary";
+
 export type {
   BackgroundChangesConfiguration,
   BackgroundChangesConfigurationResult,
@@ -184,6 +186,8 @@ export type { ListenerSubscription } from "./ListenerSubscription";
 
 export { NitroHealth } from "./NitroHealth";
 
+export { NitroHealthIOS } from "./NitroHealthIOS";
+
 export type { NutritionMealType } from "./NutritionMealType";
 
 export type { NutritionSample } from "./NutritionSample";
@@ -205,6 +209,8 @@ export type { BodyFatSample } from "./BodyFatSample";
 export type { BodyFatSampleInput } from "./BodyFatSampleInput";
 
 export type { IntervalHealthSample } from "./IntervalHealthSample";
+
+export type { IOSHealthPermission } from "./IOSHealthPermission";
 
 export type { LeanBodyMassSample } from "./LeanBodyMassSample";
 

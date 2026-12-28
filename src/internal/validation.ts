@@ -8,6 +8,7 @@ import type {
 import { HealthError } from "../HealthError";
 import type { HealthPermission } from "../HealthPermission";
 import type { HealthRecordIdentity } from "../HealthSampleIdentity";
+import type { IOSHealthPermission } from "../IOSHealthPermission";
 import { renamedMessage } from "./nativeNames";
 
 const HEALTH_DATA_TYPES = new Set<string>([
@@ -82,42 +83,70 @@ export function assertNotRenamed(dataType: unknown, prefix = ""): void {
   }
 }
 
-export function assertPermissions(permissions: Array<HealthPermission>): void {
+function assertPermission(candidate: unknown, index: number): void {
+  if (isHealthPermissionCandidate(candidate)) {
+    assertNotRenamed(candidate.dataType, `permissions[${index}]: `);
+  }
+
+  if (
+    !isHealthPermissionCandidate(candidate) ||
+    (candidate.accessType !== "read" && candidate.accessType !== "write") ||
+    typeof candidate.dataType !== "string" ||
+    (!isHealthDataType(candidate.dataType) && !isStatisticsOnlyHealthDataType(candidate.dataType))
+  ) {
+    throw new HealthError(
+      "invalid-argument",
+      `permissions[${index}]: a supported read or write permission is required`,
+    );
+  }
+
+  if (candidate.accessType === "write" && candidate.dataType === "heart-rate-variability") {
+    throw new HealthError(
+      "unsupported",
+      `permissions[${index}]: heart-rate-variability is read-only`,
+    );
+  }
+
+  if (candidate.accessType === "write" && isStatisticsOnlyHealthDataType(candidate.dataType)) {
+    throw new HealthError(
+      "unsupported",
+      `permissions[${index}]: ${candidate.dataType} is a statistics-only read type`,
+    );
+  }
+}
+
+function assertNonEmptyPermissions(permissions: ReadonlyArray<unknown>): void {
   if (permissions.length === 0) {
     throw new HealthError("invalid-argument", "At least one health permission is required");
   }
+}
+
+export function assertPermissions(permissions: Array<HealthPermission>): void {
+  assertNonEmptyPermissions(permissions);
 
   for (const [index, permission] of permissions.entries()) {
-    const candidate: unknown = permission;
+    assertPermission(permission, index);
+  }
+}
 
-    if (isHealthPermissionCandidate(candidate)) {
-      assertNotRenamed(candidate.dataType, `permissions[${index}]: `);
-    }
+function isActivitySummaryRead(candidate: unknown, index: number): boolean {
+  if (!isHealthPermissionCandidate(candidate) || candidate.dataType !== "activity-summary") {
+    return false;
+  }
 
-    if (
-      !isHealthPermissionCandidate(candidate) ||
-      (candidate.accessType !== "read" && candidate.accessType !== "write") ||
-      typeof candidate.dataType !== "string" ||
-      (!isHealthDataType(candidate.dataType) && !isStatisticsOnlyHealthDataType(candidate.dataType))
-    ) {
-      throw new HealthError(
-        "invalid-argument",
-        `permissions[${index}]: a supported read or write permission is required`,
-      );
-    }
+  if (candidate.accessType === "write") {
+    throw new HealthError("unsupported", `permissions[${index}]: activity-summary is read-only`);
+  }
 
-    if (candidate.accessType === "write" && candidate.dataType === "heart-rate-variability") {
-      throw new HealthError(
-        "unsupported",
-        `permissions[${index}]: heart-rate-variability is read-only`,
-      );
-    }
+  return candidate.accessType === "read";
+}
 
-    if (candidate.accessType === "write" && isStatisticsOnlyHealthDataType(candidate.dataType)) {
-      throw new HealthError(
-        "unsupported",
-        `permissions[${index}]: ${candidate.dataType} is a statistics-only read type`,
-      );
+export function assertIOSPermissions(permissions: Array<IOSHealthPermission>): void {
+  assertNonEmptyPermissions(permissions);
+
+  for (const [index, permission] of permissions.entries()) {
+    if (!isActivitySummaryRead(permission, index)) {
+      assertPermission(permission, index);
     }
   }
 }

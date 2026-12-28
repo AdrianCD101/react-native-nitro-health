@@ -164,6 +164,7 @@ The SwiftPM/XCTest target includes pure helpers only. It covers:
 - Sleep session-envelope/stage classification with no synthetic stage.
 - Workout activity portability and exact/broadened mapping.
 - Sync metadata normalization and time-zone behavior.
+- The days an activity summary query covers, and leaving out goals the user doesn't have.
 
 `Package.swift` is test-only. Consumer iOS builds still use the pod. `HKHealthStore`, authorization UI, observer server delivery, and protected-data behavior require Harness or manual device testing.
 
@@ -252,7 +253,7 @@ After the flow completes, every write permission reports `granted` and every rea
 
 The iOS Harness run intentionally does not test denied HealthKit reads or writes. HealthKit conceals read denial, making it observable only as empty data, and denied writes require a separate mutually exclusive authorization state. Denied/unavailable and callback-error branches belong in focused native tests or a future dedicated denied run rather than the positive integration suite. The shared authorization setup checks `Platform.OS` and requests HealthKit access only on iOS; there is no separate profile environment variable.
 
-Harness filters platform-specific files by the `*.ios.harness.ts` and `*.android.harness.ts` suffixes. Since Harness 1.5, filtered files are left out of the run rather than reported as skipped. Android leaves out the iOS observer file; iOS leaves out the two Android-only permission/prerequisite files.
+Harness filters platform-specific files by the `*.ios.harness.ts` and `*.android.harness.ts` suffixes. Since Harness 1.5, filtered files are left out of the run rather than reported as skipped. Android leaves out the iOS observer and activity-summary files; iOS leaves out the two Android-only permission/prerequisite files.
 
 CI runs in separate `.github/workflows/harness-android.yml` and `.github/workflows/harness-ios.yml` workflows. Android pins API 36 with the Pixel 7 profile and builds the x86_64 APK. iOS runs on GitHub's `xcode-27` image with the config's default device. Android runs for relevant pull requests and `main` pushes. The iOS Harness runs only on demand through workflow dispatch; for pull requests and `main` pushes, `.github/workflows/ios-build.yml` compiles the iOS app on Xcode 26 instead.
 
@@ -274,6 +275,7 @@ Use a signed physical iPhone with the HealthKit capability and background-delive
 - Pending/coalesced notification retention before JavaScript subscribes, followed by a durable token drain.
 - Protected-data behavior while locked (reads reject with `unavailable`), later retry, duplicate hints, and foreground catch-up.
 - Per-type disable, disable-all, re-enable, listener removal, and launch with no listener yet attached.
+- `NitroHealthIOS.readActivitySummaries()` (`Read activity rings` in the example) matching the Move, Exercise and Stand values and goals in the Fitness app, for today and for a day before a goal was changed. Repeat it on a device whose Move ring measures time instead of active energy, if you have one. Apps can't write summaries, so Harness only covers a range without any. After read access is turned off in the Health app, it returns an empty list.
 
 A user force-quit can suppress HealthKit relaunch and is not equivalent to OS termination. True HealthKit server delivery is unavailable on Simulator.
 

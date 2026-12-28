@@ -16,6 +16,10 @@ namespace margelo::nitro::nitrohealth { struct NativeActiveEnergyBurnedSampleInp
 namespace margelo::nitro::nitrohealth { struct NativeActiveEnergyBurnedSamplePage; }
 // Forward declaration of `NativeActiveEnergyBurnedSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeActiveEnergyBurnedSample; }
+// Forward declaration of `NativeActivityMoveMode` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeActivityMoveMode; }
+// Forward declaration of `NativeActivitySummary` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
 // Forward declaration of `NativeAndroidBodyTemperatureMeasurementLocation` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeAndroidBodyTemperatureMeasurementLocation; }
 // Forward declaration of `NativeAndroidVo2MaxMeasurementMethod` to properly resolve imports.
@@ -264,6 +268,8 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeActiveEnergyBurnedSample.hpp"
 #include "NativeActiveEnergyBurnedSampleInput.hpp"
 #include "NativeActiveEnergyBurnedSamplePage.hpp"
+#include "NativeActivityMoveMode.hpp"
+#include "NativeActivitySummary.hpp"
 #include "NativeAndroidBodyTemperatureMeasurementLocation.hpp"
 #include "NativeAndroidVo2MaxMeasurementMethod.hpp"
 #include "NativeBackgroundChangesMode.hpp"
@@ -2570,6 +2576,51 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return Func_void_NativeNutritionSamplePage_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::vector<NativeActivitySummary>
+  /**
+   * Specialized version of `std::vector<NativeActivitySummary>`.
+   */
+  using std__vector_NativeActivitySummary_ = std::vector<NativeActivitySummary>;
+  inline std::vector<NativeActivitySummary> create_std__vector_NativeActivitySummary_(size_t size) noexcept {
+    std::vector<NativeActivitySummary> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_NativeActivitySummary___ = std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>;
+  inline std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> create_std__shared_ptr_Promise_std__vector_NativeActivitySummary___() noexcept {
+    return Promise<std::vector<NativeActivitySummary>>::create();
+  }
+  inline PromiseHolder<std::vector<NativeActivitySummary>> wrap_std__shared_ptr_Promise_std__vector_NativeActivitySummary___(std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> promise) noexcept {
+    return PromiseHolder<std::vector<NativeActivitySummary>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<NativeActivitySummary>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<NativeActivitySummary>&)>`.
+   */
+  using Func_void_std__vector_NativeActivitySummary_ = std::function<void(const std::vector<NativeActivitySummary>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<NativeActivitySummary>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_NativeActivitySummary__Wrapper final {
+  public:
+    explicit Func_void_std__vector_NativeActivitySummary__Wrapper(std::function<void(const std::vector<NativeActivitySummary>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<NativeActivitySummary>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<NativeActivitySummary> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<NativeActivitySummary>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_NativeActivitySummary_ create_Func_void_std__vector_NativeActivitySummary_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_NativeActivitySummary__Wrapper wrap_Func_void_std__vector_NativeActivitySummary_(Func_void_std__vector_NativeActivitySummary_ value) noexcept {
+    return Func_void_std__vector_NativeActivitySummary__Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::vector<NativeHealthRecordingMethod>
   /**
    * Specialized version of `std::vector<NativeHealthRecordingMethod>`.
@@ -3359,6 +3410,15 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeNutritionSamplePage___ create_Result_std__shared_ptr_Promise_NativeNutritionSamplePage___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeNutritionSamplePage>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>
+  using Result_std__shared_ptr_Promise_std__vector_NativeActivitySummary____ = Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_NativeActivitySummary____ create_Result_std__shared_ptr_Promise_std__vector_NativeActivitySummary____(const std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_NativeActivitySummary____ create_Result_std__shared_ptr_Promise_std__vector_NativeActivitySummary____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativeHealthWriteResult>>>

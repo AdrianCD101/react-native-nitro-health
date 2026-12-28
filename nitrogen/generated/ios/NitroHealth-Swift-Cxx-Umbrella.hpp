@@ -18,6 +18,10 @@ namespace margelo::nitro::nitrohealth { struct NativeActiveEnergyBurnedSampleInp
 namespace margelo::nitro::nitrohealth { struct NativeActiveEnergyBurnedSamplePage; }
 // Forward declaration of `NativeActiveEnergyBurnedSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeActiveEnergyBurnedSample; }
+// Forward declaration of `NativeActivityMoveMode` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeActivityMoveMode; }
+// Forward declaration of `NativeActivitySummary` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
 // Forward declaration of `NativeAndroidBodyTemperatureMeasurementLocation` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeAndroidBodyTemperatureMeasurementLocation; }
 // Forward declaration of `NativeAndroidVo2MaxMeasurementMethod` to properly resolve imports.
@@ -273,6 +277,8 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeActiveEnergyBurnedSample.hpp"
 #include "NativeActiveEnergyBurnedSampleInput.hpp"
 #include "NativeActiveEnergyBurnedSamplePage.hpp"
+#include "NativeActivityMoveMode.hpp"
+#include "NativeActivitySummary.hpp"
 #include "NativeAndroidBodyTemperatureMeasurementLocation.hpp"
 #include "NativeAndroidVo2MaxMeasurementMethod.hpp"
 #include "NativeBackgroundChangesMode.hpp"

@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { beforeAll } from "react-native-harness";
-import { NitroHealth } from "react-native-nitro-health";
+import { NitroHealthIOS } from "react-native-nitro-health";
 
 import { allHealthPermissions } from "../../healthPermissions";
 
@@ -9,7 +9,10 @@ beforeAll(async () => {
     return;
   }
 
-  const result = await NitroHealth.requestAuthorization(allHealthPermissions);
+  const result = await NitroHealthIOS.requestAuthorization([
+    ...allHealthPermissions,
+    { accessType: "read", dataType: "activity-summary" },
+  ]);
 
   if (result.status !== "completed") {
     throw new Error("Harness prerequisite failed: HealthKit authorization is unavailable");

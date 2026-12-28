@@ -191,6 +191,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>
+  
+  @DoNotStrip
+  @Keep
   abstract fun saveSteps(samples: Array<NativeStepSampleInput>): Promise<NativeHealthWriteResult>
   
   @DoNotStrip

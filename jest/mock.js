@@ -63,40 +63,61 @@ function validateChangeTrackedDataType(dataType) {
   return undefined;
 }
 
-function validatePermissions(permissions) {
+function validatePermission(permission, index) {
+  if (
+    typeof permission !== "object" ||
+    permission === null ||
+    (permission.accessType !== "read" && permission.accessType !== "write") ||
+    (!healthDataTypes.has(permission.dataType) && !statisticsOnlyDataTypes.has(permission.dataType))
+  ) {
+    return (
+      renamedDataTypeError(permission?.dataType, `permissions[${index}]: `) ??
+      new HealthError(
+        "invalid-argument",
+        `permissions[${index}]: a supported read or write permission is required`,
+      )
+    );
+  }
+
+  if (permission.accessType === "write" && permission.dataType === "heart-rate-variability") {
+    return new HealthError(
+      "unsupported",
+      `permissions[${index}]: heart-rate-variability is read-only`,
+    );
+  }
+
+  if (permission.accessType === "write" && statisticsOnlyDataTypes.has(permission.dataType)) {
+    return new HealthError(
+      "unsupported",
+      `permissions[${index}]: ${permission.dataType} is a statistics-only read type`,
+    );
+  }
+
+  return undefined;
+}
+
+function validateIOSPermission(permission, index) {
+  if (permission?.dataType === "activity-summary" && permission.accessType === "read") {
+    return undefined;
+  }
+
+  if (permission?.dataType === "activity-summary" && permission.accessType === "write") {
+    return new HealthError("unsupported", `permissions[${index}]: activity-summary is read-only`);
+  }
+
+  return validatePermission(permission, index);
+}
+
+function validatePermissions(permissions, validate = validatePermission) {
   if (!Array.isArray(permissions) || permissions.length === 0) {
     return new HealthError("invalid-argument", "At least one health permission is required");
   }
 
   for (const [index, permission] of permissions.entries()) {
-    if (
-      typeof permission !== "object" ||
-      permission === null ||
-      (permission.accessType !== "read" && permission.accessType !== "write") ||
-      (!healthDataTypes.has(permission.dataType) &&
-        !statisticsOnlyDataTypes.has(permission.dataType))
-    ) {
-      return (
-        renamedDataTypeError(permission?.dataType, `permissions[${index}]: `) ??
-        new HealthError(
-          "invalid-argument",
-          `permissions[${index}]: a supported read or write permission is required`,
-        )
-      );
-    }
+    const validationError = validate(permission, index);
 
-    if (permission.accessType === "write" && permission.dataType === "heart-rate-variability") {
-      return new HealthError(
-        "unsupported",
-        `permissions[${index}]: heart-rate-variability is read-only`,
-      );
-    }
-
-    if (permission.accessType === "write" && statisticsOnlyDataTypes.has(permission.dataType)) {
-      return new HealthError(
-        "unsupported",
-        `permissions[${index}]: ${permission.dataType} is a statistics-only read type`,
-      );
+    if (validationError !== undefined) {
+      return validationError;
     }
   }
 
@@ -352,7 +373,7 @@ function validTimeMs(value, message) {
 
 const queryTimeMs = (value, name) => validTimeMs(value, `A valid ${name} is required`);
 
-function makeStatisticsRange(query) {
+function makeQueryRange(query) {
   const startMs = queryTimeMs(query.startDate, "startDate");
   const endMs = queryTimeMs(query.endDate, "endDate");
 
@@ -631,7 +652,7 @@ function statisticsInBucket(samples, dataType, metrics, bucket) {
 }
 
 function makeStatisticsBuckets({ storedSamples, distanceScope }, dataType, query) {
-  const { startMs, endMs } = makeStatisticsRange(query);
+  const { startMs, endMs } = makeQueryRange(query);
   assertStatisticsBucket(query.bucket);
   const metrics = makeStatisticsMetrics(dataType, query.metrics);
   const timeZone = resolveTimeZone(query.timeZone, "readStatistics");
@@ -1282,13 +1303,73 @@ function createNitroHealthMock(options = {}) {
 
 const NitroHealth = createNitroHealthMock();
 
+function createNitroHealthIOSMock(profileName) {
+  const assertIOS = () => {
+    if (profileName !== "observer") {
+      throw new HealthError("unsupported", "NitroHealthIOS is only available on iOS");
+    }
+  };
+
+  const requestAuthorization = (permissions) => {
+    assertIOS();
+    const validationError = validatePermissions(permissions, validateIOSPermission);
+
+    if (validationError !== undefined) {
+      throw validationError;
+    }
+
+    const availability = NitroHealth.getAvailability();
+
+    if (availability.status === "unavailable") {
+      return {
+        status: "unavailable",
+        availability,
+        statuses: permissions.map((permission) => ({ permission, status: "unverifiable" })),
+      };
+    }
+
+    return {
+      status: "completed",
+      statuses: permissions.map((permission) => ({
+        permission,
+        status: healthKitPermissionState.statusOf(permission),
+      })),
+    };
+  };
+
+  const readActivitySummaries = (query) => {
+    assertIOS();
+    makeQueryRange(query);
+
+    if (NitroHealth.getAvailability().status === "unavailable") {
+      throw new HealthError("unavailable", "Health data is not available");
+    }
+
+    return [];
+  };
+
+  return {
+    requestAuthorization: createMockFunction((permissions) =>
+      Promise.resolve().then(() => requestAuthorization(permissions)),
+    ),
+    readActivitySummaries: createMockFunction((query) =>
+      Promise.resolve().then(() => readActivitySummaries(query)),
+    ),
+  };
+}
+
+const NitroHealthIOS = createNitroHealthIOSMock("polling");
+
 function resetNitroHealthMock(options = {}) {
+  Object.assign(NitroHealthIOS, createNitroHealthIOSMock(options.profile || "polling"));
+
   return Object.assign(NitroHealth, createNitroHealthMock(options));
 }
 
 module.exports = {
   HealthError,
   NitroHealth,
+  NitroHealthIOS,
   createNitroHealthMock,
   resetNitroHealthMock,
 };

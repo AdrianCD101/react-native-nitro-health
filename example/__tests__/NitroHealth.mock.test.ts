@@ -2,6 +2,7 @@ import type { HealthPermission, HealthRecordChange } from "react-native-nitro-he
 import {
   HealthError,
   NitroHealth,
+  NitroHealthIOS,
   createNitroHealthMock,
   resetNitroHealthMock,
 } from "react-native-nitro-health/jest/mock";
@@ -1093,4 +1094,84 @@ describe("NitroHealth Jest mock changed days", () => {
       message: "getChangedDays: timeZone is not a valid IANA time-zone identifier: Not/A_Zone",
     });
   });
+});
+
+describe("NitroHealthIOS Jest mock", () => {
+  const summary = {
+    date: "2026-01-01",
+    move: { mode: "active-energy" as const, kilocalories: 410, goalKilocalories: 500 },
+    exercise: { minutes: 32, goalMinutes: 30 },
+    stand: { hours: 9, goalHours: 12 },
+  };
+
+  it("authorizes and reads no summaries by default in the observer profile", async () => {
+    resetNitroHealthMock({ profile: "observer" });
+    const permissions = [
+      { accessType: "read" as const, dataType: "steps" as const },
+      { accessType: "read" as const, dataType: "activity-summary" as const },
+    ];
+
+    await expect(NitroHealthIOS.requestAuthorization(permissions)).resolves.toEqual({
+      status: "completed",
+      statuses: permissions.map((permission) => ({ permission, status: "unverifiable" })),
+    });
+    await expect(NitroHealthIOS.readActivitySummaries(range)).resolves.toEqual([]);
+  });
+
+  it("returns the summaries a test provides until the next reset", async () => {
+    resetNitroHealthMock({ profile: "observer" });
+    NitroHealthIOS.readActivitySummaries.mockResolvedValue([summary]);
+    await expect(NitroHealthIOS.readActivitySummaries(range)).resolves.toEqual([summary]);
+
+    resetNitroHealthMock({ profile: "observer" });
+    await expect(NitroHealthIOS.readActivitySummaries(range)).resolves.toEqual([]);
+  });
+
+  it("rejects the inputs the package rejects", async () => {
+    resetNitroHealthMock({ profile: "observer" });
+
+    await expect(NitroHealthIOS.requestAuthorization([])).rejects.toMatchObject({
+      code: "invalid-argument",
+    });
+    await expect(
+      NitroHealthIOS.requestAuthorization([
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+        { accessType: "write", dataType: "activity-summary" },
+      ]),
+    ).rejects.toMatchObject({ code: "unsupported" });
+    await expect(
+      NitroHealthIOS.readActivitySummaries({ startDate: range.endDate, endDate: range.startDate }),
+    ).rejects.toMatchObject({ code: "invalid-argument" });
+  });
+
+  it("reports unavailable health data", async () => {
+    resetNitroHealthMock({ profile: "observer" });
+    const availability = { status: "unavailable" as const, reason: "not-supported" as const };
+    NitroHealth.getAvailability.mockReturnValue(availability);
+    const permission = { accessType: "read" as const, dataType: "activity-summary" as const };
+
+    await expect(NitroHealthIOS.requestAuthorization([permission])).resolves.toEqual({
+      status: "unavailable",
+      availability,
+      statuses: [{ permission, status: "unverifiable" }],
+    });
+    await expect(NitroHealthIOS.readActivitySummaries(range)).rejects.toMatchObject({
+      code: "unavailable",
+    });
+  });
+
+  it.each(["polling", "unavailable"] as const)(
+    "rejects with unsupported in the %s profile, as on Android",
+    async (profile) => {
+      resetNitroHealthMock({ profile });
+
+      await expect(NitroHealthIOS.readActivitySummaries(range)).rejects.toMatchObject({
+        name: "HealthError",
+        code: "unsupported",
+      });
+      await expect(
+        NitroHealthIOS.requestAuthorization([{ accessType: "read", dataType: "steps" }]),
+      ).rejects.toMatchObject({ name: "HealthError", code: "unsupported" });
+    },
+  );
 });
