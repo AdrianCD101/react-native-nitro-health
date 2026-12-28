@@ -1,0 +1,88 @@
+---
+title: "Samples"
+description: "The fields every sample has: identity, origin, device, recording method and time zone."
+---
+
+| Field                    | Always present | What it says                              |
+| ------------------------ | -------------- | ----------------------------------------- |
+| `identity`               | Yes            | Which stored record the sample belongs to |
+| `origin`                 | Yes            | Which app recorded it                     |
+| `recordingMethod`        | Yes            | How it was captured                       |
+| `device`                 | No             | The hardware it came from                 |
+| `zoneOffset`, `timeZone` | No             | The time zone it was recorded in          |
+
+## Identity
+
+```ts
+type HealthSampleIdentity =
+  | { kind: "record"; id: string }
+  | { kind: "record-child"; id: string; record: { kind: "record"; id: string } };
+```
+
+A `record` is one item in the health store, and you can delete it on its own. A `record-child` is
+one reading or stage inside a parent record. Health Connect stores several heart-rate readings or
+sleep stages in one record, so those samples are record children on Android. On iOS every sample is
+a `record`.
+
+A child's own `id` can be synthetic and can change between reads. Check `kind` rather than parsing
+ids, and use `identity.record` to reach the parent. Deleting the parent removes all of its children.
+
+## Origin
+
+`origin.identifier` is the app that recorded the sample: a bundle identifier on iOS, a package name
+on Android. Group by it, never by `origin.displayName`, which is only a label and is normally absent
+on Android.
+
+`NitroHealth.ownOrigin` is your own app's origin, available synchronously. Compare against it to
+find samples your app wrote. To read only those, use the [`origins`
+filter](/docs/reading#filter-by-app).
+
+You can't set the origin on a write. It is always the app that saves, even when that app imports
+data from a sensor.
+
+## Device
+
+```ts
+interface HealthDeviceInfo {
+  type?: HealthDeviceType;
+  manufacturer?: string;
+  model?: string;
+}
+```
+
+`type` is `unknown`, `watch`, `phone`, `scale`, `ring`, `head-mounted`, `fitness-band`,
+`chest-strap` or `smart-display`. HealthKit has no device category, so `type` is normally absent on
+iOS.
+
+Every save accepts a `device`:
+
+- **Android** keeps the type, manufacturer and model. If you leave out the type, it is stored as
+  `unknown`. A device with nothing but an `unknown` type is dropped.
+- **iOS** keeps the manufacturer and model. A device with only a type is dropped.
+
+The device is whatever the saving app claimed. Don't use it as a database key, and don't guess a
+missing type from the model name.
+
+## Recording method
+
+| Value                    | Meaning                               | On iOS              |
+| ------------------------ | ------------------------------------- | ------------------- |
+| `manual`                 | The user typed it in                  | Kept                |
+| `actively-recorded`      | The user started a recording          | Stored as `unknown` |
+| `automatically-recorded` | Captured passively                    | Stored as `unknown` |
+| `unknown`                | Not known. The default when you save. | Kept                |
+
+Health Connect keeps all four. HealthKit only records whether the user entered the value, so
+everything except `manual` reads back as `unknown`.
+
+## Time zone
+
+Every save accepts an optional `timeZone`, an IANA name such as `"Asia/Tokyo"`. It defaults to the
+device's current zone. Fixed offsets such as `"+01:00"` reject.
+
+Reads return only what the store kept:
+
+- **`zoneOffset`** is the UTC offset, such as `"+09:00"`. Android stores the offset itself, and an
+  interval returns the one at its start. iOS works it out from the stored zone name. It is absent
+  when the writer stored no zone.
+- **`timeZone`** is the zone name. Only HealthKit keeps it, so it is always absent on Android.

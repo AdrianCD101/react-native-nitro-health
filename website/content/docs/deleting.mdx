@@ -1,0 +1,60 @@
+---
+title: "Deleting"
+description: "Delete records your app wrote, by identity, sync ID or time range."
+---
+
+Your app can delete only the records it wrote, and needs the data type's write permission.
+
+## By identity
+
+```ts
+const { samples } = await NitroHealth.readSteps({ startDate, endDate, origins: "own-app" });
+const records = samples.map(({ identity }) =>
+  identity.kind === "record" ? identity : identity.record,
+);
+
+if (records.length > 0) await NitroHealth.deleteRecordsByIds("steps", records);
+```
+
+It takes record identities, not strings or record children. Passing a child's `identity.record`
+deletes the whole parent: every reading of an Android heart-rate record, or the full sleep session a
+stage belongs to.
+
+## By sync ID
+
+Records you saved with a [`sync`](/docs/writing#retries-and-updates) value can go by its `id`,
+without reading them first:
+
+```ts
+await NitroHealth.deleteRecordsBySyncIds("nutrition", ["meal-42"]);
+```
+
+This removes the whole record whichever version is stored, with every nutrient of a meal or every
+stage of a night. An id that matches nothing is skipped, so you can safely repeat a delete.
+
+Skipping unknown ids is tested on Android 16. Health Connect's own reference says such a delete can
+fail, and Android 13 and older are untested.
+
+## By time range
+
+```ts
+await NitroHealth.deleteRecordsByTimeRange("steps", { startDate, endDate });
+```
+
+Deletes your app's records that overlap the range. Matching nothing isn't an error.
+
+## Result
+
+```ts
+interface HealthIdentityDeleteResult {
+  status: "completed";
+  requestedCount: number; // not on time-range deletes
+  deletedCount: { status: "known"; value: number } | { status: "unverifiable" };
+}
+```
+
+iOS returns the exact count. Health Connect doesn't report one, and silently skips ids your app
+doesn't own, so Android always returns `unverifiable`.
+
+On iOS, `deleteRecordsByIds()` rejects with `not-found` when none of the records match. If only some
+match, it completes with the lower count.

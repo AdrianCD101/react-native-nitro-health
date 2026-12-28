@@ -1,0 +1,82 @@
+---
+title: "Activity and energy"
+description: "Distance scope, floors, basal and total energy, and the Activity rings on iOS."
+---
+
+Steps, active energy and hydration need no explanation beyond the [data types](/docs/data-types)
+table. These do.
+
+## Distance scope
+
+HealthKit's distance type covers walking and running. Health Connect's covers any activity and
+doesn't say which one. Samples and statistics carry that as `scope`:
+
+| `scope`                | Platform |
+| ---------------------- | -------- |
+| `walking-running`      | iOS      |
+| `activity-unspecified` | Android  |
+
+Don't merge distance totals from the two platforms without taking it into account.
+
+## Floors
+
+`floors-climbed` is "flights climbed" on iOS and "floors climbed" on Android, passed through
+unchanged. A flight and a floor aren't guaranteed to be the same height.
+
+## Basal and total energy
+
+`basal-energy-burned` and `total-energy-burned` exist only as [statistics](/docs/statistics). You
+can request read permission for them and call `readStatistics()`, but there are no samples, writes,
+deletes or changes. The two stores keep different raw data: HealthKit stores basal energy as
+intervals and has no total-energy type, while Health Connect stores a metabolic rate and
+total-energy records.
+
+|           | iOS                                                                | Android                                                                                                                |
+| --------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| **Basal** | Adds up the resting-energy samples. No source means no buckets.    | Works it out from the stored metabolic rate. Without one, it estimates from body measurements or demographic defaults. |
+| **Total** | Active plus basal energy. A bucket without basal data is left out. | Uses total-energy records, or derives them from the parts.                                                             |
+
+An Android number can therefore be a population estimate rather than a measurement of this user,
+where iOS would return nothing. Compare trends on one device, not totals between platforms.
+
+On iOS, read permission for `total-energy-burned` asks for both active and basal energy.
+
+## Activity rings (iOS)
+
+`NitroHealthIOS.readActivitySummaries()` reads the user's Move, Exercise and Stand rings with the
+goals they already set. Health Connect has no goals, so on Android every `NitroHealthIOS` method
+rejects with `unsupported`.
+
+```ts
+import { Platform } from "react-native";
+import { NitroHealthIOS } from "react-native-nitro-health";
+
+if (Platform.OS === "ios") {
+  await NitroHealthIOS.requestAuthorization([
+    { accessType: "read", dataType: "steps" },
+    { accessType: "read", dataType: "activity-summary" },
+  ]);
+
+  const summaries = await NitroHealthIOS.readActivitySummaries({ startDate, endDate });
+
+  for (const { date, move, exercise, stand } of summaries) {
+    if (move.mode === "active-energy") {
+      console.log(date, move.kilocalories, move.goalKilocalories);
+    } else {
+      console.log(date, move.minutes, move.goalMinutes);
+    }
+
+    console.log(exercise.minutes, exercise.goalMinutes, stand.hours, stand.goalHours);
+  }
+}
+```
+
+- **Ask for everything at once.** `NitroHealthIOS.requestAuthorization()` takes the same permissions
+  as the `NitroHealth` one, plus `activity-summary`, so the user still sees one sheet. Summaries are
+  read-only.
+- **You get one summary per day the range touches,** earliest first. `date` is `YYYY-MM-DD` in the
+  device's time zone.
+- **A day without a summary is left out,** and a goal the user doesn't have is absent. An empty list
+  can also mean the user declined access.
+- **The Move ring measures active energy or time.** `move.mode` is `"active-energy"` or
+  `"move-time"`.

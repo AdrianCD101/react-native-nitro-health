@@ -1,0 +1,116 @@
+---
+title: "Vitals and body measurements"
+description: "Blood pressure, glucose, temperature, VO2 max, heart rate variability and body fat."
+---
+
+Some measurements have details that the two platforms store differently, such as where on the body a
+temperature was taken. Those go under `metadata.android` and `metadata.ios`. Each platform ignores
+the other's block, so you can fill in both on every save.
+
+Android always returns its metadata fields, as `unknown` (or `other` for VO2 max) when the writer
+left them out. iOS returns its block only when the writer set it.
+
+## Heart rate variability
+
+iOS reports SDNN and Android reports RMSSD. Each sample's `method` is `"sdnn"` or `"rmssd"`. They
+are different measures, so never mix the two in one average, chart or trend. There is no value that
+means the same on both, so heart rate variability is read-only.
+
+## Blood pressure
+
+One sample always has both values:
+
+```ts
+await NitroHealth.saveBloodPressure([
+  {
+    date: new Date(),
+    systolicMmHg: 118,
+    diastolicMmHg: 76,
+    metadata: {
+      android: { bodyPosition: "sitting-down", measurementLocation: "left-upper-arm" },
+    },
+  },
+]);
+```
+
+| Android field         | Values                                                                      |
+| --------------------- | --------------------------------------------------------------------------- |
+| `bodyPosition`        | `unknown`, `standing-up`, `sitting-down`, `lying-down`, `reclining`         |
+| `measurementLocation` | `unknown`, `left-wrist`, `right-wrist`, `left-upper-arm`, `right-upper-arm` |
+
+HealthKit stores a reading as a correlation with one systolic and one diastolic sample, saved and
+deleted together. Other HealthKit apps can list those two on their own. If another app wrote a
+reading with a value missing, the read rejects rather than making one up.
+
+## Blood glucose
+
+Values are in mmol/L. Multiply by 18.0182 for mg/dL.
+
+```ts
+await NitroHealth.saveBloodGlucose([
+  {
+    date: new Date(),
+    millimolesPerLiter: 4.9,
+    metadata: {
+      android: { relationToMeal: "fasting", specimenSource: "capillary-blood" },
+      ios: { mealTime: "preprandial" },
+    },
+  },
+]);
+```
+
+| Field                    | Values                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `android.specimenSource` | `unknown`, `interstitial-fluid`, `capillary-blood`, `plasma`, `serum`, `tears`, `whole-blood` |
+| `android.mealType`       | `unknown`, `breakfast`, `lunch`, `dinner`, `snack`                                            |
+| `android.relationToMeal` | `unknown`, `general`, `fasting`, `before-meal`, `after-meal`                                  |
+| `ios.mealTime`           | `preprandial`, `postprandial`                                                                 |
+
+## Body temperature
+
+`body-temperature` and `basal-body-temperature` share the same shape, in degrees Celsius:
+
+```ts
+await NitroHealth.saveBodyTemperature([
+  {
+    date: new Date(),
+    celsius: 37.2,
+    metadata: {
+      android: { measurementLocation: "mouth" },
+      ios: { sensorLocation: "mouth" },
+    },
+  },
+]);
+```
+
+| Field                         | Values                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `android.measurementLocation` | `unknown`, `armpit`, `finger`, `forehead`, `mouth`, `rectum`, `temporal-artery`, `toe`, `ear`, `wrist`, `vagina`                     |
+| `ios.sensorLocation`          | `other`, `armpit`, `body`, `ear`, `finger`, `gastro-intestinal`, `mouth`, `rectum`, `toe`, `ear-drum`, `temporal-artery`, `forehead` |
+
+## VO2 max
+
+```ts
+await NitroHealth.saveVo2Max([
+  {
+    date: new Date(),
+    millilitersPerKilogramPerMinute: 44,
+    metadata: {
+      android: { measurementMethod: "multistage-fitness-test" },
+      ios: { testType: "max-exercise" },
+    },
+  },
+]);
+```
+
+| Field                       | Values                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `android.measurementMethod` | `other`, `metabolic-cart`, `heart-rate-ratio`, `cooper-test`, `multistage-fitness-test`, `rockport-fitness-test`    |
+| `ios.testType`              | `max-exercise`, `prediction-sub-max-exercise`, `prediction-non-exercise`, `prediction-step-test` (iOS 26+ to write) |
+
+Android names the test and iOS names the kind of measurement, so neither converts to the other.
+
+## Body fat
+
+`percentage` is 0 to 100 on both platforms. HealthKit stores a fraction from 0 to 1, which the
+library converts.

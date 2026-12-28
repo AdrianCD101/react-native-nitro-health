@@ -1,0 +1,130 @@
+---
+title: "Testing with Jest"
+description: "A mock that keeps samples and permissions in memory."
+---
+
+Add the setup file to your Jest config:
+
+```js
+module.exports = {
+  setupFilesAfterEnv: ["react-native-nitro-health/jest/setup"],
+};
+```
+
+Or register the mock in your own setup file:
+
+```js
+jest.mock("react-native-nitro-health", () => require("react-native-nitro-health/jest/mock"));
+```
+
+## Pick a platform
+
+Reset the mock before each test, with the platform you want to test:
+
+```ts
+import { NitroHealth, resetNitroHealthMock } from "react-native-nitro-health/jest/mock";
+
+beforeEach(() => {
+  resetNitroHealthMock({ profile: "observer" });
+});
+```
+
+| Profile             | Behaves like                                                               |
+| ------------------- | -------------------------------------------------------------------------- |
+| `polling` (default) | Android with Health Connect. No permission is granted at first.            |
+| `observer`          | iOS with HealthKit                                                         |
+| `unavailable`       | A device without health data. `getAvailability()` reports `not-supported`. |
+
+A reset clears saved samples and permissions. `createNitroHealthMock(options)` makes a separate mock
+with its own storage, for code that takes `NitroHealth` as an argument.
+
+## Fake one result
+
+Every method is a Jest mock function:
+
+```ts
+import { HealthError, NitroHealth } from "react-native-nitro-health/jest/mock";
+
+NitroHealth.readSteps.mockImplementation(() =>
+  Promise.reject(new HealthError("permission-required", "Missing permission to read steps")),
+);
+```
+
+You can also pass `overrides` to a reset. They replace the profile's own methods:
+
+```ts
+resetNitroHealthMock({
+  profile: "polling",
+  overrides: { getChanges: jest.fn().mockResolvedValue({ tokenExpired: true }) },
+});
+```
+
+## Samples and statistics
+
+Saved samples come back from the matching read, with paging, and `readStatistics()` computes its
+buckets from them. Saves work without permission, so a test can add history directly:
+
+```ts
+await NitroHealth.saveSteps([
+  {
+    startDate: new Date("2026-01-01T15:00:00.000Z"),
+    endDate: new Date("2026-01-01T16:00:00.000Z"),
+    count: 100,
+  },
+]);
+
+await NitroHealth.readStatistics("steps", {
+  startDate: new Date("2026-01-01T05:00:00.000Z"),
+  endDate: new Date("2026-01-02T05:00:00.000Z"),
+  bucket: "day",
+  metrics: ["sum"],
+  timeZone: "America/New_York",
+}); // [{ startDate, endDate, sum: 100, timeZone: "America/New_York" }]
+```
+
+The mock is simpler than the real stores:
+
+- **Saves only add.** A higher `sync.version` doesn't replace the earlier sample, and deletes
+  complete without removing anything.
+- **Changes are stubs.** `createChangesToken()` returns `"mock-changes-token"` and `getChanges()` an
+  empty page.
+- **Sleep counts in full.** The mock doesn't keep stages, so time awake isn't subtracted.
+- **Basal and total energy have no buckets,** and `readHeartRateStatistics()` returns an empty
+  result.
+- **Field values aren't checked** the way the real methods check them.
+
+## Permissions
+
+The `polling` profile keeps track of Health Connect permissions. `permissions.allows` answers the
+prompt, and the `healthConnect` handle changes access the way the user would in settings:
+
+```ts
+const steps = { accessType: "read", dataType: "steps" } as const;
+const heartRate = { accessType: "read", dataType: "heart-rate" } as const;
+
+const { healthConnect } = resetNitroHealthMock({
+  profile: "polling",
+  permissions: {
+    allows: (permission) => permission.accessType === "read", // default: allow everything
+    revocation: "scheduled", // Android 14+. The default, "completed", is Android 9 to 13.
+  },
+});
+
+await NitroHealth.requestAuthorization([steps]); // steps: granted
+healthConnect.revoke([steps]); // the user turns it off in settings
+healthConnect.grant([heartRate]); // the user turns it on in settings
+healthConnect.getGranted(); // [heartRate]
+
+await NitroHealth.revokeAllPermissions(); // { status: "scheduled" }, still granted
+healthConnect.closeApp(); // nothing granted
+```
+
+A reset replaces `healthConnect`, so read it again afterwards. The `unavailable` profile keeps the
+same state but reports every permission as `unverifiable`. In the `observer` profile, `permissions`
+and every `healthConnect` method throw.
+
+## NitroHealthIOS
+
+The mock exports `NitroHealthIOS` too. In the `observer` profile, `readActivitySummaries()` returns
+an empty list until you give it one with `mockResolvedValue()`. In the other profiles its methods
+reject with `unsupported`, as on Android.

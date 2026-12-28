@@ -21,6 +21,8 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## Working rules
 
+- Usage docs are the site in `website/`. A change consumers can see updates its page in
+  `website/content/docs/`; `website/AGENTS.md` has the rules.
 - Writing or editing code: keep comments minimal per `CODING_STANDARDS.md` ("Comments"):
   doc-comment the public API; internal code stays bare unless a single line states a non-obvious why.
 - Auditing, triaging, or filing a finding: apply `CODING_STANDARDS.md` ("Worth fixing"): only

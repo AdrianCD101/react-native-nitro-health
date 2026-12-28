@@ -1,0 +1,56 @@
+---
+title: "Quick start"
+description: "Ask for access, read a week of steps, and log a glass of water."
+---
+
+Read the last seven days of steps, one total per day:
+
+```ts
+import { NitroHealth } from "react-native-nitro-health";
+
+async function readWeekOfSteps() {
+  if (NitroHealth.getAvailability().status === "unavailable") return [];
+
+  const { statuses } = await NitroHealth.requestAuthorization([
+    { accessType: "read", dataType: "steps" },
+  ]);
+  // Android says when the user declined. iOS never does: it reports "unverifiable".
+  if (statuses.some(({ status }) => status === "not-granted")) return [];
+
+  const endDate = new Date();
+  const startDate = new Date(endDate);
+  startDate.setDate(startDate.getDate() - 6);
+  startDate.setHours(0, 0, 0, 0); // buckets start here, so use local midnight
+
+  return NitroHealth.readStatistics("steps", {
+    startDate,
+    endDate,
+    bucket: "day",
+    metrics: ["sum"],
+  }); // [{ startDate, endDate, sum: 8412, timeZone: "Europe/Madrid" }, ...]
+}
+```
+
+Log a glass of water. `sync` makes the save safe to retry:
+
+```ts
+async function logWater(id: string, drunkAt: Date) {
+  const { statuses } = await NitroHealth.requestAuthorization([
+    { accessType: "write", dataType: "hydration" },
+  ]);
+  if (statuses.some(({ status }) => status !== "granted")) return;
+
+  await NitroHealth.saveHydration([
+    {
+      startDate: drunkAt,
+      endDate: new Date(drunkAt.getTime() + 60_000),
+      milliliters: 250,
+      recordingMethod: "manual",
+      sync: { id, version: 1 },
+    },
+  ]);
+}
+```
+
+A day without steps has no bucket, so match buckets by date rather than by position. To read single
+samples instead of totals, see [Reading](/docs/reading).

@@ -1,0 +1,64 @@
+---
+title: "Writing"
+description: "Save samples, and make saves safe to retry."
+---
+
+Ask for [write access](/docs/permissions) first. Each [data type](/docs/data-types) has its own save
+method, and all but `saveWorkout()` take an array:
+
+```ts
+const result = await NitroHealth.saveSteps([
+  {
+    startDate: new Date("2026-01-01T09:00:00.000Z"),
+    endDate: new Date("2026-01-01T09:30:00.000Z"),
+    count: 512,
+    recordingMethod: "actively-recorded",
+    device: { type: "watch", manufacturer: "Example", model: "Running Watch" },
+    sync: { id: "morning-walk", version: 1 },
+  },
+]);
+
+console.log(result.storedRecordingMethods[0]); // "unknown" on iOS
+```
+
+Every input also accepts the optional `recordingMethod`, `device`, `timeZone` and `sync`. The first
+three are described under [Samples](/docs/samples).
+
+- An empty array, a value [out of range](/docs/data-types#fields-and-accepted-values), or an
+  interval whose `startDate` isn't before its `endDate` rejects with `invalid-argument`.
+- `storedRecordingMethods` has one entry per input, in order, with what the store kept.
+- Don't write overlapping totals. HealthKit and Health Connect add overlaps up differently.
+
+## Retries and updates
+
+Give a save a `sync` value and you can repeat it without creating duplicates. `id` is your own
+identifier for the item, and `version` is a whole number that goes up when the item changes:
+
+| You save                              | The store                                       |
+| ------------------------------------- | ----------------------------------------------- |
+| The same `id` and `version` again     | Stays as it was                                 |
+| The same `id` with a higher `version` | Replaces the item                               |
+| The same `id` with a lower `version`  | Keeps the newer item. The save still completes. |
+
+Ids are case-sensitive and must be unique within one call. They belong to your app and one data
+type. You can also [delete by `id`](/docs/deleting#by-sync-id).
+
+The record's own `identity` can change when a higher version replaces it, so match items by your
+`id` or follow [changes](/docs/changes).
+
+## Distance
+
+`saveDistance()` needs a `scope`, and returns the one the store kept:
+
+```ts
+const { storedScope } = await NitroHealth.saveDistance([
+  { scope: "walking-running", startDate, endDate, distanceMeters: 1250 },
+]);
+```
+
+`"walking-running"` is the only scope you can write. Health Connect doesn't store it, so
+`storedScope` is `"activity-unspecified"` on Android ([Distance
+scope](/docs/activity#distance-scope)).
+
+[Sleep](/docs/sleep#write-sessions), [workouts](/docs/workouts#write-workouts) and
+[nutrition](/docs/nutrition#write-entries) are covered on their own pages.

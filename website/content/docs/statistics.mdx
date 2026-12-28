@@ -1,0 +1,76 @@
+---
+title: "Statistics"
+description: "Totals, averages and durations per hour, day, week or month."
+---
+
+Let the health store add things up. HealthKit and Health Connect account for overlapping sources,
+which a sum of samples can't.
+
+```ts
+const dailySteps = await NitroHealth.readStatistics("steps", {
+  startDate: new Date("2026-01-01T00:00:00.000Z"),
+  endDate: new Date("2026-01-08T00:00:00.000Z"),
+  bucket: "day",
+  metrics: ["sum"],
+  timeZone: "UTC",
+});
+
+for (const { startDate, sum } of dailySteps) console.log(startDate, sum);
+
+const hourlyHeartRate = await NitroHealth.readStatistics("heart-rate", {
+  startDate,
+  endDate,
+  bucket: "hour",
+  metrics: ["avg", "min", "max"],
+});
+```
+
+For one figure over a whole range, `readHeartRateStatistics({ startDate, endDate })` returns
+`{ avg?, min?, max? }`.
+
+## Metrics
+
+| Data type                                                                             | Metrics             | Unit                                                  |
+| ------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
+| `steps`, `floors-climbed`                                                             | `sum`               | Count                                                 |
+| `distance`                                                                            | `sum`               | Meters, plus [`scope`](/docs/activity#distance-scope) |
+| `active-energy-burned`                                                                | `sum`               | kcal                                                  |
+| [`basal-energy-burned`, `total-energy-burned`](/docs/activity#basal-and-total-energy) | `sum`               | kcal                                                  |
+| `hydration`                                                                           | `sum`               | mL                                                    |
+| `heart-rate`, `resting-heart-rate`                                                    | `avg`, `min`, `max` | bpm                                                   |
+| `height`                                                                              | `avg`, `min`, `max` | Meters                                                |
+| `body-mass`                                                                           | `avg`, `min`, `max` | kg                                                    |
+| [`sleep`](/docs/sleep#time-asleep)                                                    | `duration`          | Seconds                                               |
+| [`workout`](/docs/workouts#time-spent)                                                | `duration`          | Seconds                                               |
+| [Nutrients](/docs/nutrition#statistics)                                               | `sum`               | kcal, g or mg                                         |
+
+The other data types have no statistics. TypeScript rejects metrics that aren't in this table, and
+each bucket has a value for every metric you list. Type metrics you choose at runtime with
+`StatisticsMetricFor`. Their values are then optional:
+
+```ts
+import type { StatisticsMetricFor } from "react-native-nitro-health";
+
+const metrics: Array<StatisticsMetricFor<"heart-rate">> = showRange ? ["min", "max"] : ["avg"];
+```
+
+## Buckets
+
+- **Buckets start at `startDate`.** For calendar days, pass local midnight. `week` is seven days
+  from there, not a calendar week. The last bucket ends at `endDate`.
+- **A bucket without data is left out.** It means there is no data, so don't fill it with zero.
+- **`day`, `week` and `month` follow `timeZone`,** an IANA name that defaults to the device's zone.
+  A day with a clock change is 23 or 25 hours long. `hour` is always 3600 seconds.
+- **Each bucket returns the `timeZone` it used.** Fixed offsets such as `"+01:00"` reject.
+
+## Samples from another time zone
+
+A sample recorded in another zone can land in a different day, week or month on each platform. Take
+a drink logged at 08:00 on January 2 in Tokyo, read with `timeZone: "America/New_York"`:
+
+- **iOS** counts it toward January 1. HealthKit uses the instant, and it was still January 1 in New
+  York.
+- **Android** counts it toward January 2. Health Connect uses the date and time on the clock where
+  the sample was recorded.
+
+You'll see this after the user travels. Hour buckets use the exact instant on both platforms.

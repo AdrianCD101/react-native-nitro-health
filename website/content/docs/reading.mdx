@@ -1,0 +1,75 @@
+---
+title: "Reading"
+description: "Read samples page by page, and filter them by app."
+---
+
+Each [data type](/docs/data-types) has its own read method. They all take the same query:
+
+```ts
+const { samples, nextCursor } = await NitroHealth.readSteps({
+  startDate: new Date("2026-01-01T00:00:00.000Z"),
+  endDate: new Date("2026-01-02T00:00:00.000Z"),
+  limit: 100,
+  ascending: true,
+});
+
+for (const sample of samples) {
+  console.log(sample.startDate, sample.count, sample.origin.identifier);
+}
+```
+
+| Option      | Default    |                                     |
+| ----------- | ---------- | ----------------------------------- |
+| `startDate` | Required   | Included in the range               |
+| `endDate`   | Required   | Not included in the range           |
+| `limit`     | 1000       | Samples per page                    |
+| `ascending` | `true`     | Oldest first                        |
+| `origins`   | Every app  | [Filter by app](#filter-by-app)     |
+| `cursor`    | First page | [Read every page](#read-every-page) |
+
+For totals, use [statistics](/docs/statistics) instead of adding samples up. If a phone and a watch
+both counted the same walk, a sum of samples counts it twice.
+
+Android apps can read only a limited window of older data until the user grants [history
+access](/docs/availability#additional-access).
+
+## Read every page
+
+Pass `nextCursor` back with the same range, sort order and `origins`. It is absent on the last page:
+
+```ts
+let cursor: string | undefined;
+
+do {
+  const page = await NitroHealth.readSteps({ startDate, endDate, limit: 500, cursor });
+  await store(page.samples);
+  cursor = page.nextCursor;
+} while (cursor !== undefined);
+```
+
+Cursors are short-lived and work only for the read that created them. Don't store them. Any other
+cursor rejects with `invalid-cursor`.
+
+On Android, heart-rate and sleep reads count parent records toward `limit`, so a page can hold more
+samples than you asked for.
+
+To keep a local copy up to date, read everything once and then follow [changes](/docs/changes).
+
+## Filter by app
+
+```ts
+// Only what this app wrote:
+await NitroHealth.readSteps({ startDate, endDate, origins: "own-app" });
+
+// Only what these apps wrote:
+await NitroHealth.readSteps({ startDate, endDate, origins: ["com.example.tracker"] });
+```
+
+- **Identifiers differ per platform.** The same app has a bundle identifier on iOS and a package
+  name on Android. Take them from `origin.identifier` on samples you read on that platform, and
+  store filter settings per platform. `"own-app"` works on both.
+- **An unknown identifier returns no samples,** the same as an app that recorded nothing. An empty
+  array rejects.
+- **You can't exclude an app.** Health Connect has no such filter. Read without `origins` and drop
+  the samples you don't want.
+- **It works on sample reads only,** not on statistics, changes or deletes.

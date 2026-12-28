@@ -1,0 +1,88 @@
+---
+title: "Workouts"
+description: "Read and write completed workouts."
+---
+
+## Read workouts
+
+```ts
+const { samples } = await NitroHealth.readWorkouts({ startDate, endDate, ascending: false });
+
+for (const workout of samples) {
+  if (workout.activity.status === "known") console.log(workout.activity.type);
+  if (workout.totalDistanceMeters.status === "available") {
+    console.log(workout.totalDistanceMeters.value);
+  }
+}
+```
+
+| Field                                 | iOS                          | Android                      |
+| ------------------------------------- | ---------------------------- | ---------------------------- |
+| `elapsedDurationSeconds`              | Start to end, a plain number | Start to end, a plain number |
+| `activeDurationSeconds`               | Without pauses               | `unsupported`                |
+| `totalDistanceMeters`                 | When the workout has it      | `unsupported`                |
+| `totalActiveEnergyBurnedKilocalories` | When the workout has it      | `unsupported`                |
+| `displayName`                         | The workout's brand name     | The session title            |
+
+The middle three are a `HealthMetricValue`, so you can tell "this workout has no distance" from
+"this platform can't say":
+
+```ts
+type HealthMetricValue =
+  { status: "available"; value: number } | { status: "not-reported" } | { status: "unsupported" };
+```
+
+HealthKit has no workout title. For workouts saved by other apps, `displayName` can be a brand, such
+as the studio that ran the class.
+
+## Activity
+
+`activity` is `{ status: "unknown" }` for native values the library doesn't recognize. Otherwise it
+has:
+
+- **`type`**, the shared activity name.
+- **`portability`**, which is `portable` when you can also write that type, and `read-only` when you
+  can't.
+- **`mapping`**, which is `exact`, or `broadened` when a more specific native activity was folded
+  in. Treadmill running becomes `running`.
+
+## Time spent
+
+`readStatistics("workout", { metrics: ["duration"], ... })` adds up workout time per bucket, in
+seconds. It uses each workout's own duration, which can leave out pauses. Overlapping workouts both
+count, and one that crosses a bucket boundary is split between the buckets.
+
+## Write workouts
+
+```ts
+await NitroHealth.saveWorkout({
+  startDate: new Date("2026-08-04T10:00:00.000Z"),
+  endDate: new Date("2026-08-04T10:45:00.000Z"),
+  activityType: "running",
+  displayName: "Morning run",
+  recordingMethod: "actively-recorded",
+  sync: { id: "workout-2026-08-04-morning", version: 1 },
+});
+```
+
+`saveWorkout()` takes one completed workout, not an array. It doesn't write pauses, distance,
+energy, routes, segments or laps.
+
+## Activity types
+
+You can read and write these:
+
+`american-football`, `australian-football`, `badminton`, `baseball`, `basketball`, `boxing`,
+`climbing`, `cricket`, `cross-training`, `cycling`, `dance`, `disc-sports`, `elliptical`, `fencing`,
+`flexibility`, `golf`, `gymnastics`, `handball`, `high-intensity-interval-training`, `hiking`,
+`hockey`, `martial-arts`, `mind-and-body`, `other`, `paddle-sports`, `pilates`, `racquetball`,
+`rowing`, `rugby`, `running`, `sailing`, `skating`, `skiing`, `snowboarding`, `snow-sports`,
+`soccer`, `softball`, `squash`, `stair-climbing`, `strength-training`, `surfing`, `swimming`,
+`table-tennis`, `tennis`, `volleyball`, `walking`, `water-polo`, `wheelchair`, `yoga`.
+
+These are read-only, and some only ever come from one platform:
+
+`archery`, `barre`, `bowling`, `calisthenics`, `core-training`, `curling`, `equestrian-sports`,
+`fishing`, `fitness-gaming`, `hand-cycling`, `hunting`, `jump-rope`, `kickboxing`, `lacrosse`,
+`mixed-cardio`, `paragliding`, `pickleball`, `step-training`, `swim-bike-run`, `tai-chi`,
+`track-and-field`, `underwater-diving`, `water-fitness`, `water-sports`, `wrestling`.

@@ -1,0 +1,89 @@
+---
+title: "Availability and capabilities"
+description: "Whether health data can be used on this device, and how background sync and older data work."
+---
+
+## Availability
+
+`getAvailability()` is synchronous:
+
+```ts
+const availability = NitroHealth.getAvailability();
+
+if (availability.status === "unavailable") {
+  if (availability.reason === "provider-install-or-update-required") {
+    await NitroHealth.performAvailabilityRecovery(availability.recovery);
+    // The store may have opened. Check again when the app resumes.
+  } else {
+    // "not-supported" or "service-unavailable"
+  }
+}
+```
+
+| `reason`                              | Meaning                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `not-supported`                       | This device has no health service. The only reason iOS reports.                                |
+| `service-unavailable`                 | The health service exists but can't be used right now.                                         |
+| `provider-install-or-update-required` | Android needs the Health Connect app installed or updated. Comes with a `recovery` to pass on. |
+
+`performAvailabilityRecovery()` returns
+`{ status: "user-action-required", destination: "provider-store" }` once the store opens, or
+`{ status: "unavailable", reason }` when there is nothing to open. An open store doesn't mean the
+user installed anything, so call `getAvailability()` again when the app resumes.
+
+## Capabilities
+
+`getCapabilities()` says how [background sync](/docs/background) works on this device, and whether
+reads can run in the background or reach older data:
+
+```ts
+const capabilities = await NitroHealth.getCapabilities();
+
+if (capabilities.status === "available") {
+  if (capabilities.backgroundChanges.mode === "observer") {
+    // The system wakes the app when data changes.
+    console.log(capabilities.backgroundChanges.frequencies);
+  } else {
+    // Your app schedules its own polling.
+  }
+}
+```
+
+- **`observer` (iOS).** HealthKit tells the app about changes, at one of the `immediate`, `hourly`,
+  `daily` or `weekly` frequencies. iOS reports this whenever HealthKit is available, even if the app
+  lacks the background-delivery entitlement. In that case `configureBackgroundChanges()` rejects
+  with `permission-required`.
+- **`polling` (Android).** Health Connect has no change observer, so your app schedules the work.
+
+## Additional access
+
+`backgroundRead` covers reads made in the background. `historyRead` covers data older than Health
+Connect's default history window. Both have one of these statuses:
+
+| Status         | Meaning                                                        |
+| -------------- | -------------------------------------------------------------- |
+| `included`     | Covered by the normal read permission. Always the case on iOS. |
+| `unsupported`  | This version of Health Connect can't provide it.               |
+| `not-declared` | The permission is missing from the Android manifest.           |
+| `not-granted`  | Declared, but the user hasn't granted it.                      |
+| `granted`      | Granted.                                                       |
+
+Declare the ones you use in `AndroidManifest.xml`. They add to the data type's read permission and
+don't replace it:
+
+```xml
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+```
+
+Then ask when the status is `not-granted`:
+
+```ts
+if (capabilities.status === "available" && capabilities.historyRead === "not-granted") {
+  const { status } = await NitroHealth.requestAdditionalAccess("history-read");
+}
+```
+
+`requestAdditionalAccess()` takes `"background-read"` or `"history-read"` and returns
+`{ access, status }`. It only shows a prompt from `not-granted`. The prompt needs the app on screen,
+so a call without a foreground Activity rejects with `not-in-foreground`.
