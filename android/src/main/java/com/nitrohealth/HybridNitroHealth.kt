@@ -1161,7 +1161,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                 clientRecordIdsList = emptyList()
             )
             // Health Connect exposes no deleted count, and providers can ignore IDs that do not
-            // match a caller-owned record. Success proves only that the delete operation completed.
+            // match a record this app saved. Success proves only that the delete operation completed.
             makeCompletedIdDeleteResult()
         }
     }

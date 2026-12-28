@@ -17,10 +17,8 @@ Pod::Spec.new do |s|
     "ios/**/*.h",
     # Implementation (Swift)
     "ios/**/*.swift",
-    # Background bootstrap constructor (Objective-C) and Autolinking/Registration (Objective-C++)
+    # Background bootstrap (Objective-C) and Autolinking/Registration (Objective-C++)
     "ios/**/*.{m,mm}",
-    # Implementation (C++ objects)
-    "cpp/**/*.{hpp,cpp}",
   ]
   # SwiftPM-only unit tests — must not compile into the pod.
   s.exclude_files = "ios/Tests/**"

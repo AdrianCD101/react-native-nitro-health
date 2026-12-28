@@ -49,7 +49,7 @@ export type BackgroundChangesSubscriptionResult =
 
 /** Requested background observer configuration. */
 export interface BackgroundChangesConfiguration {
-  /** Data types whose change tokens should be drained after a delivery hint. */
+  /** Data types whose changes tokens should be drained after a delivery hint. */
   dataTypes: Array<ChangeTrackedHealthDataType>;
   /** Preferred observer-delivery frequency. */
   frequency: "immediate" | "hourly" | "daily" | "weekly";

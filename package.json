@@ -1,10 +1,17 @@
 {
   "name": "react-native-nitro-health",
   "version": "0.1.0",
-  "description": "react-native-nitro-health is a react native package built with Nitro",
+  "description": "Read and write Apple HealthKit and Health Connect data from one typed React Native API, built on Nitro Modules",
   "keywords": [
-    "react-native",
-    "react-native-nitro-health"
+    "android",
+    "apple-health",
+    "health",
+    "health-connect",
+    "healthkit",
+    "ios",
+    "nitro",
+    "nitro-modules",
+    "react-native"
   ],
   "homepage": "https://adriancd101.github.io/react-native-nitro-health/",
   "bugs": "https://github.com/AdrianCD101/react-native-nitro-health/issues",
@@ -21,10 +28,8 @@
   "files": [
     "src",
     "jest",
-    "react-native.config.js",
     "lib",
     "nitrogen",
-    "cpp",
     "nitro.json",
     "android/build.gradle",
     "android/fix-prefab.gradle",
@@ -117,7 +122,7 @@
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
-    "react-native-nitro-modules": ">=0.37.2"
+    "react-native-nitro-modules": ">=0.37.2 <1.0.0"
   },
   "patchedDependencies": {
     "@react-native-harness/platform-apple@1.7.0": "patches/@react-native-harness%2Fplatform-apple@1.7.0.patch"

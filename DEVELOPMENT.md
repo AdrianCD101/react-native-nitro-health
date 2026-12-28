@@ -294,7 +294,7 @@ Use a device/profile with the intended Health Connect provider and feature level
 - `revokeAllPermissions()` returning `completed` on Android 9 to 13, followed by per-entry `not-granted` statuses and protected operations that reject with `permission-required`. Harness grants every permission the example declares, so it can't cover this. On Android 14+ it returns `scheduled`: statuses stay `granted` until every process of the app has ended (swipe the app away from recents with no foreground service running), then report `not-granted`.
 - `managePermissions()` opening Health Connect settings.
 - App-owned scheduler behavior across backgrounding, process death, reboot, Doze, and force-stop as appropriate for the consumer scheduler.
-- Record ownership and all-or-nothing delete-by-ID outcomes using missing, foreign, parent, and record-child-derived identities.
+- Record ownership and best-effort delete-by-ID outcomes using missing, foreign, parent, and record-child-derived identities.
 - Durable token drain, token expiry/full resync, and concurrent foreground/background drain serialization.
 
 Scheduling behavior belongs to the consuming application. The library reports `mode: 'polling'` and `scheduling: 'app-owned'`; it does not install WorkManager jobs.
@@ -310,7 +310,7 @@ Verify the example target includes:
 - HealthKit capability.
 - `NSHealthShareUsageDescription` and `NSHealthUpdateUsageDescription`.
 - Background-delivery entitlement when testing observers. Observer restoration
-  at launch is automatic (load-time constructor in the pod); no AppDelegate
+  at launch is automatic (an Objective-C `+load` class in the pod); no AppDelegate
   call is needed.
 
 For a physical device, open `example/ios/NitroHealthExample.xcworkspace` in Xcode, select a local signing team, and use a unique bundle identifier if needed. Do not commit local signing changes.

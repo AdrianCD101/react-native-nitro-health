@@ -38,7 +38,7 @@ export type WritableHealthDataType = Exclude<HealthDataType, "heart-rate-variabi
  * Health data type supported by change tracking and background change delivery.
  *
  * Every raw-readable data type is change-tracked, including `nutrition`: anchored queries
- * and Health Connect change tokens both operate on the record that owns the samples (the
+ * and Health Connect changes tokens both operate on the record that owns the samples (the
  * food correlation on iOS, `NutritionRecord` on Android).
  */
 export type ChangeTrackedHealthDataType = HealthDataType;

@@ -454,7 +454,7 @@ export function makeIdentityDeleteResult(
   if (deletedCount === 0) {
     throw new HealthError(
       "not-found",
-      "No caller-owned health records matched the supplied identities",
+      "No health records saved by this app matched the supplied identities",
     );
   }
 

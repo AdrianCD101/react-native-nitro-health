@@ -49,7 +49,7 @@ describe("NitroHealth delete contract", () => {
     });
   });
 
-  it("deletes caller-owned records by time range with typed count visibility", async () => {
+  it("deletes the app's own records by time range with typed count visibility", async () => {
     const startDate = new Date("2026-01-01T09:00:00.000Z");
     const endDate = new Date("2026-01-01T09:30:00.000Z");
     mockNitroHealth.deleteRecordsByTimeRange.mockResolvedValue({
@@ -228,7 +228,7 @@ describe("NitroHealth delete contract", () => {
     });
     await expect(
       NitroHealth.deleteRecordsByIds("steps", [{ kind: "record", id: "missing-record" }]),
-    ).rejects.toThrow("No caller-owned health records matched the supplied identities");
+    ).rejects.toThrow("No health records saved by this app matched the supplied identities");
   });
 
   it("propagates native delete rejections", async () => {

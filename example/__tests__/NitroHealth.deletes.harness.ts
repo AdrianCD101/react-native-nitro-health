@@ -80,7 +80,7 @@ describe("NitroHealth deletes (native)", () => {
     expect(outcome.error).toBeInstanceOf(HealthError);
     expect(outcome.error).toMatchObject({
       code: "not-found",
-      message: "No caller-owned health records matched the supplied identities",
+      message: "No health records saved by this app matched the supplied identities",
     });
   });
 
