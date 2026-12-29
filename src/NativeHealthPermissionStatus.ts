@@ -2,4 +2,5 @@ export type NativeHealthPermissionStatus =
   | "granted"
   | "notGranted"
   | "notDetermined"
-  | "unverifiable";
+  | "unverifiable"
+  | "unsupported";

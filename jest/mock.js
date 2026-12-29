@@ -32,6 +32,7 @@ const healthDataTypes = new Set([
   "body-mass",
   "workout",
   "nutrition",
+  "mindfulness",
 ]);
 
 const statisticsOnlyDataTypes = new Set(["basal-energy-burned", "total-energy-burned"]);
@@ -293,6 +294,7 @@ const writableDataTypes = [
   "sleep",
   "workout",
   "nutrition",
+  "mindfulness",
 ];
 
 const mockOrigin = {
@@ -381,6 +383,7 @@ const statisticsMetricsByDataType = {
   "body-mass": ["avg", "min", "max"],
   sleep: ["duration"],
   workout: ["duration"],
+  mindfulness: ["duration"],
   "nutrition-energy-consumed": ["sum"],
   "nutrition-protein": ["sum"],
   "nutrition-total-carbohydrate": ["sum"],
@@ -636,7 +639,7 @@ function sumInBucket(samples, valueOf, bucket) {
 const valuesInBucket = (samples, valueField, bucket) =>
   samples.filter((sample) => shareInBucket(sample, bucket) > 0).map((sample) => sample[valueField]);
 
-// Overlapping sleep sessions merge first, so time recorded by several sessions counts once.
+// Overlapping sleep and mindfulness sessions merge first, so time recorded twice counts once.
 function mergedDurationSecondsInBucket(samples, bucket) {
   const intervals = samples
     .map((sample) => sampleBounds(sample))
@@ -680,7 +683,7 @@ const statisticsMetricCalculators = {
       Math.max(...values),
     ),
   duration: (samples, dataType, bucket) =>
-    dataType === "sleep"
+    dataType === "sleep" || dataType === "mindfulness"
       ? mergedDurationSecondsInBucket(samples, bucket)
       : sumInBucket(samples, sampleDurationSeconds, bucket),
 };
@@ -1212,6 +1215,7 @@ function createNitroHealthMock(options = {}) {
     readSleepSamples: createMockFunction((query) => readSamples("sleep", query)),
     readWorkouts: createMockFunction((query) => readSamples("workout", query)),
     readNutrition: createMockFunction((query) => readSamples("nutrition", query)),
+    readMindfulness: createMockFunction((query) => readSamples("mindfulness", query)),
     saveSteps: createMockFunction((samples) => saveSamples("steps", samples)),
     saveDistance: createMockFunction((samples) =>
       saveSamples(
@@ -1318,6 +1322,7 @@ function createNitroHealthMock(options = {}) {
       });
     }),
     saveNutrition: createMockFunction((samples) => saveSamples("nutrition", samples)),
+    saveMindfulness: createMockFunction((samples) => saveSamples("mindfulness", samples)),
     deleteRecordsByIds: createMockFunction((_dataType, records) => {
       if (records.length === 0) {
         return Promise.reject(

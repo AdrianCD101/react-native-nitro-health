@@ -16,10 +16,11 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class NativeHealthPermissionStatus(@DoNotStrip @Keep val value: Int) {
-  NOTGRANTED(0),
-  GRANTED(1),
-  UNVERIFIABLE(2),
-  NOTDETERMINED(3);
+  UNSUPPORTED(0),
+  NOTGRANTED(1),
+  GRANTED(2),
+  UNVERIFIABLE(3),
+  NOTDETERMINED(4);
 
   companion object
 }

@@ -91,6 +91,8 @@ namespace margelo::nitro::nitrohealth { struct NativeSleepSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeWorkoutSamplePage; }
 // Forward declaration of `NativeNutritionSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSamplePage; }
+// Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSamplePage; }
 // Forward declaration of `NativeActivitySummary` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
 // Forward declaration of `NativeHealthWriteResult` to properly resolve imports.
@@ -139,6 +141,8 @@ namespace margelo::nitro::nitrohealth { struct NativeSleepSessionInput; }
 namespace margelo::nitro::nitrohealth { struct NativeWorkoutSampleInput; }
 // Forward declaration of `NativeNutritionSampleInput` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
+// Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
 // Forward declaration of `NativeHealthPermissionStatusResult` to properly resolve imports.
@@ -192,6 +196,7 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 #include "NativeSleepSamplePage.hpp"
 #include "NativeWorkoutSamplePage.hpp"
 #include "NativeNutritionSamplePage.hpp"
+#include "NativeMindfulnessSamplePage.hpp"
 #include "NativeActivitySummary.hpp"
 #include "NativeHealthWriteResult.hpp"
 #include "NativeStepSampleInput.hpp"
@@ -216,6 +221,7 @@ namespace margelo::nitro::nitrohealth { struct NativeHealthAuthorizationResult; 
 #include "NativeSleepSessionInput.hpp"
 #include "NativeWorkoutSampleInput.hpp"
 #include "NativeNutritionSampleInput.hpp"
+#include "NativeMindfulnessSampleInput.hpp"
 #include "NativeHealthDeleteResult.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"
 #include "NativeHealthPermission.hpp"
@@ -290,6 +296,7 @@ namespace margelo::nitro::nitrohealth {
       virtual std::shared_ptr<Promise<NativeSleepSamplePage>> readSleepSamples(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeWorkoutSamplePage>> readWorkouts(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeNutritionSamplePage>> readNutrition(const NativeHealthDateRangeQuery& query) = 0;
+      virtual std::shared_ptr<Promise<NativeMindfulnessSamplePage>> readMindfulness(const NativeHealthDateRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> readActivitySummaries(const NativeHealthTimeRangeQuery& query) = 0;
       virtual std::shared_ptr<Promise<NativeHealthWriteResult>> saveSteps(const std::vector<NativeStepSampleInput>& samples) = 0;
       virtual std::shared_ptr<Promise<NativeDistanceWriteResult>> saveDistance(const std::vector<NativeDistanceSampleInput>& samples) = 0;
@@ -312,6 +319,7 @@ namespace margelo::nitro::nitrohealth {
       virtual std::shared_ptr<Promise<NativeHealthWriteResult>> saveSleepSessions(const std::vector<NativeSleepSessionInput>& sessions) = 0;
       virtual std::shared_ptr<Promise<NativeHealthWriteResult>> saveWorkout(const NativeWorkoutSampleInput& workout) = 0;
       virtual std::shared_ptr<Promise<NativeHealthWriteResult>> saveNutrition(const std::vector<NativeNutritionSampleInput>& samples) = 0;
+      virtual std::shared_ptr<Promise<NativeHealthWriteResult>> saveMindfulness(const std::vector<NativeMindfulnessSampleInput>& samples) = 0;
       virtual std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsByIds(const std::string& dataType, const std::vector<std::string>& recordIds) = 0;
       virtual std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsBySyncIds(const std::string& dataType, const std::vector<std::string>& syncIds) = 0;
       virtual std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsByTimeRange(const std::string& dataType, const NativeHealthTimeRangeQuery& query) = 0;

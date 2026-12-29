@@ -22,6 +22,7 @@ import type { NativeHeartRateVariabilitySample } from "../../src/NativeHeartRate
 import type { NativeHeightSample } from "../../src/NativeHeightSample";
 import type { NativeHydrationSample } from "../../src/NativeHydrationSample";
 import type { NativeLeanBodyMassSample } from "../../src/NativeLeanBodyMassSample";
+import type { NativeMindfulnessSample } from "../../src/NativeMindfulnessSample";
 import type { NativeNutritionSample } from "../../src/NativeNutritionSample";
 import type { NativeOxygenSaturationSample } from "../../src/NativeOxygenSaturationSample";
 import type { NativeRespiratoryRateSample } from "../../src/NativeRespiratoryRateSample";
@@ -63,6 +64,7 @@ interface NativeSampleByDataType extends Record<HealthDataType, unknown> {
   "body-mass": NativeBodyMassSample;
   workout: NativeWorkoutSample;
   nutrition: NativeNutritionSample;
+  mindfulness: NativeMindfulnessSample;
 }
 
 type NativeChangeSampleField = {
@@ -166,6 +168,7 @@ const nativeSamples = {
     energyKilocalories: 640,
     proteinGrams: 42,
   },
+  mindfulness: { ...sampleMetadata, startTimeMs, endTimeMs, androidSessionType: "breathing" },
   workout: {
     ...sampleMetadata,
     startTimeMs,
@@ -384,6 +387,14 @@ const readMatrix = {
     },
     change: nativeUpsert("nutritionSamples", [nativeSamples.nutrition]),
   },
+  mindfulness: {
+    async read() {
+      mockNitroHealth.readMindfulness.mockResolvedValue({ samples: [nativeSamples.mindfulness] });
+
+      return (await NitroHealth.readMindfulness(query)).samples[0];
+    },
+    change: nativeUpsert("mindfulnessSamples", [nativeSamples.mindfulness]),
+  },
 } satisfies ReadMatrix;
 
 const sync = { id: "metadata-sync-id", version: 4 } as const;
@@ -557,6 +568,10 @@ const writeMatrix = {
     save: () =>
       NitroHealth.saveNutrition([{ ...publicWriteMetadata, startDate, endDate, proteinGrams: 42 }]),
     nativeMetadata: () => mockNitroHealth.saveNutrition.mock.calls[0]?.[0][0]?.writeMetadata,
+  },
+  mindfulness: {
+    save: () => NitroHealth.saveMindfulness([{ ...publicWriteMetadata, startDate, endDate }]),
+    nativeMetadata: () => mockNitroHealth.saveMindfulness.mock.calls[0]?.[0][0]?.writeMetadata,
   },
 } satisfies WriteMatrix;
 

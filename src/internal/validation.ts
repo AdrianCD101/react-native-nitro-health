@@ -34,6 +34,7 @@ const HEALTH_DATA_TYPES = new Set<string>([
   "body-mass",
   "workout",
   "nutrition",
+  "mindfulness",
 ] satisfies Array<HealthDataType>);
 
 const STATISTICS_ONLY_DATA_TYPES = new Set<string>([

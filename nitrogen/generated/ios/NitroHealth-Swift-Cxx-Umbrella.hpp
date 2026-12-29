@@ -198,6 +198,14 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 // Forward declaration of `NativeLeanBodyMassSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSample; }
+// Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
+// Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSamplePage; }
+// Forward declaration of `NativeMindfulnessSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSample; }
+// Forward declaration of `NativeMindfulnessSessionType` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeMindfulnessSessionType; }
 // Forward declaration of `NativeNutrientPermissionStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeNutrientPermissionStatus; }
 // Forward declaration of `NativeNutrient` to properly resolve imports.
@@ -371,6 +379,10 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeLeanBodyMassSample.hpp"
 #include "NativeLeanBodyMassSampleInput.hpp"
 #include "NativeLeanBodyMassSamplePage.hpp"
+#include "NativeMindfulnessSample.hpp"
+#include "NativeMindfulnessSampleInput.hpp"
+#include "NativeMindfulnessSamplePage.hpp"
+#include "NativeMindfulnessSessionType.hpp"
 #include "NativeNutrient.hpp"
 #include "NativeNutrientPermissionStatus.hpp"
 #include "NativeNutritionMealType.hpp"

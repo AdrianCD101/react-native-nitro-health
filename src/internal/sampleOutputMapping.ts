@@ -25,6 +25,8 @@ import type { HeartRateVariabilitySample } from "../HeartRateVariabilitySample";
 import type { HeightSample } from "../HeightSample";
 import type { HydrationSample } from "../HydrationSample";
 import type { LeanBodyMassSample } from "../LeanBodyMassSample";
+import type { AndroidMindfulnessMetadata } from "../MindfulnessMetadata";
+import type { MindfulnessSample } from "../MindfulnessSample";
 import type { NativeActiveEnergyBurnedSample } from "../NativeActiveEnergyBurnedSample";
 import type { NativeBasalBodyTemperatureSample } from "../NativeBasalBodyTemperatureSample";
 import type { NativeBloodGlucoseSample } from "../NativeBloodGlucoseSample";
@@ -42,6 +44,7 @@ import type { NativeHeartRateVariabilitySample } from "../NativeHeartRateVariabi
 import type { NativeHeightSample } from "../NativeHeightSample";
 import type { NativeHydrationSample } from "../NativeHydrationSample";
 import type { NativeLeanBodyMassSample } from "../NativeLeanBodyMassSample";
+import type { NativeMindfulnessSample } from "../NativeMindfulnessSample";
 import type { NativeNutritionSample } from "../NativeNutritionSample";
 import type { NativeOxygenSaturationSample } from "../NativeOxygenSaturationSample";
 import type { NativeRespiratoryRateSample } from "../NativeRespiratoryRateSample";
@@ -461,6 +464,35 @@ export function makeNutritionSample(sample: NativeNutritionSample): NutritionSam
   }
 
   return nutrition;
+}
+
+export function makeMindfulnessSample(sample: NativeMindfulnessSample): MindfulnessSample {
+  const mindfulness: MindfulnessSample = {
+    ...makeHealthSampleMetadata(sample.sampleMetadata),
+    startDate: new Date(sample.startTimeMs),
+    endDate: new Date(sample.endTimeMs),
+  };
+
+  const android: AndroidMindfulnessMetadata = {};
+
+  if (sample.androidTitle !== undefined) {
+    android.title = sample.androidTitle;
+  }
+
+  if (sample.androidNotes !== undefined) {
+    android.notes = sample.androidNotes;
+  }
+
+  if (sample.androidSessionType !== undefined) {
+    android.sessionType =
+      sample.androidSessionType === "unspecified" ? "unknown" : sample.androidSessionType;
+  }
+
+  if (Object.keys(android).length > 0) {
+    mindfulness.metadata = { android };
+  }
+
+  return mindfulness;
 }
 
 export function makeFloorsClimbedSample(sample: NativeFloorsClimbedSample): FloorsClimbedSample {

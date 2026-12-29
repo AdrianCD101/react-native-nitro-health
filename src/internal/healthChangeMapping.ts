@@ -21,6 +21,7 @@ import {
   makeHeightSample,
   makeHydrationSample,
   makeLeanBodyMassSample,
+  makeMindfulnessSample,
   makeNutritionSample,
   makeOxygenSaturationSample,
   makeRespiratoryRateSample,
@@ -54,6 +55,7 @@ const CHANGE_SAMPLE_FIELDS = [
   "bodyMassSamples",
   "workoutSamples",
   "nutritionSamples",
+  "mindfulnessSamples",
 ] as const;
 
 function assertNativeChangeIdentity(change: NativeHealthChange): void {
@@ -222,6 +224,12 @@ function makeUpsertSamples(
         throw new HealthError("internal", "Native 'nutrition' upsert is missing samples");
       }
       samples = change.nutritionSamples.map(makeNutritionSample);
+      break;
+    case "mindfulness":
+      if (change.mindfulnessSamples === undefined) {
+        throw new HealthError("internal", "Native 'mindfulness' upsert is missing samples");
+      }
+      samples = change.mindfulnessSamples.map(makeMindfulnessSample);
       break;
   }
 

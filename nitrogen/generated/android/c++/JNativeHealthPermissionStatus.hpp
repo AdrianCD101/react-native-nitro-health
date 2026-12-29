@@ -42,6 +42,9 @@ namespace margelo::nitro::nitrohealth {
     static jni::alias_ref<JNativeHealthPermissionStatus> fromCpp(NativeHealthPermissionStatus value) {
       static const auto clazz = javaClassStatic();
       switch (value) {
+        case NativeHealthPermissionStatus::UNSUPPORTED:
+          static const auto fieldUNSUPPORTED = clazz->getStaticField<JNativeHealthPermissionStatus>("UNSUPPORTED");
+          return clazz->getStaticFieldValue(fieldUNSUPPORTED);
         case NativeHealthPermissionStatus::NOTGRANTED:
           static const auto fieldNOTGRANTED = clazz->getStaticField<JNativeHealthPermissionStatus>("NOTGRANTED");
           return clazz->getStaticFieldValue(fieldNOTGRANTED);

@@ -12,6 +12,7 @@ import type { NativeHeartRateVariabilitySample } from "./NativeHeartRateVariabil
 import type { NativeHeightSample } from "./NativeHeightSample";
 import type { NativeHydrationSample } from "./NativeHydrationSample";
 import type { NativeLeanBodyMassSample } from "./NativeLeanBodyMassSample";
+import type { NativeMindfulnessSample } from "./NativeMindfulnessSample";
 import type { NativeNutritionSample } from "./NativeNutritionSample";
 import type { NativeOxygenSaturationSample } from "./NativeOxygenSaturationSample";
 import type { NativeRespiratoryRateSample } from "./NativeRespiratoryRateSample";
@@ -71,6 +72,8 @@ export interface NativeHealthChange {
   workoutSamples?: Array<NativeWorkoutSample>;
   /** Nutrition entries for a `nutrition` upsert. */
   nutritionSamples?: Array<NativeNutritionSample>;
+  /** Mindfulness sessions for a `mindfulness` upsert. */
+  mindfulnessSamples?: Array<NativeMindfulnessSample>;
   /** Prevents generated C++ equality until Nitro issue #1376 is resolved. */
   dummyNonEquatable?: () => void;
 }

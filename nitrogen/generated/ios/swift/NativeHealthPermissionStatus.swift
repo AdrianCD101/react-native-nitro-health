@@ -17,6 +17,8 @@ public extension NativeHealthPermissionStatus {
    */
   init?(fromString string: String) {
     switch string {
+      case "unsupported":
+        self = .unsupported
       case "notGranted":
         self = .notgranted
       case "granted":
@@ -35,6 +37,8 @@ public extension NativeHealthPermissionStatus {
    */
   var stringValue: String {
     switch self {
+      case .unsupported:
+        return "unsupported"
       case .notgranted:
         return "notGranted"
       case .granted:

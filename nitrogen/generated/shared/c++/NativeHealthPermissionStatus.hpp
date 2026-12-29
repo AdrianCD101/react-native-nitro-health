@@ -29,10 +29,11 @@ namespace margelo::nitro::nitrohealth {
    * An enum which can be represented as a JavaScript union (NativeHealthPermissionStatus).
    */
   enum class NativeHealthPermissionStatus {
-    NOTGRANTED      SWIFT_NAME(notgranted) = 0,
-    GRANTED      SWIFT_NAME(granted) = 1,
-    UNVERIFIABLE      SWIFT_NAME(unverifiable) = 2,
-    NOTDETERMINED      SWIFT_NAME(notdetermined) = 3,
+    UNSUPPORTED      SWIFT_NAME(unsupported) = 0,
+    NOTGRANTED      SWIFT_NAME(notgranted) = 1,
+    GRANTED      SWIFT_NAME(granted) = 2,
+    UNVERIFIABLE      SWIFT_NAME(unverifiable) = 3,
+    NOTDETERMINED      SWIFT_NAME(notdetermined) = 4,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitrohealth
@@ -45,6 +46,7 @@ namespace margelo::nitro {
     static inline margelo::nitro::nitrohealth::NativeHealthPermissionStatus fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("unsupported"): return margelo::nitro::nitrohealth::NativeHealthPermissionStatus::UNSUPPORTED;
         case hashString("notGranted"): return margelo::nitro::nitrohealth::NativeHealthPermissionStatus::NOTGRANTED;
         case hashString("granted"): return margelo::nitro::nitrohealth::NativeHealthPermissionStatus::GRANTED;
         case hashString("unverifiable"): return margelo::nitro::nitrohealth::NativeHealthPermissionStatus::UNVERIFIABLE;
@@ -55,6 +57,7 @@ namespace margelo::nitro {
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::nitrohealth::NativeHealthPermissionStatus arg) {
       switch (arg) {
+        case margelo::nitro::nitrohealth::NativeHealthPermissionStatus::UNSUPPORTED: return JSIConverter<std::string>::toJSI(runtime, "unsupported");
         case margelo::nitro::nitrohealth::NativeHealthPermissionStatus::NOTGRANTED: return JSIConverter<std::string>::toJSI(runtime, "notGranted");
         case margelo::nitro::nitrohealth::NativeHealthPermissionStatus::GRANTED: return JSIConverter<std::string>::toJSI(runtime, "granted");
         case margelo::nitro::nitrohealth::NativeHealthPermissionStatus::UNVERIFIABLE: return JSIConverter<std::string>::toJSI(runtime, "unverifiable");
@@ -70,6 +73,7 @@ namespace margelo::nitro {
       }
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("unsupported"):
         case hashString("notGranted"):
         case hashString("granted"):
         case hashString("unverifiable"):

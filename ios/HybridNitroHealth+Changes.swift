@@ -333,6 +333,20 @@ extension HybridNitroHealth {
                 recordId: uuid,
                 nutritionSamples: [try correlation.nativeNutritionSample()]
             )
+        case "mindfulness":
+            guard let categorySample = sample as? HKCategorySample else {
+                throw unexpectedChangesSampleError(
+                    sample: sample,
+                    dataType: dataType,
+                    expectedType: "HKCategorySample"
+                )
+            }
+
+            return makeNativeHealthChange(
+                type: "upsert",
+                recordId: uuid,
+                mindfulnessSamples: [categorySample.nativeMindfulnessSample]
+            )
         default:
             throw NitroHealthError(code: .unsupported, message: "Unsupported health data type: \(dataType)")
         }
@@ -385,7 +399,8 @@ extension HybridNitroHealth {
         sleepSamples: [NativeSleepSample]? = nil,
         bodyMassSamples: [NativeBodyMassSample]? = nil,
         workoutSamples: [NativeWorkoutSample]? = nil,
-        nutritionSamples: [NativeNutritionSample]? = nil
+        nutritionSamples: [NativeNutritionSample]? = nil,
+        mindfulnessSamples: [NativeMindfulnessSample]? = nil
     ) -> NativeHealthChange {
         return NativeHealthChange(
             type: type,
@@ -412,6 +427,7 @@ extension HybridNitroHealth {
             bodyMassSamples: bodyMassSamples,
             workoutSamples: workoutSamples,
             nutritionSamples: nutritionSamples,
+            mindfulnessSamples: mindfulnessSamples,
             dummyNonEquatable: nil
         )
     }

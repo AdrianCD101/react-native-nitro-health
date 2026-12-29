@@ -37,6 +37,7 @@ const readPermissions: Array<{ dataType: HealthPermissionDataType; label: string
   { dataType: "body-mass", label: "Body Mass" },
   { dataType: "workout", label: "Workouts" },
   { dataType: "nutrition", label: "Nutrition" },
+  { dataType: "mindfulness", label: "Mindfulness" },
 ];
 
 function isWritableDataType(
@@ -402,6 +403,25 @@ const readCards = {
       ];
     },
   },
+  mindfulness: {
+    buttonLabel: "Read mindfulness sessions",
+    execute: async (options) => {
+      const page = await NitroHealth.readMindfulness({
+        ...lastDays(7),
+        ...options,
+        limit: 20,
+        ascending: false,
+      });
+
+      return [
+        `Mindfulness sessions: ${page.samples.length}${page.nextCursor ? " (more available)" : ""}`,
+        ...page.samples.map(
+          (session) =>
+            `${session.startDate.toLocaleString()} to ${session.endDate.toLocaleTimeString()} | ${session.metadata?.android?.sessionType ?? "n/a"} | ${formatSampleContext(session.identity, session.origin)}`,
+        ),
+      ];
+    },
+  },
 } satisfies ReadCards;
 
 function getReadCard(dataType: HealthPermissionDataType): ReadCard | undefined {
@@ -760,6 +780,12 @@ function App(): React.JSX.Element {
             },
           ]);
           message = "Saved a 640 kcal example lunch";
+          break;
+        case "mindfulness":
+          await NitroHealth.saveMindfulness([
+            { startDate, endDate, metadata: { android: { sessionType: "breathing" } } },
+          ]);
+          message = "Saved a one-minute breathing session";
           break;
         default:
           updateCard(dataType, { activity: undefined });

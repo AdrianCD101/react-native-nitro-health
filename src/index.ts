@@ -184,6 +184,16 @@ export type { HydrationSampleInput } from "./HydrationSampleInput";
 
 export type { ListenerSubscription } from "./ListenerSubscription";
 
+export type {
+  AndroidMindfulnessMetadata,
+  AndroidMindfulnessSessionType,
+  MindfulnessMetadata,
+} from "./MindfulnessMetadata";
+
+export type { MindfulnessSample } from "./MindfulnessSample";
+
+export type { MindfulnessSampleInput } from "./MindfulnessSampleInput";
+
 export { NitroHealth } from "./NitroHealth";
 
 export { NitroHealthIOS } from "./NitroHealthIOS";

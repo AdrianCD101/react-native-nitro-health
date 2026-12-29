@@ -27,5 +27,17 @@ func makeHealthKitSampleType(dataType: String) throws -> HKSampleType {
         return categoryType
     }
 
+    if dataType == "mindfulness" {
+        return try makeMindfulnessCategoryType()
+    }
+
     return try makeHealthKitQuantityType(dataType: dataType)
+}
+
+func makeMindfulnessCategoryType() throws -> HKCategoryType {
+    guard let categoryType = HKObjectType.categoryType(forIdentifier: .mindfulSession) else {
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: mindfulness")
+    }
+
+    return categoryType
 }

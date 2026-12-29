@@ -10,5 +10,5 @@ export interface NutrientPermissionStatus {
   /** Field that holds the nutrient in a {@linkcode NutritionSampleInput}. */
   nutrient: Nutrient;
   /** `not-determined` means the app hasn't asked for this nutrient yet. */
-  status: Exclude<HealthPermissionStatus, "unverifiable">;
+  status: Exclude<HealthPermissionStatus, "unverifiable" | "unsupported">;
 }
