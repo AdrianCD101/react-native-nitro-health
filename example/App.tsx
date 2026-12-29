@@ -127,6 +127,13 @@ function formatBackgroundResult(result: BackgroundChangesConfigurationResult): s
   return "Background changes unavailable";
 }
 
+function writePermissions(dataType: WritableHealthDataType): Array<HealthPermission> {
+  const dataTypes: Array<WritableHealthDataType> =
+    dataType === "workout" ? ["workout", "distance", "active-energy-burned"] : [dataType];
+
+  return dataTypes.map((writtenType) => ({ accessType: "write", dataType: writtenType }));
+}
+
 function authorizationAllowsOperation(result: HealthAuthorizationResult): boolean {
   return (
     result.status === "completed" &&
@@ -666,9 +673,7 @@ function App(): React.JSX.Element {
     updateCard(dataType, { activity: "saving", feedback: undefined });
 
     try {
-      const writeResult = await NitroHealth.requestAuthorization([
-        { accessType: "write", dataType },
-      ]);
+      const writeResult = await NitroHealth.requestAuthorization(writePermissions(dataType));
 
       if (!authorizationAllowsOperation(writeResult)) {
         updateCard(dataType, {
@@ -728,8 +733,10 @@ function App(): React.JSX.Element {
             endDate,
             activityType: "running",
             displayName: "Example run",
+            totalDistanceMeters: 200,
+            totalActiveEnergyBurnedKilocalories: 15,
           });
-          message = "Saved a one-minute running workout";
+          message = "Saved a one-minute, 200 m running workout";
           break;
         case "nutrition":
           await NitroHealth.saveNutrition([

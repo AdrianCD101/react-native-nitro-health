@@ -144,6 +144,33 @@ describe("NitroHealth workouts contract", () => {
       expect(result.samples[0].displayName).toBeUndefined();
     });
 
+    it("says when the app may not read a workout's totals", async () => {
+      const startDate = new Date("2026-01-01T00:00:00.000Z");
+      const endDate = new Date("2026-01-08T00:00:00.000Z");
+      mockNitroHealth.readWorkouts.mockResolvedValue({
+        samples: [
+          {
+            ...nativeRecordMetadata("workout-record-1"),
+            startTimeMs: startDate.getTime(),
+            endTimeMs: startDate.getTime() + 1000,
+            elapsedDurationSeconds: 1,
+            activeDuration: { status: "unsupported" },
+            activity: { status: "unknown" },
+            totalDistance: { status: "permissionRequired" },
+            totalActiveEnergyBurned: { status: "available", value: 380 },
+          },
+        ],
+      });
+
+      const { samples } = await NitroHealth.readWorkouts({ startDate, endDate });
+
+      expect(samples[0].totalDistanceMeters).toEqual({ status: "permission-required" });
+      expect(samples[0].totalActiveEnergyBurnedKilocalories).toEqual({
+        status: "available",
+        value: 380,
+      });
+    });
+
     it("rejects an invalid date range without crossing the bridge", async () => {
       const startDate = new Date("2026-01-08T00:00:00.000Z");
       const endDate = new Date("2026-01-01T00:00:00.000Z");
@@ -231,6 +258,51 @@ describe("NitroHealth workouts contract", () => {
           activityType: "running",
         }),
       ).rejects.toThrow("workout: startDate must be before endDate");
+
+      expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled();
+    });
+
+    it("passes distance and active energy to native", async () => {
+      mockNitroHealth.saveWorkout.mockResolvedValue({ storedRecordingMethods: ["unknown"] });
+
+      await NitroHealth.saveWorkout({
+        startDate,
+        endDate,
+        activityType: "running",
+        totalDistanceMeters: 5000,
+        totalActiveEnergyBurnedKilocalories: 0,
+      });
+
+      expect(mockNitroHealth.saveWorkout).toHaveBeenCalledWith(
+        expect.objectContaining({
+          totalDistanceMeters: 5000,
+          totalActiveEnergyBurnedKilocalories: 0,
+        }),
+      );
+    });
+
+    it("rejects totals out of range before crossing native", async () => {
+      for (const total of [-1, Number.NaN, 1_000_001]) {
+        await expect(
+          NitroHealth.saveWorkout({
+            startDate,
+            endDate,
+            activityType: "running",
+            totalDistanceMeters: total,
+          }),
+        ).rejects.toMatchObject({
+          code: "invalid-argument",
+          message: "workout: totalDistanceMeters must be between 0 and 1000000",
+        });
+        await expect(
+          NitroHealth.saveWorkout({
+            startDate,
+            endDate,
+            activityType: "running",
+            totalActiveEnergyBurnedKilocalories: total,
+          }),
+        ).rejects.toThrow("totalActiveEnergyBurnedKilocalories must be between 0 and 1000000");
+      }
 
       expect(mockNitroHealth.saveWorkout).not.toHaveBeenCalled();
     });

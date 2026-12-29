@@ -129,23 +129,35 @@ export function assertPermissions(permissions: Array<HealthPermission>): void {
   }
 }
 
-function isActivitySummaryRead(candidate: unknown, index: number): boolean {
-  if (!isHealthPermissionCandidate(candidate) || candidate.dataType !== "activity-summary") {
+function isIOSOnlyPermission(candidate: unknown, index: number): boolean {
+  if (!isHealthPermissionCandidate(candidate)) {
     return false;
   }
 
-  if (candidate.accessType === "write") {
-    throw new HealthError("unsupported", `permissions[${index}]: activity-summary is read-only`);
+  if (candidate.dataType === "activity-summary") {
+    if (candidate.accessType === "write") {
+      throw new HealthError("unsupported", `permissions[${index}]: activity-summary is read-only`);
+    }
+
+    return candidate.accessType === "read";
   }
 
-  return candidate.accessType === "read";
+  if (candidate.dataType === "cycling-distance") {
+    if (candidate.accessType === "read") {
+      throw new HealthError("unsupported", `permissions[${index}]: cycling-distance is write-only`);
+    }
+
+    return candidate.accessType === "write";
+  }
+
+  return false;
 }
 
 export function assertIOSPermissions(permissions: Array<IOSHealthPermission>): void {
   assertNonEmptyPermissions(permissions);
 
   for (const [index, permission] of permissions.entries()) {
-    if (!isActivitySummaryRead(permission, index)) {
+    if (!isIOSOnlyPermission(permission, index)) {
       assertPermission(permission, index);
     }
   }

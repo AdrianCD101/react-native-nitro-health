@@ -15,8 +15,14 @@ export interface WorkoutSample extends IntervalHealthSample {
    * workouts saved by other apps it can be a brand rather than a title.
    */
   displayName?: string;
-  /** Session-associated total distance in meters. */
+  /**
+   * Distance of the workout in meters. Android adds up the distance that the app in
+   * {@linkcode HealthSample.origin} saved for the same time, and needs read permission for `distance`.
+   */
   totalDistanceMeters: HealthMetricValue;
-  /** Session-associated active energy in kilocalories. */
+  /**
+   * Active energy of the workout in kilocalories. Android finds it like
+   * {@linkcode totalDistanceMeters}, and needs read permission for `active-energy-burned`.
+   */
   totalActiveEnergyBurnedKilocalories: HealthMetricValue;
 }

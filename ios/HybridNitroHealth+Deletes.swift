@@ -42,6 +42,14 @@ extension HybridNitroHealth {
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }
 
+            if dataType == "workout" {
+                try self.requireWriteAuthorization(for: HKObjectType.workoutType(), label: "workouts")
+                let deletedCount = try await self.deleteWorkouts(
+                    predicate: HKQuery.predicateForObjects(with: Set(sampleUuids))
+                )
+                return makeNativeHealthDeleteResult(deletedCount: deletedCount)
+            }
+
             let sampleType = try makeHealthKitSampleType(dataType: dataType)
             try self.requireWriteAuthorization(
                 for: sampleType,
@@ -74,6 +82,12 @@ extension HybridNitroHealth {
             if dataType == "nutrition" {
                 try self.requireAnyNutritionWriteAuthorization()
                 let deletedCount = try await self.deleteNutritionRecords(syncIds: syncIds)
+                return makeNativeHealthDeleteResult(deletedCount: deletedCount)
+            }
+
+            if dataType == "workout" {
+                try self.requireWriteAuthorization(for: HKObjectType.workoutType(), label: "workouts")
+                let deletedCount = try await self.deleteWorkouts(syncIds: syncIds)
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }
 
@@ -118,6 +132,12 @@ extension HybridNitroHealth {
             if dataType == "nutrition" {
                 try self.requireAnyNutritionWriteAuthorization()
                 let deletedCount = try await self.deleteNutritionRecords(timeRangePredicate: predicate)
+                return makeNativeHealthDeleteResult(deletedCount: deletedCount)
+            }
+
+            if dataType == "workout" {
+                try self.requireWriteAuthorization(for: HKObjectType.workoutType(), label: "workouts")
+                let deletedCount = try await self.deleteWorkouts(predicate: predicate)
                 return makeNativeHealthDeleteResult(deletedCount: deletedCount)
             }
 

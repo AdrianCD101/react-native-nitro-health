@@ -18,7 +18,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class NativeHealthMetricValueStatus(@DoNotStrip @Keep val value: Int) {
   AVAILABLE(0),
   UNSUPPORTED(1),
-  NOTREPORTED(2);
+  NOTREPORTED(2),
+  PERMISSIONREQUIRED(3);
 
   companion object
 }

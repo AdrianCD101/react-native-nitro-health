@@ -36,6 +36,8 @@ let package = Package(
                 "SyncMetadataNormalization.swift",
                 "TimeZoneMapping.swift",
                 "WorkoutActivityTypeMapping.swift",
+                "WorkoutTotal.swift",
+                "WorkoutTotalWriteAccess.swift",
                 "ZonedDay.swift",
             ]
         ),

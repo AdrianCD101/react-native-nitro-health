@@ -3,6 +3,15 @@ title: "Upgrading"
 description: "What to change when you move to a newer version."
 ---
 
+## To 0.10
+
+A workout's `totalDistanceMeters` and `totalActiveEnergyBurnedKilocalories` can now have the status
+`permission-required`, on Android. A `switch` over every `HealthMetricValue` status needs a case for
+it.
+
+Android used to return `unsupported` for both. It now returns the value if your app may read
+`distance` and `active-energy-burned` ([Totals on Android](/docs/workouts#totals-on-android)).
+
 ## To 0.7
 
 0.7 changes names and types across the API. TypeScript flags almost every place to update.

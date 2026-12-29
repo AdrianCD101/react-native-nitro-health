@@ -13,4 +13,11 @@ export type HealthMetricValue =
   | {
       /** The health service cannot provide this metric for the record. */
       status: "unsupported";
+    }
+  | {
+      /**
+       * The app lacks permission to read the metric's own data type. iOS never reports it, because
+       * HealthKit doesn't say that a read was declined.
+       */
+      status: "permission-required";
     };

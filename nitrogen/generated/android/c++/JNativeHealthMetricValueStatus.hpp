@@ -51,6 +51,9 @@ namespace margelo::nitro::nitrohealth {
         case NativeHealthMetricValueStatus::NOTREPORTED:
           static const auto fieldNOTREPORTED = clazz->getStaticField<JNativeHealthMetricValueStatus>("NOTREPORTED");
           return clazz->getStaticFieldValue(fieldNOTREPORTED);
+        case NativeHealthMetricValueStatus::PERMISSIONREQUIRED:
+          static const auto fieldPERMISSIONREQUIRED = clazz->getStaticField<JNativeHealthMetricValueStatus>("PERMISSIONREQUIRED");
+          return clazz->getStaticFieldValue(fieldPERMISSIONREQUIRED);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

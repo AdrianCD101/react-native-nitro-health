@@ -12,6 +12,7 @@ beforeAll(async () => {
   const result = await NitroHealthIOS.requestAuthorization([
     ...allHealthPermissions,
     { accessType: "read", dataType: "activity-summary" },
+    { accessType: "write", dataType: "cycling-distance" },
   ]);
 
   if (result.status !== "completed") {

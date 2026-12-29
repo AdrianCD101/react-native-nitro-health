@@ -24,6 +24,8 @@ class WorkoutSampleInputMappingTest {
                 endTimeMs = endTime.toEpochMilli().toDouble(),
                 activityType = "running",
                 displayName = "Morning Run",
+                totalDistanceMeters = null,
+                totalActiveEnergyBurnedKilocalories = null,
                 writeMetadata = makeTestWriteMetadata(
                     deviceType = NativeHealthDeviceType.WATCH,
                     deviceManufacturer = "Example",
@@ -59,6 +61,8 @@ class WorkoutSampleInputMappingTest {
                     endTimeMs = startTime.toEpochMilli().toDouble(),
                     activityType = "running",
                     displayName = null,
+                    totalDistanceMeters = null,
+                    totalActiveEnergyBurnedKilocalories = null,
                     writeMetadata = makeTestWriteMetadata(timeZone = "UTC")
                 )
             )
@@ -70,6 +74,8 @@ class WorkoutSampleInputMappingTest {
                     endTimeMs = endTime.toEpochMilli().toDouble(),
                     activityType = "archery",
                     displayName = null,
+                    totalDistanceMeters = null,
+                    totalActiveEnergyBurnedKilocalories = null,
                     writeMetadata = makeTestWriteMetadata(timeZone = "UTC")
                 )
             )

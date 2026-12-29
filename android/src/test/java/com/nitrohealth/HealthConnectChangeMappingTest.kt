@@ -30,7 +30,7 @@ class HealthConnectChangeMappingTest {
             )
         )
 
-        val change = makeNativeHealthChange(UpsertionChange(record), "steps", StepsRecord::class)
+        val change = makeNativeHealthChange(UpsertionChange(record), "steps", StepsRecord::class, emptyMap())
 
         val sample = change.stepSamples!!.single()
         assertEquals(
@@ -54,7 +54,7 @@ class HealthConnectChangeMappingTest {
             metadata = Metadata.autoRecorded(device = Device(type = Device.TYPE_UNKNOWN))
         )
 
-        val change = makeNativeHealthChange(UpsertionChange(record), "steps", StepsRecord::class)
+        val change = makeNativeHealthChange(UpsertionChange(record), "steps", StepsRecord::class, emptyMap())
         val sampleMetadata = change.stepSamples!!.single().sampleMetadata
 
         assertNull(sampleMetadata.deviceType)

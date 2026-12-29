@@ -23,6 +23,8 @@ public extension NativeHealthMetricValueStatus {
         self = .unsupported
       case "notReported":
         self = .notreported
+      case "permissionRequired":
+        self = .permissionrequired
       default:
         return nil
     }
@@ -39,6 +41,8 @@ public extension NativeHealthMetricValueStatus {
         return "unsupported"
       case .notreported:
         return "notReported"
+      case .permissionrequired:
+        return "permissionRequired"
     }
   }
 }

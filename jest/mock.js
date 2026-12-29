@@ -105,6 +105,14 @@ function validateIOSPermission(permission, index) {
     return new HealthError("unsupported", `permissions[${index}]: activity-summary is read-only`);
   }
 
+  if (permission?.dataType === "cycling-distance" && permission.accessType === "write") {
+    return undefined;
+  }
+
+  if (permission?.dataType === "cycling-distance" && permission.accessType === "read") {
+    return new HealthError("unsupported", `permissions[${index}]: cycling-distance is write-only`);
+  }
+
   return validatePermission(permission, index);
 }
 
@@ -129,6 +137,11 @@ function validateNonEmpty(values, message) {
     ? new HealthError("invalid-argument", message)
     : undefined;
 }
+
+const iosDistanceActivities = new Set(["running", "walking", "hiking", "cycling"]);
+
+const metricValue = (value) =>
+  value === undefined ? { status: "not-reported" } : { status: "available", value };
 
 const permissionKey = (permission) => `${permission.accessType}:${permission.dataType}`;
 
@@ -1229,8 +1242,21 @@ function createNitroHealthMock(options = {}) {
         return envelope;
       });
     }),
-    saveWorkout: createMockFunction((workout) =>
-      saveSamples("workout", [workout], (sample) => {
+    saveWorkout: createMockFunction((workout) => {
+      if (
+        profileName === "observer" &&
+        workout.totalDistanceMeters !== undefined &&
+        !iosDistanceActivities.has(workout.activityType)
+      ) {
+        return Promise.reject(
+          new HealthError(
+            "unsupported",
+            "workout: on iOS only running, walking, hiking and cycling can have totalDistanceMeters",
+          ),
+        );
+      }
+
+      return saveSamples("workout", [workout], (sample) => {
         const storedWorkout = {
           startDate: sample.startDate,
           endDate: sample.endDate,
@@ -1242,8 +1268,10 @@ function createNitroHealthMock(options = {}) {
             portability: "portable",
             mapping: "exact",
           },
-          totalDistanceMeters: { status: "not-reported" },
-          totalActiveEnergyBurnedKilocalories: { status: "not-reported" },
+          totalDistanceMeters: metricValue(sample.totalDistanceMeters),
+          totalActiveEnergyBurnedKilocalories: metricValue(
+            sample.totalActiveEnergyBurnedKilocalories,
+          ),
         };
 
         if (sample.displayName !== undefined) {
@@ -1251,8 +1279,8 @@ function createNitroHealthMock(options = {}) {
         }
 
         return storedWorkout;
-      }),
-    ),
+      });
+    }),
     saveNutrition: createMockFunction((samples) => saveSamples("nutrition", samples)),
     deleteRecordsByIds: createMockFunction((_dataType, records) => {
       if (records.length === 0) {
