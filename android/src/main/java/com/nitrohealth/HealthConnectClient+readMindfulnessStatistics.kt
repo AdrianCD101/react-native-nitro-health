@@ -30,13 +30,25 @@ internal suspend fun HealthConnectClient.readMindfulnessStatistics(
         Instant.ofEpochMilli(query.startTimeMs.toLong()),
         Instant.ofEpochMilli(query.endTimeMs.toLong())
     )
-    val sessions = mutableListOf<TimeInterval>()
     // Health Connect finds records by their start, so this also finds a session that began earlier.
-    forEachRecord(
-        recordType = MindfulnessSessionRecord::class,
-        timeRangeFilter = TimeRangeFilter.between(range.start.minus(LONGEST_SESSION), range.end),
-        dataOriginFilter = emptySet()
-    ) { sessions.add(TimeInterval(it.startTime, it.endTime)) }
+    val readStart = range.start.minus(LONGEST_SESSION)
+    val timeRangeFilter = when (slicer) {
+        is BucketSlicer.ByDuration -> TimeRangeFilter.between(readStart, range.end)
+        is BucketSlicer.ByPeriod -> TimeRangeFilter.between(
+            readStart.atZone(zoneId).toLocalDateTime(),
+            range.end.atZone(zoneId).toLocalDateTime()
+        )
+    }
+    val sessions = mutableListOf<TimeInterval>()
+    forEachRecord(MindfulnessSessionRecord::class, timeRangeFilter, emptySet()) { record ->
+        val session = TimeInterval(record.startTime, record.endTime)
+        sessions.add(
+            when (slicer) {
+                is BucketSlicer.ByDuration -> session
+                is BucketSlicer.ByPeriod -> makeWallClockInterval(session, record.startZoneOffset, zoneId)
+            }
+        )
+    }
 
     return sumDurationsByBucket(makeStatisticsBuckets(range, slicer, zoneId), sessions)
         .map { (bucket, duration) ->

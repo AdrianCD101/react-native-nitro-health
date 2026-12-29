@@ -14,11 +14,13 @@ const range = {
 const morning = {
   startDate: new Date("2009-06-01T07:00:00.000Z"),
   endDate: new Date("2009-06-01T07:10:00.000Z"),
+  timeZone: "UTC",
 };
 
 const evening = {
   startDate: new Date("2009-06-01T20:00:00.000Z"),
   endDate: new Date("2009-06-01T20:20:00.000Z"),
+  timeZone: "UTC",
 };
 
 const android = { title: "Morning", notes: "Felt calm", sessionType: "breathing" } as const;
@@ -129,6 +131,7 @@ describe("NitroHealth mindfulness (native)", () => {
       {
         startDate: new Date("2009-06-01T20:10:00.000Z"),
         endDate: new Date("2009-06-01T20:30:00.000Z"),
+        timeZone: "UTC",
       },
     ]);
 
@@ -146,6 +149,35 @@ describe("NitroHealth mindfulness (native)", () => {
     });
 
     expect(buckets.map((bucket) => bucket.duration)).toEqual([5 * 60]);
+  });
+
+  // Health Connect uses the clock where a session was recorded, and HealthKit the instant.
+  it("counts a session from another time zone toward the platform's day", async () => {
+    // 08:00 on June 2 in Tokyo is still 19:00 on June 1 in New York.
+    await NitroHealth.saveMindfulness([
+      {
+        startDate: new Date("2009-06-01T23:00:00.000Z"),
+        endDate: new Date("2009-06-01T23:10:00.000Z"),
+        timeZone: "Asia/Tokyo",
+      },
+    ]);
+
+    const buckets = await NitroHealth.readStatistics("mindfulness", {
+      startDate: new Date("2009-06-01T04:00:00.000Z"),
+      endDate: new Date("2009-06-03T04:00:00.000Z"),
+      bucket: "day",
+      metrics: ["duration"],
+      timeZone: "America/New_York",
+    });
+
+    expect(buckets.map(({ startDate, duration }) => ({ startDate, duration }))).toEqual([
+      {
+        startDate: new Date(
+          Platform.OS === "android" ? "2009-06-02T04:00:00.000Z" : "2009-06-01T04:00:00.000Z",
+        ),
+        duration: 10 * 60,
+      },
+    ]);
   });
 
   it("leaves out a day without sessions", async () => {
