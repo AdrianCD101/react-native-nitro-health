@@ -83,9 +83,25 @@ any other nutrient is kept, unless another entry in the bucket lacks that nutrie
 The single `nutrition` permission covers reads, writes and all seven statistics types. Don't request
 a `nutrition-*` type: those reject.
 
-On iOS, the Health sheet still shows one row per nutrient, and the user can turn any of them off:
+On iOS, the Health sheet still shows one row per nutrient, and the user can turn any of them off.
+The `nutrition` write status is then `not-granted`, even if only one is off. The entry's `nutrients`
+says which:
 
-- **The `nutrition` write status is then `not-granted`,** even if only one nutrient is off.
+```ts
+const { statuses } = await NitroHealth.requestAuthorization([
+  { accessType: "write", dataType: "nutrition" },
+]);
+const off = statuses[0]?.nutrients?.filter(({ status }) => status === "not-granted") ?? [];
+
+if (off.length > 0) {
+  console.log(off.map(({ nutrient }) => nutrient)); // ["sugarGrams"]
+  // Explain how to turn them on in Health app > Sharing > Apps.
+}
+```
+
+`nutrients` lists all seven, by their field name in `saveNutrition()`. It is absent on reads, which
+Apple never discloses, and on Android, where one permission covers everything.
+
 - **Saves still work for entries without that nutrient.** An entry that has it rejects with
   `permission-required`, and the message names the nutrient.
 - **A stored entry that has it can't be deleted,** or replaced by a version without it. HealthKit

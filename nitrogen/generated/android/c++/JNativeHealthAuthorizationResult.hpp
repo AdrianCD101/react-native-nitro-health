@@ -17,6 +17,8 @@
 #include "JNativeHealthPermission.hpp"
 #include "JNativeHealthPermissionStatus.hpp"
 #include "JNativeHealthPermissionStatusEntry.hpp"
+#include "JNativeNutrient.hpp"
+#include "JNativeNutrientPermissionStatus.hpp"
 #include "NativeHealthAuthorizationStatus.hpp"
 #include "NativeHealthAvailability.hpp"
 #include "NativeHealthAvailabilityReason.hpp"
@@ -24,6 +26,8 @@
 #include "NativeHealthPermission.hpp"
 #include "NativeHealthPermissionStatus.hpp"
 #include "NativeHealthPermissionStatusEntry.hpp"
+#include "NativeNutrient.hpp"
+#include "NativeNutrientPermissionStatus.hpp"
 #include <optional>
 #include <string>
 #include <vector>

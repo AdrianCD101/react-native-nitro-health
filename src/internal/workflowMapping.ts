@@ -33,8 +33,10 @@ import type {
 import type { NativeHealthDeleteResult } from "../NativeHealthDeleteResult";
 import type { NativeHealthPermission } from "../NativeHealthPermission";
 import type { NativeHealthPermissionStatus } from "../NativeHealthPermissionStatus";
+import type { NativeHealthPermissionStatusEntry } from "../NativeHealthPermissionStatusEntry";
 import type { NativeHealthPermissionStatusResult } from "../NativeHealthPermissionStatusResult";
 import type { NativePermissionWorkflowResult } from "../NativePermissionWorkflowResult";
+import type { NutrientPermissionStatus } from "../NutrientPermissionStatus";
 import { toNativeName } from "./nativeNames";
 
 export function makeHealthAvailability(availability: NativeHealthAvailability): HealthAvailability {
@@ -316,6 +318,25 @@ function makePermissionStatus(
   }
 }
 
+function makeNutrientStatuses(
+  entry: NativeHealthPermissionStatusEntry,
+  index: number,
+): Array<NutrientPermissionStatus> | undefined {
+  const nutrients: Array<NutrientPermissionStatus> = [];
+
+  for (const { nutrient, status: nativeStatus } of entry.nutrients ?? []) {
+    const status = makePermissionStatus(nativeStatus, index);
+
+    if (status === "unverifiable") {
+      return undefined;
+    }
+
+    nutrients.push({ nutrient, status });
+  }
+
+  return nutrients.length === 0 ? undefined : nutrients;
+}
+
 export function makeNativeHealthPermission(
   permission: IOSHealthPermission,
 ): NativeHealthPermission {
@@ -349,7 +370,12 @@ export function makeHealthPermissionStatusResult<Permission extends IOSHealthPer
       );
     }
 
-    return { permission: requested, status: makePermissionStatus(entry.status, index) };
+    const status = makePermissionStatus(entry.status, index);
+    const nutrients = makeNutrientStatuses(entry, index);
+
+    return nutrients === undefined
+      ? { permission: requested, status }
+      : { permission: requested, status, nutrients };
   });
 
   if (availability.status === "available") {

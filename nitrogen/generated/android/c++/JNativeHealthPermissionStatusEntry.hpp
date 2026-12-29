@@ -12,9 +12,15 @@
 
 #include "JNativeHealthPermission.hpp"
 #include "JNativeHealthPermissionStatus.hpp"
+#include "JNativeNutrient.hpp"
+#include "JNativeNutrientPermissionStatus.hpp"
 #include "NativeHealthPermission.hpp"
 #include "NativeHealthPermissionStatus.hpp"
+#include "NativeNutrient.hpp"
+#include "NativeNutrientPermissionStatus.hpp"
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace margelo::nitro::nitrohealth {
 
@@ -39,9 +45,21 @@ namespace margelo::nitro::nitrohealth {
       jni::local_ref<JNativeHealthPermission> permission = this->getFieldValue(fieldPermission);
       static const auto fieldStatus = clazz->getField<JNativeHealthPermissionStatus>("status");
       jni::local_ref<JNativeHealthPermissionStatus> status = this->getFieldValue(fieldStatus);
+      static const auto fieldNutrients = clazz->getField<jni::JArrayClass<JNativeNutrientPermissionStatus>>("nutrients");
+      jni::local_ref<jni::JArrayClass<JNativeNutrientPermissionStatus>> nutrients = this->getFieldValue(fieldNutrients);
       return NativeHealthPermissionStatusEntry(
         permission->toCpp(),
-        status->toCpp()
+        status->toCpp(),
+        nutrients != nullptr ? std::make_optional([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<NativeNutrientPermissionStatus> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(nutrients)) : std::nullopt
       );
     }
 
@@ -51,13 +69,23 @@ namespace margelo::nitro::nitrohealth {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeHealthPermissionStatusEntry::javaobject> fromCpp(const NativeHealthPermissionStatusEntry& value) {
-      using JSignature = JNativeHealthPermissionStatusEntry(jni::alias_ref<JNativeHealthPermission>, jni::alias_ref<JNativeHealthPermissionStatus>);
+      using JSignature = JNativeHealthPermissionStatusEntry(jni::alias_ref<JNativeHealthPermission>, jni::alias_ref<JNativeHealthPermissionStatus>, jni::alias_ref<jni::JArrayClass<JNativeNutrientPermissionStatus>>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         JNativeHealthPermission::fromCpp(value.permission),
-        JNativeHealthPermissionStatus::fromCpp(value.status)
+        JNativeHealthPermissionStatus::fromCpp(value.status),
+        value.nutrients.has_value() ? [&](auto&& __input) {
+          size_t __size = __input.size();
+          jni::local_ref<jni::JArrayClass<JNativeNutrientPermissionStatus>> __array = jni::JArrayClass<JNativeNutrientPermissionStatus>::newArray(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            const auto& __element = __input[__i];
+            auto __elementJni = JNativeNutrientPermissionStatus::fromCpp(__element);
+            __array->setElement(__i, *__elementJni);
+          }
+          return __array;
+        }(value.nutrients.value()) : nullptr
       );
     }
   };

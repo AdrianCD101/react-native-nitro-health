@@ -46,8 +46,9 @@ same entries without showing a prompt.
 
 Read permissions also accept `basal-energy-burned` and `total-energy-burned`, which exist only as
 [statistics](/docs/activity#basal-and-total-energy). `heart-rate-variability` is read-only. One
-`nutrition` permission covers [every nutrient](/docs/nutrition#permission). The distance and active
-energy of a workout need [permissions of their own](/docs/workouts#distance-and-active-energy).
+`nutrition` permission covers every nutrient. On iOS, its write entry also has the [status of each
+one](/docs/nutrition#permission). The distance and active energy of a workout need [permissions of
+their own](/docs/workouts#distance-and-active-energy).
 
 `NitroHealthIOS.requestAuthorization()` takes the same permissions and two that only iOS has: reading
 `activity-summary` for the [Activity rings](/docs/activity#activity-rings-ios), and writing

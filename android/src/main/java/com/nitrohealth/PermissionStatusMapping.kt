@@ -15,6 +15,7 @@ internal fun makePermissionStatusEntries(
                 grantedHealthConnectPermissions -> NativeHealthPermissionStatus.GRANTED
             else -> NativeHealthPermissionStatus.NOTGRANTED
         }
-        NativeHealthPermissionStatusEntry(permission = permission, status = status)
+        // Health Connect has one permission for every nutrient.
+        NativeHealthPermissionStatusEntry(permission = permission, status = status, nutrients = null)
     }.toTypedArray()
 }

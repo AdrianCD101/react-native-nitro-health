@@ -85,6 +85,31 @@ describe("NitroHealth permissions (native)", () => {
     }
   });
 
+  it("lists each nutrient's write status on iOS, and one nutrition status on Android", async () => {
+    const permissions = [
+      { accessType: "write", dataType: "nutrition" },
+      { accessType: "read", dataType: "nutrition" },
+    ] as const;
+    const { statuses } = await NitroHealth.getPermissionStatuses([...permissions]);
+    const [write, read] = statuses;
+
+    expect(write?.status).toBe("granted");
+    expect(read?.nutrients).toBeUndefined();
+    expect(write?.nutrients).toEqual(
+      Platform.OS === "ios"
+        ? [
+            { nutrient: "energyKilocalories", status: "granted" },
+            { nutrient: "proteinGrams", status: "granted" },
+            { nutrient: "totalCarbohydrateGrams", status: "granted" },
+            { nutrient: "totalFatGrams", status: "granted" },
+            { nutrient: "dietaryFiberGrams", status: "granted" },
+            { nutrient: "sugarGrams", status: "granted" },
+            { nutrient: "sodiumMilligrams", status: "granted" },
+          ]
+        : undefined,
+    );
+  });
+
   it("rejects empty permission operations before crossing the native boundary", async () => {
     await expect(NitroHealth.getPermissionStatuses([])).rejects.toThrow(
       "At least one health permission is required",

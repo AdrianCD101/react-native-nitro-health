@@ -198,6 +198,10 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 // Forward declaration of `NativeLeanBodyMassSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSample; }
+// Forward declaration of `NativeNutrientPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeNutrientPermissionStatus; }
+// Forward declaration of `NativeNutrient` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeNutrient; }
 // Forward declaration of `NativeNutritionMealType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
 // Forward declaration of `NativeNutritionSampleInput` to properly resolve imports.
@@ -367,6 +371,8 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeLeanBodyMassSample.hpp"
 #include "NativeLeanBodyMassSampleInput.hpp"
 #include "NativeLeanBodyMassSamplePage.hpp"
+#include "NativeNutrient.hpp"
+#include "NativeNutrientPermissionStatus.hpp"
 #include "NativeNutritionMealType.hpp"
 #include "NativeNutritionSample.hpp"
 #include "NativeNutritionSampleInput.hpp"

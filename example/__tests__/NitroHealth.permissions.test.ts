@@ -1,4 +1,5 @@
 import type { NativeHealthPermission } from "../../src/NativeHealthPermission";
+import type { NativeHealthPermissionStatusEntry } from "../../src/NativeHealthPermissionStatusEntry";
 import {
   mockNitroHealth,
   nativeRecordChildMetadata,
@@ -246,6 +247,63 @@ describe("NitroHealth workflow and permission contract", () => {
     });
     expect(mockNitroHealth.getPermissionStatuses).toHaveBeenCalledWith(nativePermissions);
     expect(mockNitroHealth.requestAuthorization).not.toHaveBeenCalled();
+  });
+
+  it("lists the nutrients a user turned off next to the nutrition write status", async () => {
+    const permission = { accessType: "write", dataType: "nutrition" } as const;
+    const availability = { status: "available" } as const;
+    const nativeStatuses: Array<NativeHealthPermissionStatusEntry> = [
+      {
+        permission,
+        status: "notGranted",
+        nutrients: [
+          { nutrient: "proteinGrams", status: "granted" },
+          { nutrient: "sugarGrams", status: "notGranted" },
+          { nutrient: "sodiumMilligrams", status: "notDetermined" },
+        ],
+      },
+    ];
+    mockNitroHealth.getPermissionStatuses.mockResolvedValue({
+      availability,
+      statuses: nativeStatuses,
+    });
+    mockNitroHealth.requestAuthorization.mockResolvedValue({
+      status: "completed",
+      availability,
+      statuses: nativeStatuses,
+    });
+    const statuses = [
+      {
+        permission,
+        status: "not-granted",
+        nutrients: [
+          { nutrient: "proteinGrams", status: "granted" },
+          { nutrient: "sugarGrams", status: "not-granted" },
+          { nutrient: "sodiumMilligrams", status: "not-determined" },
+        ],
+      },
+    ];
+
+    await expect(NitroHealth.getPermissionStatuses([permission])).resolves.toEqual({
+      status: "available",
+      statuses,
+    });
+    await expect(NitroHealth.requestAuthorization([permission])).resolves.toEqual({
+      status: "completed",
+      statuses,
+    });
+  });
+
+  it("leaves nutrients out when the platform has one status for all of them", async () => {
+    const permission = { accessType: "write", dataType: "nutrition" } as const;
+    mockNitroHealth.getPermissionStatuses.mockResolvedValue({
+      availability: { status: "available" },
+      statuses: [{ permission, status: "notGranted" }],
+    });
+
+    const { statuses } = await NitroHealth.getPermissionStatuses([permission]);
+
+    expect(statuses).toStrictEqual([{ permission, status: "not-granted" }]);
   });
 
   it("requires every unavailable permission status to be unverifiable", async () => {
