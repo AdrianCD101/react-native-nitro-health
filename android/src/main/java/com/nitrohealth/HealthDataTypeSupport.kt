@@ -364,6 +364,54 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
                 )
             )
         )
+        "nutritionSaturatedFat" -> HealthDataTypeDescriptor(
+            recordType = NutritionRecord::class,
+            permissionLabel = "nutrition",
+            statisticsMetrics = mapOf(
+                "sum" to StatisticsMetricBinding(
+                    metric = NutritionRecord.SATURATED_FAT_TOTAL,
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.SATURATED_FAT_TOTAL]?.inGrams)
+                    }
+                )
+            )
+        )
+        "nutritionCholesterol" -> HealthDataTypeDescriptor(
+            recordType = NutritionRecord::class,
+            permissionLabel = "nutrition",
+            statisticsMetrics = mapOf(
+                "sum" to StatisticsMetricBinding(
+                    metric = NutritionRecord.CHOLESTEROL_TOTAL,
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.CHOLESTEROL_TOTAL]?.inMilligrams)
+                    }
+                )
+            )
+        )
+        "nutritionPotassium" -> HealthDataTypeDescriptor(
+            recordType = NutritionRecord::class,
+            permissionLabel = "nutrition",
+            statisticsMetrics = mapOf(
+                "sum" to StatisticsMetricBinding(
+                    metric = NutritionRecord.POTASSIUM_TOTAL,
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.POTASSIUM_TOTAL]?.inMilligrams)
+                    }
+                )
+            )
+        )
+        "nutritionCaffeine" -> HealthDataTypeDescriptor(
+            recordType = NutritionRecord::class,
+            permissionLabel = "nutrition",
+            statisticsMetrics = mapOf(
+                "sum" to StatisticsMetricBinding(
+                    metric = NutritionRecord.CAFFEINE_TOTAL,
+                    extract = { result ->
+                        nutrientTotal(result[NutritionRecord.CAFFEINE_TOTAL]?.inMilligrams)
+                    }
+                )
+            )
+        )
         else -> throw NitroHealthException(
             NitroHealthErrorCode.UNSUPPORTED,
             "Unsupported health data type: $dataType"

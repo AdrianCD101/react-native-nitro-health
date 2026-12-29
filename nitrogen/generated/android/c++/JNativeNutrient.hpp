@@ -63,6 +63,18 @@ namespace margelo::nitro::nitrohealth {
         case NativeNutrient::SODIUMMILLIGRAMS:
           static const auto fieldSODIUMMILLIGRAMS = clazz->getStaticField<JNativeNutrient>("SODIUMMILLIGRAMS");
           return clazz->getStaticFieldValue(fieldSODIUMMILLIGRAMS);
+        case NativeNutrient::SATURATEDFATGRAMS:
+          static const auto fieldSATURATEDFATGRAMS = clazz->getStaticField<JNativeNutrient>("SATURATEDFATGRAMS");
+          return clazz->getStaticFieldValue(fieldSATURATEDFATGRAMS);
+        case NativeNutrient::CHOLESTEROLMILLIGRAMS:
+          static const auto fieldCHOLESTEROLMILLIGRAMS = clazz->getStaticField<JNativeNutrient>("CHOLESTEROLMILLIGRAMS");
+          return clazz->getStaticFieldValue(fieldCHOLESTEROLMILLIGRAMS);
+        case NativeNutrient::POTASSIUMMILLIGRAMS:
+          static const auto fieldPOTASSIUMMILLIGRAMS = clazz->getStaticField<JNativeNutrient>("POTASSIUMMILLIGRAMS");
+          return clazz->getStaticFieldValue(fieldPOTASSIUMMILLIGRAMS);
+        case NativeNutrient::CAFFEINEMILLIGRAMS:
+          static const auto fieldCAFFEINEMILLIGRAMS = clazz->getStaticField<JNativeNutrient>("CAFFEINEMILLIGRAMS");
+          return clazz->getStaticFieldValue(fieldCAFFEINEMILLIGRAMS);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

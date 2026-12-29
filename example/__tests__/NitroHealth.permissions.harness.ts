@@ -105,6 +105,10 @@ describe("NitroHealth permissions (native)", () => {
             { nutrient: "dietaryFiberGrams", status: "granted" },
             { nutrient: "sugarGrams", status: "granted" },
             { nutrient: "sodiumMilligrams", status: "granted" },
+            { nutrient: "saturatedFatGrams", status: "granted" },
+            { nutrient: "cholesterolMilligrams", status: "granted" },
+            { nutrient: "potassiumMilligrams", status: "granted" },
+            { nutrient: "caffeineMilligrams", status: "granted" },
           ]
         : undefined,
     );

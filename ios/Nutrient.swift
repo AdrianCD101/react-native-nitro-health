@@ -7,4 +7,8 @@ enum Nutrient: String, CaseIterable {
     case dietaryFiberGrams
     case sugarGrams
     case sodiumMilligrams
+    case saturatedFatGrams
+    case cholesterolMilligrams
+    case potassiumMilligrams
+    case caffeineMilligrams
 }

@@ -30,4 +30,12 @@ export interface NutritionSample extends IntervalHealthSample {
   sugarGrams?: number;
   /** Sodium in milligrams. */
   sodiumMilligrams?: number;
+  /** Saturated fat in grams. */
+  saturatedFatGrams?: number;
+  /** Cholesterol in milligrams. */
+  cholesterolMilligrams?: number;
+  /** Potassium in milligrams. */
+  potassiumMilligrams?: number;
+  /** Caffeine in milligrams. */
+  caffeineMilligrams?: number;
 }

@@ -636,7 +636,7 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
       nutrient: "sugarGrams",
       status: "not-determined",
     });
-    expect(statuses[0]?.nutrients).toHaveLength(7);
+    expect(statuses[0]?.nutrients).toHaveLength(11);
     expect(statuses.slice(1).map(({ nutrients }) => nutrients)).toEqual([undefined, undefined]);
     await expect(NitroHealthIOS.requestAuthorization(permissions)).resolves.toEqual({
       status: "completed",

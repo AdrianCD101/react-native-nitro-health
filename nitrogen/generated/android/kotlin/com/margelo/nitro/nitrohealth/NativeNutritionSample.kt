@@ -53,7 +53,19 @@ data class NativeNutritionSample(
   val sugarGrams: Double?,
   @DoNotStrip
   @Keep
-  val sodiumMilligrams: Double?
+  val sodiumMilligrams: Double?,
+  @DoNotStrip
+  @Keep
+  val saturatedFatGrams: Double?,
+  @DoNotStrip
+  @Keep
+  val cholesterolMilligrams: Double?,
+  @DoNotStrip
+  @Keep
+  val potassiumMilligrams: Double?,
+  @DoNotStrip
+  @Keep
+  val caffeineMilligrams: Double?
 ) {
   /* primary constructor */
 
@@ -72,6 +84,10 @@ data class NativeNutritionSample(
       && Objects.deepEquals(this.dietaryFiberGrams, other.dietaryFiberGrams)
       && Objects.deepEquals(this.sugarGrams, other.sugarGrams)
       && Objects.deepEquals(this.sodiumMilligrams, other.sodiumMilligrams)
+      && Objects.deepEquals(this.saturatedFatGrams, other.saturatedFatGrams)
+      && Objects.deepEquals(this.cholesterolMilligrams, other.cholesterolMilligrams)
+      && Objects.deepEquals(this.potassiumMilligrams, other.potassiumMilligrams)
+      && Objects.deepEquals(this.caffeineMilligrams, other.caffeineMilligrams)
   }
 
   override fun hashCode(): Int {
@@ -87,7 +103,11 @@ data class NativeNutritionSample(
       totalFatGrams,
       dietaryFiberGrams,
       sugarGrams,
-      sodiumMilligrams
+      sodiumMilligrams,
+      saturatedFatGrams,
+      cholesterolMilligrams,
+      potassiumMilligrams,
+      caffeineMilligrams
     ).contentDeepHashCode()
   }
 
@@ -99,8 +119,8 @@ data class NativeNutritionSample(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(sampleMetadata: NativeHealthSampleMetadata, startTimeMs: Double, endTimeMs: Double, foodName: String?, mealType: NativeNutritionMealType?, energyKilocalories: Double?, proteinGrams: Double?, totalCarbohydrateGrams: Double?, totalFatGrams: Double?, dietaryFiberGrams: Double?, sugarGrams: Double?, sodiumMilligrams: Double?): NativeNutritionSample {
-      return NativeNutritionSample(sampleMetadata, startTimeMs, endTimeMs, foodName, mealType, energyKilocalories, proteinGrams, totalCarbohydrateGrams, totalFatGrams, dietaryFiberGrams, sugarGrams, sodiumMilligrams)
+    private fun fromCpp(sampleMetadata: NativeHealthSampleMetadata, startTimeMs: Double, endTimeMs: Double, foodName: String?, mealType: NativeNutritionMealType?, energyKilocalories: Double?, proteinGrams: Double?, totalCarbohydrateGrams: Double?, totalFatGrams: Double?, dietaryFiberGrams: Double?, sugarGrams: Double?, sodiumMilligrams: Double?, saturatedFatGrams: Double?, cholesterolMilligrams: Double?, potassiumMilligrams: Double?, caffeineMilligrams: Double?): NativeNutritionSample {
+      return NativeNutritionSample(sampleMetadata, startTimeMs, endTimeMs, foodName, mealType, energyKilocalories, proteinGrams, totalCarbohydrateGrams, totalFatGrams, dietaryFiberGrams, sugarGrams, sodiumMilligrams, saturatedFatGrams, cholesterolMilligrams, potassiumMilligrams, caffeineMilligrams)
     }
   }
 }

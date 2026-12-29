@@ -76,10 +76,39 @@ enum NutritionNutrients {
         syncIdentifierSuffix: "#sodiumMilligrams",
         inputValue: \.sodiumMilligrams
     )
+    static let saturatedFat = NutritionNutrientDescriptor(
+        nutrient: .saturatedFatGrams,
+        identifier: .dietaryFatSaturated,
+        unit: .gram(),
+        syncIdentifierSuffix: "#saturatedFatGrams",
+        inputValue: \.saturatedFatGrams
+    )
+    static let cholesterol = NutritionNutrientDescriptor(
+        nutrient: .cholesterolMilligrams,
+        identifier: .dietaryCholesterol,
+        unit: .gramUnit(with: .milli),
+        syncIdentifierSuffix: "#cholesterolMilligrams",
+        inputValue: \.cholesterolMilligrams
+    )
+    static let potassium = NutritionNutrientDescriptor(
+        nutrient: .potassiumMilligrams,
+        identifier: .dietaryPotassium,
+        unit: .gramUnit(with: .milli),
+        syncIdentifierSuffix: "#potassiumMilligrams",
+        inputValue: \.potassiumMilligrams
+    )
+    static let caffeine = NutritionNutrientDescriptor(
+        nutrient: .caffeineMilligrams,
+        identifier: .dietaryCaffeine,
+        unit: .gramUnit(with: .milli),
+        syncIdentifierSuffix: "#caffeineMilligrams",
+        inputValue: \.caffeineMilligrams
+    )
 
     // dietaryWater is deliberately absent: hydration owns water on both platforms.
     static let all: [NutritionNutrientDescriptor] = [
         energy, protein, totalCarbohydrate, totalFat, dietaryFiber, sugar, sodium,
+        saturatedFat, cholesterol, potassium, caffeine,
     ]
 }
 

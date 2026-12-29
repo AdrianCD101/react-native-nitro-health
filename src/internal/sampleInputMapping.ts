@@ -48,6 +48,7 @@ import type { NativeSleepSessionStageInput } from "../NativeSleepSessionStageInp
 import type { NativeStepSampleInput } from "../NativeStepSampleInput";
 import type { NativeVo2MaxSampleInput } from "../NativeVo2MaxSampleInput";
 import type { NativeWorkoutSampleInput } from "../NativeWorkoutSampleInput";
+import type { Nutrient } from "../Nutrient";
 import type { NutritionMealType } from "../NutritionMealType";
 import type { NutritionSampleInput } from "../NutritionSampleInput";
 import type { OxygenSaturationSampleInput } from "../OxygenSaturationSampleInput";
@@ -61,6 +62,7 @@ import type { Vo2MaxSampleInput } from "../Vo2MaxSampleInput";
 import type { WorkoutSampleInput } from "../WorkoutSampleInput";
 import type { WritableWorkoutActivityType } from "../WritableWorkoutActivityType";
 import { renamedMessage, toNativeName } from "./nativeNames";
+import { NUTRIENT_FIELDS } from "./nutrientFields";
 import { makeNativeWriteMetadata } from "./sampleMetadataMapping";
 import {
   assertSampleBetween,
@@ -771,20 +773,10 @@ export function makeNativeHydrationSampleInput(
   };
 }
 
-const NUTRITION_NUTRIENT_FIELDS = [
-  "energyKilocalories",
-  "proteinGrams",
-  "totalCarbohydrateGrams",
-  "totalFatGrams",
-  "dietaryFiberGrams",
-  "sugarGrams",
-  "sodiumMilligrams",
-] as const;
-
 function makeNativeNutritionNutrient(
   value: number | undefined,
   index: number,
-  name: (typeof NUTRITION_NUTRIENT_FIELDS)[number],
+  name: Nutrient,
 ): number | undefined {
   if (value === undefined) {
     return undefined;
@@ -801,7 +793,7 @@ export function makeNativeNutritionSampleInput(
 ): NativeNutritionSampleInput {
   const { startTimeMs, endTimeMs } = makeSampleInterval(sample, index);
 
-  if (NUTRITION_NUTRIENT_FIELDS.every((field) => sample[field] === undefined)) {
+  if (NUTRIENT_FIELDS.every((field) => sample[field] === undefined)) {
     throw new HealthError(
       "invalid-argument",
       `samples[${index}]: at least one nutrient value is required`,
@@ -838,7 +830,7 @@ export function makeNativeNutritionSampleInput(
     native.mealType = sample.mealType;
   }
 
-  for (const field of NUTRITION_NUTRIENT_FIELDS) {
+  for (const field of NUTRIENT_FIELDS) {
     const value = makeNativeNutritionNutrient(sample[field], index, field);
 
     if (value !== undefined) {

@@ -43,7 +43,11 @@ extension HKCorrelation {
             totalFatGrams: try summedValue(NutritionNutrients.totalFat),
             dietaryFiberGrams: try summedValue(NutritionNutrients.dietaryFiber),
             sugarGrams: try summedValue(NutritionNutrients.sugar),
-            sodiumMilligrams: try summedValue(NutritionNutrients.sodium)
+            sodiumMilligrams: try summedValue(NutritionNutrients.sodium),
+            saturatedFatGrams: try summedValue(NutritionNutrients.saturatedFat),
+            cholesterolMilligrams: try summedValue(NutritionNutrients.cholesterol),
+            potassiumMilligrams: try summedValue(NutritionNutrients.potassium),
+            caffeineMilligrams: try summedValue(NutritionNutrients.caffeine)
         )
     }
 }

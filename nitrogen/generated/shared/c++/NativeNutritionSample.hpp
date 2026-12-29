@@ -57,10 +57,14 @@ namespace margelo::nitro::nitrohealth {
     std::optional<double> dietaryFiberGrams     SWIFT_PRIVATE;
     std::optional<double> sugarGrams     SWIFT_PRIVATE;
     std::optional<double> sodiumMilligrams     SWIFT_PRIVATE;
+    std::optional<double> saturatedFatGrams     SWIFT_PRIVATE;
+    std::optional<double> cholesterolMilligrams     SWIFT_PRIVATE;
+    std::optional<double> potassiumMilligrams     SWIFT_PRIVATE;
+    std::optional<double> caffeineMilligrams     SWIFT_PRIVATE;
 
   public:
     NativeNutritionSample() = default;
-    explicit NativeNutritionSample(NativeHealthSampleMetadata sampleMetadata, double startTimeMs, double endTimeMs, std::optional<std::string> foodName, std::optional<NativeNutritionMealType> mealType, std::optional<double> energyKilocalories, std::optional<double> proteinGrams, std::optional<double> totalCarbohydrateGrams, std::optional<double> totalFatGrams, std::optional<double> dietaryFiberGrams, std::optional<double> sugarGrams, std::optional<double> sodiumMilligrams): sampleMetadata(sampleMetadata), startTimeMs(startTimeMs), endTimeMs(endTimeMs), foodName(foodName), mealType(mealType), energyKilocalories(energyKilocalories), proteinGrams(proteinGrams), totalCarbohydrateGrams(totalCarbohydrateGrams), totalFatGrams(totalFatGrams), dietaryFiberGrams(dietaryFiberGrams), sugarGrams(sugarGrams), sodiumMilligrams(sodiumMilligrams) {}
+    explicit NativeNutritionSample(NativeHealthSampleMetadata sampleMetadata, double startTimeMs, double endTimeMs, std::optional<std::string> foodName, std::optional<NativeNutritionMealType> mealType, std::optional<double> energyKilocalories, std::optional<double> proteinGrams, std::optional<double> totalCarbohydrateGrams, std::optional<double> totalFatGrams, std::optional<double> dietaryFiberGrams, std::optional<double> sugarGrams, std::optional<double> sodiumMilligrams, std::optional<double> saturatedFatGrams, std::optional<double> cholesterolMilligrams, std::optional<double> potassiumMilligrams, std::optional<double> caffeineMilligrams): sampleMetadata(sampleMetadata), startTimeMs(startTimeMs), endTimeMs(endTimeMs), foodName(foodName), mealType(mealType), energyKilocalories(energyKilocalories), proteinGrams(proteinGrams), totalCarbohydrateGrams(totalCarbohydrateGrams), totalFatGrams(totalFatGrams), dietaryFiberGrams(dietaryFiberGrams), sugarGrams(sugarGrams), sodiumMilligrams(sodiumMilligrams), saturatedFatGrams(saturatedFatGrams), cholesterolMilligrams(cholesterolMilligrams), potassiumMilligrams(potassiumMilligrams), caffeineMilligrams(caffeineMilligrams) {}
 
   public:
     friend bool operator==(const NativeNutritionSample& lhs, const NativeNutritionSample& rhs) = default;
@@ -87,7 +91,11 @@ namespace margelo::nitro {
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "totalFatGrams"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "dietaryFiberGrams"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sugarGrams"))),
-        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sodiumMilligrams")))
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sodiumMilligrams"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "saturatedFatGrams"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "cholesterolMilligrams"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "potassiumMilligrams"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "caffeineMilligrams")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrohealth::NativeNutritionSample& arg) {
@@ -104,6 +112,10 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "dietaryFiberGrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.dietaryFiberGrams));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "sugarGrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.sugarGrams));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "sodiumMilligrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.sodiumMilligrams));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "saturatedFatGrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.saturatedFatGrams));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "cholesterolMilligrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.cholesterolMilligrams));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "potassiumMilligrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.potassiumMilligrams));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "caffeineMilligrams"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.caffeineMilligrams));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -126,6 +138,10 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "dietaryFiberGrams")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sugarGrams")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sodiumMilligrams")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "saturatedFatGrams")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "cholesterolMilligrams")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "potassiumMilligrams")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "caffeineMilligrams")))) return false;
       return true;
     }
   };

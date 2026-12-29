@@ -43,7 +43,7 @@ func makeBloodPressureQuantityTypes() throws -> (systolic: HKQuantityType, diast
 // correlation-backed data types observe their member quantity types instead. Every blood
 // pressure correlation contains a systolic member sample, so that single type is a
 // faithful change trigger; no single nutrient is guaranteed present in a food
-// correlation, so nutrition observes all seven member types. Deterministic order
+// correlation, so nutrition observes every member type. Deterministic order
 // matters: partial-failure rollback walks the array in reverse.
 func makeBackgroundDeliverySampleTypes(dataType: String) throws -> [HKSampleType] {
     if dataType == "bloodPressure" {

@@ -127,6 +127,10 @@ const STATISTICS_METRICS_BY_DATA_TYPE = {
   "nutrition-dietary-fiber": ["sum"],
   "nutrition-sugar": ["sum"],
   "nutrition-sodium": ["sum"],
+  "nutrition-saturated-fat": ["sum"],
+  "nutrition-cholesterol": ["sum"],
+  "nutrition-potassium": ["sum"],
+  "nutrition-caffeine": ["sum"],
 } satisfies { [T in HealthStatisticsDataType]: ReadonlyArray<StatisticsMetricFor<T>> };
 
 // Keyed by string, because untyped callers can pass a data type that has no statistics.

@@ -111,6 +111,34 @@ func makeHealthDataTypeDescriptor(dataType: String) throws -> HealthDataTypeDesc
             label: "nutrition sodium",
             isCumulative: true
         )
+    case "nutritionSaturatedFat":
+        return HealthDataTypeDescriptor(
+            identifier: .dietaryFatSaturated,
+            unit: HKUnit.gram(),
+            label: "nutrition saturated fat",
+            isCumulative: true
+        )
+    case "nutritionCholesterol":
+        return HealthDataTypeDescriptor(
+            identifier: .dietaryCholesterol,
+            unit: HKUnit.gramUnit(with: .milli),
+            label: "nutrition cholesterol",
+            isCumulative: true
+        )
+    case "nutritionPotassium":
+        return HealthDataTypeDescriptor(
+            identifier: .dietaryPotassium,
+            unit: HKUnit.gramUnit(with: .milli),
+            label: "nutrition potassium",
+            isCumulative: true
+        )
+    case "nutritionCaffeine":
+        return HealthDataTypeDescriptor(
+            identifier: .dietaryCaffeine,
+            unit: HKUnit.gramUnit(with: .milli),
+            label: "nutrition caffeine",
+            isCumulative: true
+        )
     case "floorsClimbed":
         return HealthDataTypeDescriptor(
             identifier: .flightsClimbed,

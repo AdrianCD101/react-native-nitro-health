@@ -118,7 +118,11 @@ class StatisticsBucketUtilsTest {
             "nutritionTotalFat" to NutritionRecord.TOTAL_FAT_TOTAL,
             "nutritionDietaryFiber" to NutritionRecord.DIETARY_FIBER_TOTAL,
             "nutritionSugar" to NutritionRecord.SUGAR_TOTAL,
-            "nutritionSodium" to NutritionRecord.SODIUM_TOTAL
+            "nutritionSodium" to NutritionRecord.SODIUM_TOTAL,
+            "nutritionSaturatedFat" to NutritionRecord.SATURATED_FAT_TOTAL,
+            "nutritionCholesterol" to NutritionRecord.CHOLESTEROL_TOTAL,
+            "nutritionPotassium" to NutritionRecord.POTASSIUM_TOTAL,
+            "nutritionCaffeine" to NutritionRecord.CAFFEINE_TOTAL
         )
 
         expected.forEach { (dataType, metric) ->

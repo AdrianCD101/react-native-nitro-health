@@ -36,6 +36,10 @@ namespace margelo::nitro::nitrohealth {
     DIETARYFIBERGRAMS      SWIFT_NAME(dietaryfibergrams) = 4,
     SUGARGRAMS      SWIFT_NAME(sugargrams) = 5,
     SODIUMMILLIGRAMS      SWIFT_NAME(sodiummilligrams) = 6,
+    SATURATEDFATGRAMS      SWIFT_NAME(saturatedfatgrams) = 7,
+    CHOLESTEROLMILLIGRAMS      SWIFT_NAME(cholesterolmilligrams) = 8,
+    POTASSIUMMILLIGRAMS      SWIFT_NAME(potassiummilligrams) = 9,
+    CAFFEINEMILLIGRAMS      SWIFT_NAME(caffeinemilligrams) = 10,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitrohealth
@@ -55,6 +59,10 @@ namespace margelo::nitro {
         case hashString("dietaryFiberGrams"): return margelo::nitro::nitrohealth::NativeNutrient::DIETARYFIBERGRAMS;
         case hashString("sugarGrams"): return margelo::nitro::nitrohealth::NativeNutrient::SUGARGRAMS;
         case hashString("sodiumMilligrams"): return margelo::nitro::nitrohealth::NativeNutrient::SODIUMMILLIGRAMS;
+        case hashString("saturatedFatGrams"): return margelo::nitro::nitrohealth::NativeNutrient::SATURATEDFATGRAMS;
+        case hashString("cholesterolMilligrams"): return margelo::nitro::nitrohealth::NativeNutrient::CHOLESTEROLMILLIGRAMS;
+        case hashString("potassiumMilligrams"): return margelo::nitro::nitrohealth::NativeNutrient::POTASSIUMMILLIGRAMS;
+        case hashString("caffeineMilligrams"): return margelo::nitro::nitrohealth::NativeNutrient::CAFFEINEMILLIGRAMS;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum NativeNutrient - invalid value!");
       }
@@ -68,6 +76,10 @@ namespace margelo::nitro {
         case margelo::nitro::nitrohealth::NativeNutrient::DIETARYFIBERGRAMS: return JSIConverter<std::string>::toJSI(runtime, "dietaryFiberGrams");
         case margelo::nitro::nitrohealth::NativeNutrient::SUGARGRAMS: return JSIConverter<std::string>::toJSI(runtime, "sugarGrams");
         case margelo::nitro::nitrohealth::NativeNutrient::SODIUMMILLIGRAMS: return JSIConverter<std::string>::toJSI(runtime, "sodiumMilligrams");
+        case margelo::nitro::nitrohealth::NativeNutrient::SATURATEDFATGRAMS: return JSIConverter<std::string>::toJSI(runtime, "saturatedFatGrams");
+        case margelo::nitro::nitrohealth::NativeNutrient::CHOLESTEROLMILLIGRAMS: return JSIConverter<std::string>::toJSI(runtime, "cholesterolMilligrams");
+        case margelo::nitro::nitrohealth::NativeNutrient::POTASSIUMMILLIGRAMS: return JSIConverter<std::string>::toJSI(runtime, "potassiumMilligrams");
+        case margelo::nitro::nitrohealth::NativeNutrient::CAFFEINEMILLIGRAMS: return JSIConverter<std::string>::toJSI(runtime, "caffeineMilligrams");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert NativeNutrient to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -86,6 +98,10 @@ namespace margelo::nitro {
         case hashString("dietaryFiberGrams"):
         case hashString("sugarGrams"):
         case hashString("sodiumMilligrams"):
+        case hashString("saturatedFatGrams"):
+        case hashString("cholesterolMilligrams"):
+        case hashString("potassiumMilligrams"):
+        case hashString("caffeineMilligrams"):
           return true;
         default:
           return false;

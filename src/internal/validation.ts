@@ -49,6 +49,10 @@ const NUTRITION_STATISTICS_DATA_TYPES = new Set<string>([
   "nutrition-dietary-fiber",
   "nutrition-sugar",
   "nutrition-sodium",
+  "nutrition-saturated-fat",
+  "nutrition-cholesterol",
+  "nutrition-potassium",
+  "nutrition-caffeine",
 ] satisfies Array<NutritionStatisticsDataType>);
 
 interface HealthPermissionCandidate {

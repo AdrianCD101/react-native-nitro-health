@@ -169,6 +169,10 @@ const nutrients = [
   "dietaryFiberGrams",
   "sugarGrams",
   "sodiumMilligrams",
+  "saturatedFatGrams",
+  "cholesterolMilligrams",
+  "potassiumMilligrams",
+  "caffeineMilligrams",
 ];
 
 const healthKitPermissionState = {
@@ -384,6 +388,10 @@ const statisticsMetricsByDataType = {
   "nutrition-dietary-fiber": ["sum"],
   "nutrition-sugar": ["sum"],
   "nutrition-sodium": ["sum"],
+  "nutrition-saturated-fat": ["sum"],
+  "nutrition-cholesterol": ["sum"],
+  "nutrition-potassium": ["sum"],
+  "nutrition-caffeine": ["sum"],
 };
 
 const statisticsMetrics = new Set(Object.values(statisticsMetricsByDataType).flat());
@@ -499,6 +507,10 @@ const statisticsValueFields = {
   "nutrition-dietary-fiber": "dietaryFiberGrams",
   "nutrition-sugar": "sugarGrams",
   "nutrition-sodium": "sodiumMilligrams",
+  "nutrition-saturated-fat": "saturatedFatGrams",
+  "nutrition-cholesterol": "cholesterolMilligrams",
+  "nutrition-potassium": "potassiumMilligrams",
+  "nutrition-caffeine": "caffeineMilligrams",
 };
 
 function zonedWallClock(timeMs, timeZone) {

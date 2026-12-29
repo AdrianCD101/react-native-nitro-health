@@ -185,6 +185,10 @@ internal fun toNutritionRecords(
             dietaryFiber = sample.dietaryFiberGrams?.let(Mass::grams),
             sugar = sample.sugarGrams?.let(Mass::grams),
             sodium = sample.sodiumMilligrams?.let(Mass::milligrams),
+            saturatedFat = sample.saturatedFatGrams?.let(Mass::grams),
+            cholesterol = sample.cholesterolMilligrams?.let(Mass::milligrams),
+            potassium = sample.potassiumMilligrams?.let(Mass::milligrams),
+            caffeine = sample.caffeineMilligrams?.let(Mass::milligrams),
             name = sample.foodName,
             mealType = healthConnectNutritionMealType(sample.mealType),
             metadata = makeSampleMetadata(sample.writeMetadata)

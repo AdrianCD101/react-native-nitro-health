@@ -63,7 +63,11 @@ export type NutritionStatisticsDataType =
   | "nutrition-total-fat"
   | "nutrition-dietary-fiber"
   | "nutrition-sugar"
-  | "nutrition-sodium";
+  | "nutrition-sodium"
+  | "nutrition-saturated-fat"
+  | "nutrition-cholesterol"
+  | "nutrition-potassium"
+  | "nutrition-caffeine";
 
 /**
  * Data type accepted by {@linkcode NitroHealth.readStatistics}. Data types without statistics, such
