@@ -19,6 +19,7 @@ import type {
   IOSBodyTemperatureSensorLocation,
 } from "../BodyTemperatureMetadata";
 import type { BodyTemperatureSampleInput } from "../BodyTemperatureSampleInput";
+import type { CyclingCadenceSampleInput } from "../CyclingCadenceSampleInput";
 import type { DistanceSampleInput } from "../DistanceSampleInput";
 import type { FloorsClimbedSampleInput } from "../FloorsClimbedSampleInput";
 import { HealthError } from "../HealthError";
@@ -35,6 +36,7 @@ import type { NativeBloodPressureSampleInput } from "../NativeBloodPressureSampl
 import type { NativeBodyFatSampleInput } from "../NativeBodyFatSampleInput";
 import type { NativeBodyMassSampleInput } from "../NativeBodyMassSampleInput";
 import type { NativeBodyTemperatureSampleInput } from "../NativeBodyTemperatureSampleInput";
+import type { NativeCyclingCadenceSampleInput } from "../NativeCyclingCadenceSampleInput";
 import type { NativeDistanceSampleInput } from "../NativeDistanceSampleInput";
 import type { NativeFloorsClimbedSampleInput } from "../NativeFloorsClimbedSampleInput";
 import type { NativeHeartRateSampleInput } from "../NativeHeartRateSampleInput";
@@ -116,6 +118,10 @@ const MAX_CELSIUS = 45;
 const MIN_BREATHS_PER_MINUTE = 0;
 
 const MAX_BREATHS_PER_MINUTE = 120;
+
+const MIN_REVOLUTIONS_PER_MINUTE = 0;
+
+const MAX_REVOLUTIONS_PER_MINUTE = 10_000;
 
 const MAX_KILOGRAMS = 1000;
 
@@ -999,6 +1005,27 @@ export function makeNativeRespiratoryRateSampleInput(
   return {
     timeMs,
     breathsPerMinute: sample.breathsPerMinute,
+    writeMetadata: makeNativeWriteMetadata(sample, index),
+  };
+}
+
+export function makeNativeCyclingCadenceSampleInput(
+  sample: CyclingCadenceSampleInput,
+  index: number,
+): NativeCyclingCadenceSampleInput {
+  const timeMs = makeSampleInstant(sample, index);
+
+  assertSampleBetween(
+    sample.revolutionsPerMinute,
+    MIN_REVOLUTIONS_PER_MINUTE,
+    MAX_REVOLUTIONS_PER_MINUTE,
+    index,
+    "revolutionsPerMinute",
+  );
+
+  return {
+    timeMs,
+    revolutionsPerMinute: sample.revolutionsPerMinute,
     writeMetadata: makeNativeWriteMetadata(sample, index),
   };
 }

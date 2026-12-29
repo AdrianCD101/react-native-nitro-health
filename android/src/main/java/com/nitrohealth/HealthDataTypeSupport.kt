@@ -13,6 +13,7 @@ import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
@@ -219,6 +220,25 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             recordType = MindfulnessSessionRecord::class,
             permissionLabel = "mindfulness",
             requiredFeature = HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION
+        )
+        // Health Connect covers cadence with the exercise permission, like workouts.
+        "cyclingCadence" -> HealthDataTypeDescriptor(
+            recordType = CyclingPedalingCadenceRecord::class,
+            permissionLabel = "cycling cadence",
+            statisticsMetrics = mapOf(
+                "avg" to StatisticsMetricBinding(
+                    metric = CyclingPedalingCadenceRecord.RPM_AVG,
+                    extract = { result -> result[CyclingPedalingCadenceRecord.RPM_AVG] }
+                ),
+                "min" to StatisticsMetricBinding(
+                    metric = CyclingPedalingCadenceRecord.RPM_MIN,
+                    extract = { result -> result[CyclingPedalingCadenceRecord.RPM_MIN] }
+                ),
+                "max" to StatisticsMetricBinding(
+                    metric = CyclingPedalingCadenceRecord.RPM_MAX,
+                    extract = { result -> result[CyclingPedalingCadenceRecord.RPM_MAX] }
+                )
+            )
         )
         "bodyMass" -> HealthDataTypeDescriptor(
             recordType = WeightRecord::class,

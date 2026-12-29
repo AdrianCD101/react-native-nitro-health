@@ -5,6 +5,7 @@ import type { BloodPressureSample } from "./BloodPressureSample";
 import type { BodyFatSample } from "./BodyFatSample";
 import type { BodyMassSample } from "./BodyMassSample";
 import type { BodyTemperatureSample } from "./BodyTemperatureSample";
+import type { CyclingCadenceSample } from "./CyclingCadenceSample";
 import type { DistanceSample } from "./DistanceSample";
 import type { FloorsClimbedSample } from "./FloorsClimbedSample";
 import type { HeartRateSample } from "./HeartRateSample";
@@ -70,4 +71,6 @@ export interface HealthSampleByDataType {
   nutrition: NutritionSample;
   /** Mindfulness sessions. */
   mindfulness: MindfulnessSample;
+  /** Cycling cadence readings. */
+  "cycling-cadence": CyclingCadenceSample;
 }

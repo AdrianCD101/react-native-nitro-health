@@ -135,6 +135,8 @@ namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSample; }
 // Forward declaration of `NativeMindfulnessSessionType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeMindfulnessSessionType; }
+// Forward declaration of `NativeCyclingCadenceSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSample; }
 // Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDay` to properly resolve imports.
@@ -189,6 +191,8 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSamplePage; }
 // Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSamplePage; }
+// Forward declaration of `NativeCyclingCadenceSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSamplePage; }
 // Forward declaration of `NativeActivitySummary` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
 // Forward declaration of `NativeActivityMoveMode` to properly resolve imports.
@@ -279,6 +283,8 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 // Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
+// Forward declaration of `NativeCyclingCadenceSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSampleInput; }
 
 #include "NativeHealthDataOrigin.hpp"
 #include "JNativeHealthDataOrigin.hpp"
@@ -413,6 +419,8 @@ namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 #include "JNativeMindfulnessSample.hpp"
 #include "NativeMindfulnessSessionType.hpp"
 #include "JNativeMindfulnessSessionType.hpp"
+#include "NativeCyclingCadenceSample.hpp"
+#include "JNativeCyclingCadenceSample.hpp"
 #include <functional>
 #include "JFunc_void.hpp"
 #include <NitroModules/JNICallable.hpp>
@@ -470,6 +478,8 @@ namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 #include "JNativeNutritionSamplePage.hpp"
 #include "NativeMindfulnessSamplePage.hpp"
 #include "JNativeMindfulnessSamplePage.hpp"
+#include "NativeCyclingCadenceSamplePage.hpp"
+#include "JNativeCyclingCadenceSamplePage.hpp"
 #include "NativeActivitySummary.hpp"
 #include "JNativeActivitySummary.hpp"
 #include "NativeActivityMoveMode.hpp"
@@ -561,6 +571,8 @@ namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 #include "JNativeNutritionSampleInput.hpp"
 #include "NativeMindfulnessSampleInput.hpp"
 #include "JNativeMindfulnessSampleInput.hpp"
+#include "NativeCyclingCadenceSampleInput.hpp"
+#include "JNativeCyclingCadenceSampleInput.hpp"
 
 namespace margelo::nitro::nitrohealth {
 
@@ -1215,6 +1227,22 @@ namespace margelo::nitro::nitrohealth {
       return __promise;
     }();
   }
+  std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>> JHybridNitroHealthSpec::readCyclingCadence(const NativeHealthDateRangeQuery& query) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeHealthDateRangeQuery> /* query */)>("readCyclingCadence");
+    auto __result = method(_javaPart, JNativeHealthDateRangeQuery::fromCpp(query));
+    return [&]() {
+      auto __promise = Promise<NativeCyclingCadenceSamplePage>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeCyclingCadenceSamplePage>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
   std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> JHybridNitroHealthSpec::readActivitySummaries(const NativeHealthTimeRangeQuery& query) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeHealthTimeRangeQuery> /* query */)>("readActivitySummaries");
     auto __result = method(_javaPart, JNativeHealthTimeRangeQuery::fromCpp(query));
@@ -1764,6 +1792,31 @@ namespace margelo::nitro::nitrohealth {
       for (size_t __i = 0; __i < __size; __i++) {
         const auto& __element = __input[__i];
         auto __elementJni = JNativeMindfulnessSampleInput::fromCpp(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(samples));
+    return [&]() {
+      auto __promise = Promise<NativeHealthWriteResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeHealthWriteResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<NativeHealthWriteResult>> JHybridNitroHealthSpec::saveCyclingCadence(const std::vector<NativeCyclingCadenceSampleInput>& samples) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<JNativeCyclingCadenceSampleInput>> /* samples */)>("saveCyclingCadence");
+    auto __result = method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<JNativeCyclingCadenceSampleInput>> __array = jni::JArrayClass<JNativeCyclingCadenceSampleInput>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = JNativeCyclingCadenceSampleInput::fromCpp(__element);
         __array->setElement(__i, *__elementJni);
       }
       return __array;

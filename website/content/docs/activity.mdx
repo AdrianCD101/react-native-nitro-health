@@ -1,6 +1,6 @@
 ---
 title: "Activity and energy"
-description: "Distance scope, floors, basal and total energy, and the Activity rings on iOS."
+description: "Distance scope, floors, cycling cadence, basal and total energy, and the Activity rings on iOS."
 ---
 
 Steps, active energy and hydration need no explanation beyond the [data types](/docs/data-types)
@@ -22,6 +22,22 @@ Don't merge distance totals from the two platforms without taking it into accoun
 
 `floors-climbed` is "flights climbed" on iOS and "floors climbed" on Android, passed through
 unchanged. A flight and a floor aren't guaranteed to be the same height.
+
+## Cycling cadence
+
+`cycling-cadence` is how fast the pedals turn, in revolutions per minute:
+
+```ts
+await NitroHealth.saveCyclingCadence([{ date: new Date(), revolutionsPerMinute: 88 }]);
+
+const { samples } = await NitroHealth.readCyclingCadence({ startDate, endDate });
+```
+
+- **On Android it shares its permission with `workout`.** Asking for one asks for the other, and the
+  user sees both as exercise.
+- **On iOS it needs iOS 17.** On iOS 16 its permission is `unsupported`,
+  `requestAuthorization()` leaves it out of the sheet, and every other call for it rejects with
+  `unsupported`.
 
 ## Basal and total energy
 

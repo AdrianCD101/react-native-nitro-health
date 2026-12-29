@@ -4,7 +4,7 @@
 //
 //  Instantaneous-quantity reads/writes (bloodGlucose, bodyTemperature, respiratoryRate,
 //  bodyFat, leanBodyMass, basalBodyTemperature, restingHeartRate, heartRateVariability,
-//  oxygenSaturation, height; readBodyMass in HybridNitroHealth.swift shares the read helper).
+//  oxygenSaturation, height, cyclingCadence; readBodyMass in HybridNitroHealth.swift shares the read helper).
 //  This file is HealthKit-only, so it must NOT be added to Package.swift's pure-Foundation SPM
 //  test target; the podspec globs ios/**/*.swift and picks it up automatically. Kept separate
 //  from HybridNitroHealth.swift to stay under that file's line budget.
@@ -130,6 +130,20 @@ extension HybridNitroHealth {
         }
     }
 
+    func readCyclingCadence(query: NativeHealthDateRangeQuery) throws -> Promise<NativeCyclingCadenceSamplePage> {
+        if !HKHealthStore.isHealthDataAvailable() {
+            throw NitroHealthError(code: .unavailable, message: "Health data is not available")
+        }
+
+        return Promise<NativeCyclingCadenceSamplePage>.async {
+            let page = try await self.readInstantQuantitySamplePage(dataType: "cyclingCadence", query: query) { quantitySample in
+                quantitySample.nativeCyclingCadenceSample
+            }
+
+            return NativeCyclingCadenceSamplePage(samples: page.samples, nextCursor: page.nextCursor)
+        }
+    }
+
     // HealthKit stores body fat as a fraction (0-1 via HKUnit.percent()); the JS surface uses
     // percentage (0-100), so convert here (inverse of the /100 in makeBodyFatQuantitySamples).
     func readBodyFat(query: NativeHealthDateRangeQuery) throws -> Promise<NativeBodyFatSamplePage> {
@@ -223,6 +237,12 @@ extension HybridNitroHealth {
     func saveRespiratoryRate(samples: [NativeRespiratoryRateSampleInput]) throws -> Promise<NativeHealthWriteResult> {
         return try saveQuantitySamples(dataType: "respiratoryRate", label: "respiratory rate") { quantityType in
             try makeRespiratoryRateQuantitySamples(samples: samples, quantityType: quantityType)
+        }
+    }
+
+    func saveCyclingCadence(samples: [NativeCyclingCadenceSampleInput]) throws -> Promise<NativeHealthWriteResult> {
+        return try saveQuantitySamples(dataType: "cyclingCadence", label: "cycling cadence") { quantityType in
+            try makeCyclingCadenceQuantitySamples(samples: samples, quantityType: quantityType)
         }
     }
 

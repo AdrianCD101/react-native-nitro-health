@@ -5,6 +5,7 @@ import type { NativeBloodPressureSample } from "./NativeBloodPressureSample";
 import type { NativeBodyFatSample } from "./NativeBodyFatSample";
 import type { NativeBodyMassSample } from "./NativeBodyMassSample";
 import type { NativeBodyTemperatureSample } from "./NativeBodyTemperatureSample";
+import type { NativeCyclingCadenceSample } from "./NativeCyclingCadenceSample";
 import type { NativeDistanceSample } from "./NativeDistanceSample";
 import type { NativeFloorsClimbedSample } from "./NativeFloorsClimbedSample";
 import type { NativeHeartRateSample } from "./NativeHeartRateSample";
@@ -74,6 +75,8 @@ export interface NativeHealthChange {
   nutritionSamples?: Array<NativeNutritionSample>;
   /** Mindfulness sessions for a `mindfulness` upsert. */
   mindfulnessSamples?: Array<NativeMindfulnessSample>;
+  /** Cycling cadence samples for a `cyclingCadence` upsert. */
+  cyclingCadenceSamples?: Array<NativeCyclingCadenceSample>;
   /** Prevents generated C++ equality until Nitro issue #1376 is resolved. */
   dummyNonEquatable?: () => void;
 }

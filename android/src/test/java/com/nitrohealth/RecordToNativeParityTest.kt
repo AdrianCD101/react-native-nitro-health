@@ -11,6 +11,7 @@ import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureMeasurementLocation
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
@@ -47,6 +48,7 @@ import com.margelo.nitro.nitrohealth.NativeBloodPressureSample
 import com.margelo.nitro.nitrohealth.NativeBodyFatSample
 import com.margelo.nitro.nitrohealth.NativeBodyMassSample
 import com.margelo.nitro.nitrohealth.NativeBodyTemperatureSample
+import com.margelo.nitro.nitrohealth.NativeCyclingCadenceSample
 import com.margelo.nitro.nitrohealth.NativeDistanceSample
 import com.margelo.nitro.nitrohealth.NativeFloorsClimbedSample
 import com.margelo.nitro.nitrohealth.NativeHealthChange
@@ -121,7 +123,7 @@ class RecordToNativeParityTest {
                 )
 
                 when (record) {
-                    is HeartRateRecord -> {
+                    is HeartRateRecord, is CyclingPedalingCadenceRecord -> {
                         assertEquals(
                             NativeHealthSampleIdentityKind.RECORDCHILD,
                             sampleMetadata.identityKind
@@ -176,7 +178,8 @@ class RecordToNativeParityTest {
             change.bodyMassSamples,
             change.workoutSamples,
             change.nutritionSamples,
-            change.mindfulnessSamples
+            change.mindfulnessSamples,
+            change.cyclingCadenceSamples
         ).count { it != null }
     }
 
@@ -350,6 +353,14 @@ class RecordToNativeParityTest {
                 endZoneOffset = null,
                 metadata = metadata,
                 mindfulnessSessionType = MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_BREATHING
+            ),
+            "cyclingCadence" to CyclingPedalingCadenceRecord(
+                startTime = start,
+                startZoneOffset = null,
+                endTime = end,
+                endZoneOffset = null,
+                samples = listOf(CyclingPedalingCadenceRecord.Sample(start, 85.0)),
+                metadata = metadata
             )
         )
     }
@@ -379,6 +390,7 @@ class RecordToNativeParityTest {
             is ExerciseSessionRecord -> listOf(makeNativeWorkoutSample(record, workoutTotals))
             is NutritionRecord -> listOf(makeNativeNutritionSample(record))
             is MindfulnessSessionRecord -> listOf(makeNativeMindfulnessSample(record))
+            is CyclingPedalingCadenceRecord -> makeNativeCyclingCadenceSamples(record).toList()
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -408,6 +420,7 @@ class RecordToNativeParityTest {
             is ExerciseSessionRecord -> change.workoutSamples!!.toList()
             is NutritionRecord -> change.nutritionSamples!!.toList()
             is MindfulnessSessionRecord -> change.mindfulnessSamples!!.toList()
+            is CyclingPedalingCadenceRecord -> change.cyclingCadenceSamples!!.toList()
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -437,6 +450,7 @@ class RecordToNativeParityTest {
             is NativeWorkoutSample -> sample.sampleMetadata
             is NativeNutritionSample -> sample.sampleMetadata
             is NativeMindfulnessSample -> sample.sampleMetadata
+            is NativeCyclingCadenceSample -> sample.sampleMetadata
             else -> error("Unsupported test sample ${sample.javaClass.name}")
         }
     }

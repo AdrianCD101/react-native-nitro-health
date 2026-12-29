@@ -12,6 +12,7 @@ import type { NativeBloodPressureSample } from "../../src/NativeBloodPressureSam
 import type { NativeBodyFatSample } from "../../src/NativeBodyFatSample";
 import type { NativeBodyMassSample } from "../../src/NativeBodyMassSample";
 import type { NativeBodyTemperatureSample } from "../../src/NativeBodyTemperatureSample";
+import type { NativeCyclingCadenceSample } from "../../src/NativeCyclingCadenceSample";
 import type { NativeDistanceSample } from "../../src/NativeDistanceSample";
 import type { NativeFloorsClimbedSample } from "../../src/NativeFloorsClimbedSample";
 import type { NativeHealthChange } from "../../src/NativeHealthChange";
@@ -65,6 +66,7 @@ interface NativeSampleByDataType extends Record<HealthDataType, unknown> {
   workout: NativeWorkoutSample;
   nutrition: NativeNutritionSample;
   mindfulness: NativeMindfulnessSample;
+  "cycling-cadence": NativeCyclingCadenceSample;
 }
 
 type NativeChangeSampleField = {
@@ -169,6 +171,7 @@ const nativeSamples = {
     proteinGrams: 42,
   },
   mindfulness: { ...sampleMetadata, startTimeMs, endTimeMs, androidSessionType: "breathing" },
+  "cycling-cadence": { ...sampleMetadata, timeMs: startTimeMs, revolutionsPerMinute: 85.5 },
   workout: {
     ...sampleMetadata,
     startTimeMs,
@@ -395,6 +398,16 @@ const readMatrix = {
     },
     change: nativeUpsert("mindfulnessSamples", [nativeSamples.mindfulness]),
   },
+  "cycling-cadence": {
+    async read() {
+      mockNitroHealth.readCyclingCadence.mockResolvedValue({
+        samples: [nativeSamples["cycling-cadence"]],
+      });
+
+      return (await NitroHealth.readCyclingCadence(query)).samples[0];
+    },
+    change: nativeUpsert("cyclingCadenceSamples", [nativeSamples["cycling-cadence"]]),
+  },
 } satisfies ReadMatrix;
 
 const sync = { id: "metadata-sync-id", version: 4 } as const;
@@ -572,6 +585,13 @@ const writeMatrix = {
   mindfulness: {
     save: () => NitroHealth.saveMindfulness([{ ...publicWriteMetadata, startDate, endDate }]),
     nativeMetadata: () => mockNitroHealth.saveMindfulness.mock.calls[0]?.[0][0]?.writeMetadata,
+  },
+  "cycling-cadence": {
+    save: () =>
+      NitroHealth.saveCyclingCadence([
+        { ...publicWriteMetadata, date: startDate, revolutionsPerMinute: 85.5 },
+      ]),
+    nativeMetadata: () => mockNitroHealth.saveCyclingCadence.mock.calls[0]?.[0][0]?.writeMetadata,
   },
 } satisfies WriteMatrix;
 

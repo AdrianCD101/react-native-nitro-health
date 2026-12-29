@@ -14,6 +14,7 @@ import {
   makeBodyFatSample,
   makeBodyMassSample,
   makeBodyTemperatureSample,
+  makeCyclingCadenceSample,
   makeDistanceSample,
   makeFloorsClimbedSample,
   makeHeartRateSample,
@@ -56,6 +57,7 @@ const CHANGE_SAMPLE_FIELDS = [
   "workoutSamples",
   "nutritionSamples",
   "mindfulnessSamples",
+  "cyclingCadenceSamples",
 ] as const;
 
 function assertNativeChangeIdentity(change: NativeHealthChange): void {
@@ -230,6 +232,12 @@ function makeUpsertSamples(
         throw new HealthError("internal", "Native 'mindfulness' upsert is missing samples");
       }
       samples = change.mindfulnessSamples.map(makeMindfulnessSample);
+      break;
+    case "cycling-cadence":
+      if (change.cyclingCadenceSamples === undefined) {
+        throw new HealthError("internal", "Native 'cycling-cadence' upsert is missing samples");
+      }
+      samples = change.cyclingCadenceSamples.map(makeCyclingCadenceSample);
       break;
   }
 

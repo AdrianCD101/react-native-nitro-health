@@ -80,6 +80,12 @@ namespace margelo::nitro::nitrohealth { struct NativeBodyTemperatureSampleInput;
 namespace margelo::nitro::nitrohealth { struct NativeBodyTemperatureSamplePage; }
 // Forward declaration of `NativeBodyTemperatureSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeBodyTemperatureSample; }
+// Forward declaration of `NativeCyclingCadenceSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSampleInput; }
+// Forward declaration of `NativeCyclingCadenceSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSamplePage; }
+// Forward declaration of `NativeCyclingCadenceSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSample; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeDeletedCountStatus; }
 // Forward declaration of `NativeDistanceSampleInput` to properly resolve imports.
@@ -320,6 +326,9 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeBodyTemperatureSample.hpp"
 #include "NativeBodyTemperatureSampleInput.hpp"
 #include "NativeBodyTemperatureSamplePage.hpp"
+#include "NativeCyclingCadenceSample.hpp"
+#include "NativeCyclingCadenceSampleInput.hpp"
+#include "NativeCyclingCadenceSamplePage.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include "NativeDistanceSample.hpp"
 #include "NativeDistanceSampleInput.hpp"

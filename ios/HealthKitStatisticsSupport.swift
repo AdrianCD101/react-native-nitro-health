@@ -207,6 +207,16 @@ func makeHealthDataTypeDescriptor(dataType: String) throws -> HealthDataTypeDesc
             label: "respiratory rate",
             isCumulative: false
         )
+    case "cyclingCadence":
+        guard #available(iOS 17.0, *) else {
+            throw NitroHealthError(code: .unsupported, message: "Cycling cadence needs iOS 17 or later")
+        }
+        return HealthDataTypeDescriptor(
+            identifier: .cyclingCadence,
+            unit: HKUnit.count().unitDivided(by: HKUnit.minute()),
+            label: "cycling cadence",
+            isCumulative: false
+        )
     case "bodyFat":
         // HealthKit stores this as a fraction (0-1 via HKUnit.percent()); the JS surface uses
         // 0-100. Statistics are permanently unreachable cross-platform (Health Connect has no

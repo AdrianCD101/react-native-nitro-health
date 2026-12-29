@@ -60,6 +60,7 @@ export const mockNitroHealth = {
   readWorkouts: mockNativeMethod<NitroHealthSpec["readWorkouts"]>(),
   readNutrition: mockNativeMethod<NitroHealthSpec["readNutrition"]>(),
   readMindfulness: mockNativeMethod<NitroHealthSpec["readMindfulness"]>(),
+  readCyclingCadence: mockNativeMethod<NitroHealthSpec["readCyclingCadence"]>(),
   readActivitySummaries: mockNativeMethod<NitroHealthSpec["readActivitySummaries"]>(),
   saveSteps: mockNativeMethod<NitroHealthSpec["saveSteps"]>().mockResolvedValue({
     storedRecordingMethods: ["unknown"],
@@ -138,6 +139,9 @@ export const mockNitroHealth = {
     storedRecordingMethods: ["unknown"],
   }),
   saveMindfulness: mockNativeMethod<NitroHealthSpec["saveMindfulness"]>().mockResolvedValue({
+    storedRecordingMethods: ["unknown"],
+  }),
+  saveCyclingCadence: mockNativeMethod<NitroHealthSpec["saveCyclingCadence"]>().mockResolvedValue({
     storedRecordingMethods: ["unknown"],
   }),
   deleteRecordsByIds: mockNativeMethod<NitroHealthSpec["deleteRecordsByIds"]>(),

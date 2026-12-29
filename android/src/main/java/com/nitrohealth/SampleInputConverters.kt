@@ -6,6 +6,7 @@ import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
@@ -35,6 +36,7 @@ import com.margelo.nitro.nitrohealth.NativeBloodGlucoseSampleInput
 import com.margelo.nitro.nitrohealth.NativeBloodPressureSampleInput
 import com.margelo.nitro.nitrohealth.NativeBodyMassSampleInput
 import com.margelo.nitro.nitrohealth.NativeBodyTemperatureSampleInput
+import com.margelo.nitro.nitrohealth.NativeCyclingCadenceSampleInput
 import com.margelo.nitro.nitrohealth.NativeDistanceSampleInput
 import com.margelo.nitro.nitrohealth.NativeDistanceScope
 import com.margelo.nitro.nitrohealth.NativeFloorsClimbedSampleInput
@@ -264,6 +266,24 @@ internal fun toBasalBodyTemperatureRecords(
             temperature = Temperature.celsius(sample.celsius),
             measurementLocation = sample.androidMeasurementLocation
                 .toHealthConnectBodyTemperatureMeasurementLocation()
+        )
+    }
+}
+
+internal fun toCyclingPedalingCadenceRecords(
+    samples: Array<NativeCyclingCadenceSampleInput>
+): List<CyclingPedalingCadenceRecord> {
+    return samples.map { sample ->
+        val time = Instant.ofEpochMilli(sample.timeMs.toLong())
+        val zoneOffset = writeZoneOffset(sample.writeMetadata.timeZone, sample.timeMs)
+
+        CyclingPedalingCadenceRecord(
+            startTime = time,
+            startZoneOffset = zoneOffset,
+            endTime = time,
+            endZoneOffset = zoneOffset,
+            samples = listOf(CyclingPedalingCadenceRecord.Sample(time, sample.revolutionsPerMinute)),
+            metadata = makeSampleMetadata(sample.writeMetadata)
         )
     }
 }

@@ -17,6 +17,8 @@ import type { BodyMassSample } from "./BodyMassSample";
 import type { BodyMassSampleInput } from "./BodyMassSampleInput";
 import type { BodyTemperatureSample } from "./BodyTemperatureSample";
 import type { BodyTemperatureSampleInput } from "./BodyTemperatureSampleInput";
+import type { CyclingCadenceSample } from "./CyclingCadenceSample";
+import type { CyclingCadenceSampleInput } from "./CyclingCadenceSampleInput";
 import type { DistanceSample } from "./DistanceSample";
 import type { DistanceSampleInput } from "./DistanceSampleInput";
 import type { DistanceWriteResult } from "./DistanceScope";
@@ -90,6 +92,7 @@ import {
   makeNativeBodyFatSampleInput,
   makeNativeBodyTemperatureSampleInput,
   makeNativeBodyMassSampleInput,
+  makeNativeCyclingCadenceSampleInput,
   makeNativeDistanceSampleInput,
   makeNativeHeartRateSampleInput,
   makeNativeHeightSampleInput,
@@ -115,6 +118,7 @@ import {
   makeBodyFatSample,
   makeBodyTemperatureSample,
   makeBodyMassSample,
+  makeCyclingCadenceSample,
   makeDistanceSample,
   makeDistanceWriteResult,
   makeHealthWriteResult,
@@ -577,6 +581,14 @@ export interface NitroHealth {
    */
   readMindfulness(query: HealthDateRangeQuery): Promise<HealthSamplePage<MindfulnessSample>>;
   /**
+   * Reads paginated cycling cadence readings.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required`,
+   * `unavailable`, or `unsupported` before iOS 17. On iOS, `permission-required` only means
+   * authorization was never requested: a declined read returns no samples.
+   */
+  readCyclingCadence(query: HealthDateRangeQuery): Promise<HealthSamplePage<CyclingCadenceSample>>;
+  /**
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveSteps(samples: Array<StepSampleInput>): Promise<HealthWriteResult>;
@@ -684,6 +696,11 @@ export interface NitroHealth {
    * `unsupported` if this Android device can't store mindfulness sessions.
    */
   saveMindfulness(samples: Array<MindfulnessSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required`, `unavailable`, or
+   * `unsupported` before iOS 17.
+   */
+  saveCyclingCadence(samples: Array<CyclingCadenceSampleInput>): Promise<HealthWriteResult>;
   /**
    * Deletes independently deletable records by physical identity.
    *
@@ -1032,6 +1049,12 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
       makeMindfulnessSample,
     );
   },
+  async readCyclingCadence(query) {
+    return makeSamplePage(
+      await NitroHealthNative.readCyclingCadence(makeNativeSampleQuery(query)),
+      makeCyclingCadenceSample,
+    );
+  },
   async saveSteps(samples) {
     assertNonEmptySamples(samples);
     const nativeSamples = samples.map(makeNativeStepSampleInput);
@@ -1235,6 +1258,16 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeHealthWriteResult(
       await NitroHealthNative.saveMindfulness(nativeSamples),
+      samples.length,
+    );
+  },
+  async saveCyclingCadence(samples) {
+    assertNonEmptySamples(samples);
+    const nativeSamples = samples.map(makeNativeCyclingCadenceSampleInput);
+    assertUniqueSampleSyncIds(samples);
+
+    return makeHealthWriteResult(
+      await NitroHealthNative.saveCyclingCadence(nativeSamples),
       samples.length,
     );
   },
