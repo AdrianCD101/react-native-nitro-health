@@ -373,6 +373,28 @@ describe("NitroHealth Jest mock", () => {
     });
   });
 
+  it("reads a workout back with its distance and active energy", async () => {
+    await NitroHealth.saveWorkout({
+      ...interval,
+      activityType: "cycling",
+      totalDistanceMeters: 20_000,
+      totalActiveEnergyBurnedKilocalories: 510,
+    });
+
+    const saved = (await NitroHealth.readWorkouts(range)).samples[0];
+    expect(saved?.totalDistanceMeters).toEqual({ status: "available", value: 20_000 });
+    expect(saved?.totalActiveEnergyBurnedKilocalories).toEqual({ status: "available", value: 510 });
+  });
+
+  it("rejects the distance of a swim only in the observer profile, as on iOS", async () => {
+    const swim = { ...interval, activityType: "swimming" as const, totalDistanceMeters: 1500 };
+    const observer = createNitroHealthMock({ profile: "observer" });
+
+    await expect(observer.saveWorkout(swim)).rejects.toMatchObject({ code: "unsupported" });
+    expect((await observer.readWorkouts(range)).samples).toEqual([]);
+    await expect(NitroHealth.saveWorkout(swim)).resolves.toMatchObject({ status: "completed" });
+  });
+
   it("reads a workout back with its name in the observer profile", async () => {
     const observer = createNitroHealthMock({ profile: "observer" });
 
@@ -1137,6 +1159,12 @@ describe("NitroHealthIOS Jest mock", () => {
       NitroHealthIOS.requestAuthorization([
         // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
         { accessType: "write", dataType: "activity-summary" },
+      ]),
+    ).rejects.toMatchObject({ code: "unsupported" });
+    await expect(
+      NitroHealthIOS.requestAuthorization([
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+        { accessType: "read", dataType: "cycling-distance" },
       ]),
     ).rejects.toMatchObject({ code: "unsupported" });
     await expect(

@@ -1264,6 +1264,12 @@ export function makeNativeSleepSessionInput(
   };
 }
 
+function assertWorkoutTotal(value: number | undefined, max: number, name: string): void {
+  if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > max)) {
+    throw new HealthError("invalid-argument", `workout: ${name} must be between 0 and ${max}`);
+  }
+}
+
 export function makeNativeWorkoutSampleInput(
   workout: WorkoutSampleInput,
 ): NativeWorkoutSampleInput {
@@ -1297,11 +1303,20 @@ export function makeNativeWorkoutSampleInput(
     }
   }
 
+  assertWorkoutTotal(workout.totalDistanceMeters, MAX_DISTANCE_METERS, "totalDistanceMeters");
+  assertWorkoutTotal(
+    workout.totalActiveEnergyBurnedKilocalories,
+    MAX_KILOCALORIES,
+    "totalActiveEnergyBurnedKilocalories",
+  );
+
   return {
     startTimeMs,
     endTimeMs,
     activityType: toNativeName(workout.activityType),
     displayName: workout.displayName,
+    totalDistanceMeters: workout.totalDistanceMeters,
+    totalActiveEnergyBurnedKilocalories: workout.totalActiveEnergyBurnedKilocalories,
     writeMetadata: makeNativeWriteMetadata(workout, "workout"),
   };
 }

@@ -32,6 +32,7 @@ namespace margelo::nitro::nitrohealth {
     AVAILABLE      SWIFT_NAME(available) = 0,
     UNSUPPORTED      SWIFT_NAME(unsupported) = 1,
     NOTREPORTED      SWIFT_NAME(notreported) = 2,
+    PERMISSIONREQUIRED      SWIFT_NAME(permissionrequired) = 3,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitrohealth
@@ -47,6 +48,7 @@ namespace margelo::nitro {
         case hashString("available"): return margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::AVAILABLE;
         case hashString("unsupported"): return margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::UNSUPPORTED;
         case hashString("notReported"): return margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::NOTREPORTED;
+        case hashString("permissionRequired"): return margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::PERMISSIONREQUIRED;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum NativeHealthMetricValueStatus - invalid value!");
       }
@@ -56,6 +58,7 @@ namespace margelo::nitro {
         case margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::AVAILABLE: return JSIConverter<std::string>::toJSI(runtime, "available");
         case margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::UNSUPPORTED: return JSIConverter<std::string>::toJSI(runtime, "unsupported");
         case margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::NOTREPORTED: return JSIConverter<std::string>::toJSI(runtime, "notReported");
+        case margelo::nitro::nitrohealth::NativeHealthMetricValueStatus::PERMISSIONREQUIRED: return JSIConverter<std::string>::toJSI(runtime, "permissionRequired");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert NativeHealthMetricValueStatus to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -70,6 +73,7 @@ namespace margelo::nitro {
         case hashString("available"):
         case hashString("unsupported"):
         case hashString("notReported"):
+        case hashString("permissionRequired"):
           return true;
         default:
           return false;

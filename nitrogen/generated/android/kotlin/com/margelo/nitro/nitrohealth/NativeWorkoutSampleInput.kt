@@ -32,6 +32,12 @@ data class NativeWorkoutSampleInput(
   val displayName: String?,
   @DoNotStrip
   @Keep
+  val totalDistanceMeters: Double?,
+  @DoNotStrip
+  @Keep
+  val totalActiveEnergyBurnedKilocalories: Double?,
+  @DoNotStrip
+  @Keep
   val writeMetadata: NativeHealthWriteMetadata
 ) {
   /* primary constructor */
@@ -43,6 +49,8 @@ data class NativeWorkoutSampleInput(
       && Objects.deepEquals(this.endTimeMs, other.endTimeMs)
       && Objects.deepEquals(this.activityType, other.activityType)
       && Objects.deepEquals(this.displayName, other.displayName)
+      && Objects.deepEquals(this.totalDistanceMeters, other.totalDistanceMeters)
+      && Objects.deepEquals(this.totalActiveEnergyBurnedKilocalories, other.totalActiveEnergyBurnedKilocalories)
       && Objects.deepEquals(this.writeMetadata, other.writeMetadata)
   }
 
@@ -52,6 +60,8 @@ data class NativeWorkoutSampleInput(
       endTimeMs,
       activityType,
       displayName,
+      totalDistanceMeters,
+      totalActiveEnergyBurnedKilocalories,
       writeMetadata
     ).contentDeepHashCode()
   }
@@ -64,8 +74,8 @@ data class NativeWorkoutSampleInput(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(startTimeMs: Double, endTimeMs: Double, activityType: String, displayName: String?, writeMetadata: NativeHealthWriteMetadata): NativeWorkoutSampleInput {
-      return NativeWorkoutSampleInput(startTimeMs, endTimeMs, activityType, displayName, writeMetadata)
+    private fun fromCpp(startTimeMs: Double, endTimeMs: Double, activityType: String, displayName: String?, totalDistanceMeters: Double?, totalActiveEnergyBurnedKilocalories: Double?, writeMetadata: NativeHealthWriteMetadata): NativeWorkoutSampleInput {
+      return NativeWorkoutSampleInput(startTimeMs, endTimeMs, activityType, displayName, totalDistanceMeters, totalActiveEnergyBurnedKilocalories, writeMetadata)
     }
   }
 }

@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.Keep
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregationResult
+import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalBodyTemperatureRecord
@@ -31,6 +32,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
@@ -391,9 +393,19 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                     tokenExpired = true
                 )
             } else {
+                val changedWorkouts = response.changes
+                    .filterIsInstance<UpsertionChange>()
+                    .map { it.record }
+                    .filterIsInstance<ExerciseSessionRecord>()
+                val workoutTotals = client.readWorkoutTotals(changedWorkouts)
                 NativeHealthChangesResult(
                     changes = response.changes.map { change ->
-                        makeNativeHealthChange(change, dataType, descriptor.recordType)
+                        makeNativeHealthChange(
+                            change,
+                            dataType,
+                            descriptor.recordType,
+                            workoutTotals
+                        )
                     }.toTypedArray(),
                     nextChangesToken = encodeChangesToken(dataType, response.nextChangesToken),
                     hasMore = response.hasMore,
@@ -907,8 +919,11 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                 makeSampleReadRecordsRequest("workout", ExerciseSessionRecord::class, query)
             )
 
+            val totals = client.readWorkoutTotals(response.records)
             NativeWorkoutSamplePage(
-                samples = response.records.map(::makeNativeWorkoutSample).toTypedArray(),
+                samples = response.records.map {
+                    makeNativeWorkoutSample(it, totals.getValue(it.metadata.id))
+                }.toTypedArray(),
                 nextCursor = response.pageToken?.let { encodeSampleCursor("workout", query, it) }
             )
         }
@@ -1141,10 +1156,17 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
 
     override fun saveWorkout(workout: NativeWorkoutSampleInput): Promise<NativeHealthWriteResult> {
         return healthConnectPromise {
-            val records = listOf(toExerciseSessionRecord(workout))
+            val records = workout.toRecords()
             val client = requireWritableClient("workout")
-            val response = client.insertRecords(records)
-            makeHealthWriteResult(client, records, response.recordIdsList)
+            val ownDataOrigin = DataOrigin(ownOrigin.identifier)
+            val staleTotals = client.findStaleWorkoutTotals(workout, ownDataOrigin)
+            client.requireWorkoutTotalWriteAccess(workout.totalTypes + staleTotals.keys)
+
+            val session = records.take(1)
+            val isStaleSave = records.size > 1 && client.hasNewerWorkout(workout, ownDataOrigin)
+            val response = client.insertRecords(if (isStaleSave) session else records)
+            client.deleteWorkoutTotals(staleTotals)
+            makeHealthWriteResult(client, session, response.recordIdsList.take(1))
         }
     }
 
@@ -1155,6 +1177,11 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return healthConnectPromise {
             val validatedRecordIds = ensureDeletableRecordIds(recordIds)
             val client = requireWritableClient(dataType)
+            if (dataType == "workout") {
+                val sessions =
+                    client.readOwnWorkouts(validatedRecordIds, DataOrigin(ownOrigin.identifier))
+                deleteTotalsOfWorkouts(client, sessions)
+            }
             client.deleteRecords(
                 recordType = healthDataTypeDescriptorFor(dataType).recordType,
                 recordIdsList = validatedRecordIds,
@@ -1172,6 +1199,9 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     ): Promise<NativeHealthDeleteResult> {
         return healthConnectPromise {
             val client = requireWritableClient(dataType)
+            if (dataType == "workout") {
+                client.deleteWorkoutTotals(workoutSyncIds = syncIds.toList())
+            }
             client.deleteRecords(
                 recordType = healthDataTypeDescriptorFor(dataType).recordType,
                 recordIdsList = emptyList(),
@@ -1187,12 +1217,21 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     ): Promise<NativeHealthDeleteResult> {
         return healthConnectPromise {
             val client = requireWritableClient(dataType)
+            val timeRangeFilter = TimeRangeFilter.between(
+                Instant.ofEpochMilli(query.startTimeMs.toLong()),
+                Instant.ofEpochMilli(query.endTimeMs.toLong())
+            )
+            if (dataType == "workout") {
+                val sessions = client.readOwnRecords(
+                    ExerciseSessionRecord::class,
+                    timeRangeFilter,
+                    DataOrigin(ownOrigin.identifier)
+                )
+                deleteTotalsOfWorkouts(client, sessions.map { WorkoutSession.from(it) })
+            }
             client.deleteRecords(
                 recordType = healthDataTypeDescriptorFor(dataType).recordType,
-                timeRangeFilter = TimeRangeFilter.between(
-                    Instant.ofEpochMilli(query.startTimeMs.toLong()),
-                    Instant.ofEpochMilli(query.endTimeMs.toLong())
-                )
+                timeRangeFilter = timeRangeFilter
             )
             makeCompletedTimeRangeDeleteResult()
         }
@@ -1311,6 +1350,16 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                 backgroundRead = backgroundRead
             )
         }
+    }
+
+    // Totals go first, so a delete that fails halfway can be repeated.
+    private suspend fun deleteTotalsOfWorkouts(
+        client: HealthConnectClient,
+        sessions: List<WorkoutSession>
+    ) {
+        val totals = client.findWorkoutTotals(sessions, DataOrigin(ownOrigin.identifier))
+        client.requireWorkoutTotalWriteAccess(totals.keys)
+        client.deleteWorkoutTotals(totals)
     }
 
     private suspend fun requireWritableClient(dataType: String): HealthConnectClient {

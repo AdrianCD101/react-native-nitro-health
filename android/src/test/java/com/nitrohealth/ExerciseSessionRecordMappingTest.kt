@@ -2,6 +2,7 @@ package com.nitrohealth
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import com.margelo.nitro.nitrohealth.NativeHealthRecordingMethod
+import com.margelo.nitro.nitrohealth.NativeHealthMetricValue
 import com.margelo.nitro.nitrohealth.NativeHealthMetricValueStatus
 import com.margelo.nitro.nitrohealth.NativeHealthSampleIdentityKind
 import com.margelo.nitro.nitrohealth.NativeWorkoutActivityMapping
@@ -14,7 +15,7 @@ import org.junit.Test
 
 class ExerciseSessionRecordMappingTest {
     @Test
-    fun mapsWorkoutIdentityOriginDurationsActivityAndUnsupportedMetrics() {
+    fun mapsWorkoutIdentityOriginDurationsActivityAndTotals() {
         val startTime = Instant.parse("2026-03-08T06:30:00Z")
         val endTime = Instant.parse("2026-03-08T07:30:00Z")
         val record = ExerciseSessionRecord(
@@ -29,7 +30,12 @@ class ExerciseSessionRecordMappingTest {
             )
         )
 
-        val sample = makeNativeWorkoutSample(record)
+        val totals = WorkoutTotals(
+            distance = NativeHealthMetricValue(NativeHealthMetricValueStatus.AVAILABLE, 5_000.0),
+            activeEnergyBurned =
+                NativeHealthMetricValue(NativeHealthMetricValueStatus.PERMISSIONREQUIRED, null)
+        )
+        val sample = makeNativeWorkoutSample(record, totals)
 
         assertEquals(NativeHealthSampleIdentityKind.RECORD, sample.sampleMetadata.identityKind)
         assertEquals(record.metadata.id, sample.sampleMetadata.identityId)
@@ -46,12 +52,7 @@ class ExerciseSessionRecordMappingTest {
         assertEquals(NativeWorkoutActivityMapping.BROADENED, sample.activity.mapping)
         assertEquals("Morning Run", sample.title)
         assertNull(sample.brandName)
-        assertEquals(NativeHealthMetricValueStatus.UNSUPPORTED, sample.totalDistance.status)
-        assertNull(sample.totalDistance.value)
-        assertEquals(
-            NativeHealthMetricValueStatus.UNSUPPORTED,
-            sample.totalActiveEnergyBurned.status
-        )
-        assertNull(sample.totalActiveEnergyBurned.value)
+        assertEquals(totals.distance, sample.totalDistance)
+        assertEquals(totals.activeEnergyBurned, sample.totalActiveEnergyBurned)
     }
 }

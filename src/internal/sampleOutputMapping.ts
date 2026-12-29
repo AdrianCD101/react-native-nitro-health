@@ -331,6 +331,10 @@ function makeHealthMetricValue(metric: NativeHealthMetricValue): HealthMetricVal
   if (metric.status === "unsupported") {
     return { status: "unsupported" };
   }
+
+  if (metric.status === "permissionRequired") {
+    return { status: "permission-required" };
+  }
   throw new HealthError(
     "internal",
     `Unsupported native health metric status: ${String(metric.status)}`,

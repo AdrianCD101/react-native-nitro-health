@@ -12,4 +12,10 @@ export type IOSHealthPermission =
       accessType: Extract<HealthPermissionAccessType, "read">;
       /** The Activity rings read by {@linkcode NitroHealthIOS.readActivitySummaries}. */
       dataType: "activity-summary";
+    }
+  | {
+      /** Requests write access. Reading workouts already includes their distance. */
+      accessType: Extract<HealthPermissionAccessType, "write">;
+      /** The {@linkcode WorkoutSampleInput.totalDistanceMeters} of a `cycling` workout. */
+      dataType: "cycling-distance";
     };

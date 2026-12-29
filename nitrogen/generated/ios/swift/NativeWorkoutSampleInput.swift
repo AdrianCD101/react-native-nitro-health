@@ -18,10 +18,22 @@ public extension NativeWorkoutSampleInput {
   /**
    * Create a new instance of `NativeWorkoutSampleInput`.
    */
-  init(startTimeMs: Double, endTimeMs: Double, activityType: String, displayName: String?, writeMetadata: NativeHealthWriteMetadata) {
+  init(startTimeMs: Double, endTimeMs: Double, activityType: String, displayName: String?, totalDistanceMeters: Double?, totalActiveEnergyBurnedKilocalories: Double?, writeMetadata: NativeHealthWriteMetadata) {
     self.init(startTimeMs, endTimeMs, std.string(activityType), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = displayName {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = totalDistanceMeters {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = totalActiveEnergyBurnedKilocalories {
+        return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -49,6 +61,30 @@ public extension NativeWorkoutSampleInput {
       if bridge.has_value_std__optional_std__string_(self.__displayName) {
         let __unwrapped = bridge.get_std__optional_std__string_(self.__displayName)
         return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var totalDistanceMeters: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__totalDistanceMeters) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__totalDistanceMeters)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var totalActiveEnergyBurnedKilocalories: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__totalActiveEnergyBurnedKilocalories) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__totalActiveEnergyBurnedKilocalories)
+        return __unwrapped
       } else {
         return nil
       }

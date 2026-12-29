@@ -6,6 +6,8 @@
 
 On iOS, a nutrition **Record** has one HealthKit permission per nutrient, and HealthKit won't delete a nutrient whose write access is off. A delete, or a versioned re-save that drops a nutrient, that would leave one behind changes nothing and rejects with `permission-required`, naming the nutrient. If the nutrient's read access is off too, HealthKit hides it even from the app that saved it. The delete then completes, and the nutrient stays in the store.
 
+The distance and active energy that `saveWorkout` wrote are part of the workout. Deleting it removes them, a re-save replaces or drops them, and either one rejects with `permission-required` and changes nothing if it would have to leave one behind. Distance the app saved separately is not part of the workout and stays. On Android, the library sees a total only if the app may still read or write its data type, and a delete by sync id needs write access to find one. Without that, the workout is deleted and the total stays. A re-save on Android looks for dropped totals up to a day around the workout's new time.
+
 ## Considered Options
 
 - **Delete the nutrients HealthKit allows:** rejected because the rest would stay in the user's totals with no **Record** left to delete them by.

@@ -50,6 +50,10 @@ namespace margelo::nitro::nitrohealth {
       jni::local_ref<jni::JString> activityType = this->getFieldValue(fieldActivityType);
       static const auto fieldDisplayName = clazz->getField<jni::JString>("displayName");
       jni::local_ref<jni::JString> displayName = this->getFieldValue(fieldDisplayName);
+      static const auto fieldTotalDistanceMeters = clazz->getField<jni::JDouble>("totalDistanceMeters");
+      jni::local_ref<jni::JDouble> totalDistanceMeters = this->getFieldValue(fieldTotalDistanceMeters);
+      static const auto fieldTotalActiveEnergyBurnedKilocalories = clazz->getField<jni::JDouble>("totalActiveEnergyBurnedKilocalories");
+      jni::local_ref<jni::JDouble> totalActiveEnergyBurnedKilocalories = this->getFieldValue(fieldTotalActiveEnergyBurnedKilocalories);
       static const auto fieldWriteMetadata = clazz->getField<JNativeHealthWriteMetadata>("writeMetadata");
       jni::local_ref<JNativeHealthWriteMetadata> writeMetadata = this->getFieldValue(fieldWriteMetadata);
       return NativeWorkoutSampleInput(
@@ -57,6 +61,8 @@ namespace margelo::nitro::nitrohealth {
         endTimeMs,
         activityType->toStdString(),
         displayName != nullptr ? std::make_optional(displayName->toStdString()) : std::nullopt,
+        totalDistanceMeters != nullptr ? std::make_optional(totalDistanceMeters->value()) : std::nullopt,
+        totalActiveEnergyBurnedKilocalories != nullptr ? std::make_optional(totalActiveEnergyBurnedKilocalories->value()) : std::nullopt,
         writeMetadata->toCpp()
       );
     }
@@ -67,7 +73,7 @@ namespace margelo::nitro::nitrohealth {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeWorkoutSampleInput::javaobject> fromCpp(const NativeWorkoutSampleInput& value) {
-      using JSignature = JNativeWorkoutSampleInput(double, double, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeHealthWriteMetadata>);
+      using JSignature = JNativeWorkoutSampleInput(double, double, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JNativeHealthWriteMetadata>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -76,6 +82,8 @@ namespace margelo::nitro::nitrohealth {
         value.endTimeMs,
         jni::make_jstring(value.activityType),
         value.displayName.has_value() ? jni::make_jstring(value.displayName.value()) : nullptr,
+        value.totalDistanceMeters.has_value() ? jni::JDouble::valueOf(value.totalDistanceMeters.value()) : nullptr,
+        value.totalActiveEnergyBurnedKilocalories.has_value() ? jni::JDouble::valueOf(value.totalActiveEnergyBurnedKilocalories.value()) : nullptr,
         JNativeHealthWriteMetadata::fromCpp(value.writeMetadata)
       );
     }

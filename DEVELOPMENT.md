@@ -278,6 +278,7 @@ Use a signed physical iPhone with the HealthKit capability and background-delive
 - Protected-data behavior while locked (reads reject with `unavailable`), later retry, duplicate hints, and foreground catch-up.
 - Per-type disable, disable-all, re-enable, listener removal, and launch with no listener yet attached.
 - Nutrition with one nutrient turned off. Save a meal with sugar, then turn the app off in the Health app under Dietary Sugar > Data Sources & Access > Edit > Data Sources. Saving and deleting a meal without sugar still works. Saving a meal with sugar, deleting the stored one, or saving a higher version of it without sugar rejects with `permission-required`, names `sugarGrams`, and removes nothing. Harness grants every nutrient, so it can't cover this. A simulator can.
+- Workouts with distance turned off. In the Health app, turn the app off under Walking + Running Distance. Saving a run with `totalDistanceMeters` rejects with `permission-required`, names `distance` and saves nothing. Saving one without it still works. Deleting a run that has a distance rejects and removes nothing. Harness grants every write, so it can't cover this. A simulator can.
 - `NitroHealthIOS.readActivitySummaries()` (`Read activity rings` in the example) matching the Move, Exercise and Stand values and goals in the Fitness app, for today and for a day before a goal was changed. Repeat it on a device whose Move ring measures time instead of active energy, if you have one. Apps can't write summaries, so Harness only covers a range without any. After read access is turned off in the Health app, it returns an empty list.
 
 A user force-quit can suppress HealthKit relaunch and is not equivalent to OS termination. True HealthKit server delivery is unavailable on Simulator.
@@ -293,6 +294,8 @@ Use a device/profile with the intended Health Connect provider and feature level
 - Historical reads inside and outside the default window before grant, after grant, and after revocation.
 - `revokeAllPermissions()` returning `completed` on Android 9 to 13, followed by per-entry `not-granted` statuses and protected operations that reject with `permission-required`. Harness grants every permission the example declares, so it can't cover this. On Android 14+ it returns `scheduled`: statuses stay `granted` until every process of the app has ended (swipe the app away from recents with no foreground service running), then report `not-granted`.
 - `managePermissions()` opening Health Connect settings.
+- Workouts with distance turned off. `readWorkouts()` returns the run with `permission-required` for its distance, and saving one with `totalDistanceMeters` rejects with `permission-required` and saves nothing. Harness grants every permission the example declares, so it can't cover this.
+- A run saved by another app, such as Samsung Health or Strava, showing the same distance in `readWorkouts()` as in that app, also after removing that app from Health Connect's data sources.
 - App-owned scheduler behavior across backgrounding, process death, reboot, Doze, and force-stop as appropriate for the consumer scheduler.
 - Record ownership and best-effort delete-by-ID outcomes using missing, foreign, parent, and record-child-derived identities.
 - Durable token drain, token expiry/full resync, and concurrent foreground/background drain serialization.

@@ -484,6 +484,38 @@ describe("NitroHealth idempotent saves (native)", () => {
     }
   });
 
+  it("keeps the newer workout when a lower version is saved", async () => {
+    await requireVerifiedPermissions(workoutReadWritePermissions);
+
+    await NitroHealth.deleteRecordsByTimeRange("workout", idempotentReadRange);
+
+    try {
+      const workout = { ...idempotentInterval, activityType: "running" as const };
+      const syncId = "nitro-health-harness-workout-lower-version";
+      await NitroHealth.saveWorkout({
+        ...workout,
+        displayName: "Nitro Workout Version 2",
+        sync: { id: syncId, version: 2 },
+      });
+
+      await expect(
+        NitroHealth.saveWorkout({
+          ...workout,
+          displayName: "Nitro Workout Version 1",
+          sync: { id: syncId, version: 1 },
+        }),
+      ).resolves.toMatchObject({ status: "completed" });
+
+      const stored = await readIdempotentWorkouts([
+        "Nitro Workout Version 1",
+        "Nitro Workout Version 2",
+      ]);
+      expect(stored.map(workoutDisplayName)).toEqual(["Nitro Workout Version 2"]);
+    } finally {
+      await NitroHealth.deleteRecordsByTimeRange("workout", idempotentReadRange);
+    }
+  });
+
   // The acceptance gate for correlation sync metadata (plan risk R3): retries and versioned
   // replaces must leave exactly one reading — a leftover old correlation would surface as a
   // second sample here. Member samples carry derived '<id>#systolic'/'#diastolic' identities

@@ -647,9 +647,11 @@ export interface NitroHealth {
    */
   saveSleepSessions(sessions: Array<SleepSessionInput>): Promise<HealthWriteResult>;
   /**
-   * Saves one workout and returns exactly one stored recording method.
+   * Saves one workout, with its distance and active energy if given, and returns exactly one stored
+   * recording method. If a permission for one of them is missing, nothing is saved.
    *
-   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required`, `unavailable`, or
+   * `unsupported` on iOS for the distance of an activity that can't have one.
    */
   saveWorkout(workout: WorkoutSampleInput): Promise<HealthWriteResult>;
   /**

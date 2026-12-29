@@ -16,24 +16,40 @@ for (const workout of samples) {
 }
 ```
 
-| Field                                 | iOS                          | Android                      |
-| ------------------------------------- | ---------------------------- | ---------------------------- |
-| `elapsedDurationSeconds`              | Start to end, a plain number | Start to end, a plain number |
-| `activeDurationSeconds`               | Without pauses               | `unsupported`                |
-| `totalDistanceMeters`                 | When the workout has it      | `unsupported`                |
-| `totalActiveEnergyBurnedKilocalories` | When the workout has it      | `unsupported`                |
-| `displayName`                         | The workout's brand name     | The session title            |
+| Field                                 | iOS                          | Android                        |
+| ------------------------------------- | ---------------------------- | ------------------------------ |
+| `elapsedDurationSeconds`              | Start to end, a plain number | Start to end, a plain number   |
+| `activeDurationSeconds`               | Without pauses               | `unsupported`                  |
+| `totalDistanceMeters`                 | When the workout has it      | [Added up](#totals-on-android) |
+| `totalActiveEnergyBurnedKilocalories` | When the workout has it      | [Added up](#totals-on-android) |
+| `displayName`                         | The workout's brand name     | The session title              |
 
 The middle three are a `HealthMetricValue`, so you can tell "this workout has no distance" from
-"this platform can't say":
+"this platform can't say" and "the app may not read it":
 
 ```ts
 type HealthMetricValue =
-  { status: "available"; value: number } | { status: "not-reported" } | { status: "unsupported" };
+  | { status: "available"; value: number }
+  | { status: "not-reported" }
+  | { status: "unsupported" }
+  | { status: "permission-required" };
 ```
 
 HealthKit has no workout title. For workouts saved by other apps, `displayName` can be a brand, such
 as the studio that ran the class.
+
+### Totals on Android
+
+Health Connect keeps distance and active energy apart from the workout, so reading them needs their
+own permissions: `distance` and `active-energy-burned`. Without one, that total is
+`permission-required` and the rest of the workout still comes back. iOS never returns this status,
+because HealthKit doesn't say that a read was declined.
+
+- **Only the app that saved the workout counts.** Another app that tracked the same run doesn't
+  change its distance. If the workout's own app saved none, the total is `not-reported`. For every
+  app together, call `readStatistics("distance", ...)` for the same time.
+- **Ask for less at a time.** Each page also reads the distance and energy records between its first
+  and last workout, so a long range takes longer with these permissions.
 
 ## Activity
 
@@ -60,13 +76,55 @@ await NitroHealth.saveWorkout({
   endDate: new Date("2026-08-04T10:45:00.000Z"),
   activityType: "running",
   displayName: "Morning run",
+  totalDistanceMeters: 7500,
+  totalActiveEnergyBurnedKilocalories: 512,
   recordingMethod: "actively-recorded",
   sync: { id: "workout-2026-08-04-morning", version: 1 },
 });
 ```
 
-`saveWorkout()` takes one completed workout, not an array. It doesn't write pauses, distance,
-energy, routes, segments or laps.
+`saveWorkout()` takes one completed workout, not an array. It doesn't write pauses, routes, segments
+or laps.
+
+### Distance and active energy
+
+Both are optional, from 0 to 1,000,000. The library saves each one as a sample over the whole
+workout, so it also counts towards the day's [statistics](/docs/statistics).
+
+- **Don't save them twice.** If you pass `totalDistanceMeters`, don't call `saveDistance()` for the
+  same workout, or the day can count it twice.
+- **Each needs its own write permission,** `distance` and `active-energy-burned`. If one is missing,
+  nothing is saved and the call rejects with `permission-required`, naming it. A workout without them
+  needs only `workout`.
+- **They belong to the workout.** Saving a higher `version` replaces them or, if you leave them out,
+  removes them. [Deleting](/docs/deleting) the workout removes them too. Samples you saved yourself
+  stay.
+- **On iOS, only `running`, `walking`, `hiking` and `cycling` can have a distance.** For another
+  activity, the call rejects with `unsupported`. Active energy works for all of them, and Android
+  takes a distance for all of them.
+
+HealthKit keeps the distance of rides under a permission of its own. Ask for it on iOS with your
+other permissions, so the user sees one sheet:
+
+```ts
+import { Platform } from "react-native";
+import { NitroHealth, NitroHealthIOS, type HealthPermission } from "react-native-nitro-health";
+
+const permissions: HealthPermission[] = [
+  { accessType: "write", dataType: "workout" },
+  { accessType: "write", dataType: "distance" },
+  { accessType: "write", dataType: "active-energy-burned" },
+];
+
+if (Platform.OS === "ios") {
+  await NitroHealthIOS.requestAuthorization([
+    ...permissions,
+    { accessType: "write", dataType: "cycling-distance" },
+  ]);
+} else {
+  await NitroHealth.requestAuthorization(permissions);
+}
+```
 
 ## Activity types
 

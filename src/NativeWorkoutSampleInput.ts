@@ -6,5 +6,7 @@ export interface NativeWorkoutSampleInput {
   endTimeMs: number;
   activityType: string;
   displayName?: string;
+  totalDistanceMeters?: number;
+  totalActiveEnergyBurnedKilocalories?: number;
   writeMetadata: NativeHealthWriteMetadata;
 }

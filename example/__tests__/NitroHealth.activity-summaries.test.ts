@@ -148,6 +148,38 @@ describe("NitroHealthIOS.requestAuthorization", () => {
     expect(mockNitroHealth.requestAuthorization).not.toHaveBeenCalled();
   });
 
+  it("asks for write access to the distance of rides", async () => {
+    const permission: IOSHealthPermission = { accessType: "write", dataType: "cycling-distance" };
+    mockNitroHealth.requestAuthorization.mockResolvedValue({
+      status: "completed",
+      availability: { status: "available" },
+      statuses: [
+        { permission: { accessType: "write", dataType: "cyclingDistance" }, status: "granted" },
+      ],
+    });
+
+    await expect(NitroHealthIOS.requestAuthorization([permission])).resolves.toEqual({
+      status: "completed",
+      statuses: [{ permission, status: "granted" }],
+    });
+    expect(mockNitroHealth.requestAuthorization).toHaveBeenCalledWith([
+      { accessType: "write", dataType: "cyclingDistance" },
+    ]);
+  });
+
+  it("rejects read access to the distance of rides", async () => {
+    await expect(
+      NitroHealthIOS.requestAuthorization([
+        // @ts-expect-error This test exercises runtime validation for untyped JavaScript callers.
+        { accessType: "read", dataType: "cycling-distance" },
+      ]),
+    ).rejects.toMatchObject({
+      code: "unsupported",
+      message: "permissions[0]: cycling-distance is write-only",
+    });
+    expect(mockNitroHealth.requestAuthorization).not.toHaveBeenCalled();
+  });
+
   it("is the only way to ask for activity summaries", async () => {
     await expect(
       NitroHealth.requestAuthorization([

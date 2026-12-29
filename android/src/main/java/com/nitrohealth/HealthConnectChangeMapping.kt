@@ -54,7 +54,8 @@ import kotlin.reflect.KClass
 internal fun makeNativeHealthChange(
     change: Change,
     dataType: String,
-    expectedRecordType: KClass<out Record>
+    expectedRecordType: KClass<out Record>,
+    workoutTotals: Map<String, WorkoutTotals>
 ): NativeHealthChange {
     return when (change) {
         is UpsertionChange -> {
@@ -66,7 +67,7 @@ internal fun makeNativeHealthChange(
                         " changes; expected '${expectedRecordType.java.name}'"
                 )
             }
-            makeNativeUpsertionChange(record)
+            makeNativeUpsertionChange(record, workoutTotals)
         }
         is DeletionChange -> makeNativeChange(
             type = "delete",
@@ -79,7 +80,10 @@ internal fun makeNativeHealthChange(
     }
 }
 
-private fun makeNativeUpsertionChange(record: Record): NativeHealthChange {
+private fun makeNativeUpsertionChange(
+    record: Record,
+    workoutTotals: Map<String, WorkoutTotals>
+): NativeHealthChange {
     val recordId = record.metadata.id
     return when (record) {
         is StepsRecord -> makeNativeChange(
@@ -187,7 +191,9 @@ private fun makeNativeUpsertionChange(record: Record): NativeHealthChange {
         is ExerciseSessionRecord -> makeNativeChange(
             type = "upsert",
             recordId = recordId,
-            workoutSamples = arrayOf(makeNativeWorkoutSample(record))
+            workoutSamples = arrayOf(
+                makeNativeWorkoutSample(record, workoutTotals.getValue(recordId))
+            )
         )
         is NutritionRecord -> makeNativeChange(
             type = "upsert",

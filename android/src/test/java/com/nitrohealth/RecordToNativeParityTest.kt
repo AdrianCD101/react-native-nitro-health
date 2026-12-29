@@ -47,6 +47,8 @@ import com.margelo.nitro.nitrohealth.NativeDistanceSample
 import com.margelo.nitro.nitrohealth.NativeFloorsClimbedSample
 import com.margelo.nitro.nitrohealth.NativeHealthChange
 import com.margelo.nitro.nitrohealth.NativeHealthDeviceType
+import com.margelo.nitro.nitrohealth.NativeHealthMetricValue
+import com.margelo.nitro.nitrohealth.NativeHealthMetricValueStatus
 import com.margelo.nitro.nitrohealth.NativeHealthRecordingMethod
 import com.margelo.nitro.nitrohealth.NativeHealthSampleMetadata
 import com.margelo.nitro.nitrohealth.NativeHealthSampleIdentityKind
@@ -79,6 +81,11 @@ class RecordToNativeParityTest {
         )
     )
 
+    private val workoutTotals = WorkoutTotals(
+        distance = NativeHealthMetricValue(NativeHealthMetricValueStatus.AVAILABLE, 5_000.0),
+        activeEnergyBurned = NativeHealthMetricValue(NativeHealthMetricValueStatus.NOTREPORTED, null)
+    )
+
     @Test
     fun directConvertersAndChangeUpsertsMatchForEveryReadableFamily() {
         readableRecords().forEach { (dataType, record) ->
@@ -86,7 +93,8 @@ class RecordToNativeParityTest {
             val change = makeNativeHealthChange(
                 UpsertionChange(record),
                 dataType,
-                record::class
+                record::class,
+                mapOf(record.metadata.id to workoutTotals)
             )
             val upserted = upsertedSamples(record, change)
 
@@ -354,7 +362,7 @@ class RecordToNativeParityTest {
             is Vo2MaxRecord -> listOf(makeNativeVo2MaxSample(record))
             is SleepSessionRecord -> makeNativeSleepSamples(record).toList()
             is WeightRecord -> listOf(makeNativeBodyMassSample(record))
-            is ExerciseSessionRecord -> listOf(makeNativeWorkoutSample(record))
+            is ExerciseSessionRecord -> listOf(makeNativeWorkoutSample(record, workoutTotals))
             is NutritionRecord -> listOf(makeNativeNutritionSample(record))
             else -> error("Unsupported test record ${record.javaClass.name}")
         }

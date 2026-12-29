@@ -46,6 +46,21 @@ extension HybridNitroHealth {
             let workoutType = HKObjectType.workoutType()
             try self.requireWriteAuthorization(for: workoutType, label: "workouts")
             let input = try makeWorkoutBuilderInput(workout: workout)
+            if let newerWorkout = try await self.storedWorkout(newerThan: workout.writeMetadata.sync) {
+                return NativeHealthWriteResult(
+                    storedRecordingMethods: await self.storedRecordingMethods(for: [newerWorkout])
+                )
+            }
+
+            let totalSamples = try workout.healthKitTotalSamples()
+            let blockedTotals = try self.workoutTotalsWithoutWriteAccess()
+            try requireWorkoutTotalWriteAccess(Set(totalSamples.keys), blocked: blockedTotals)
+            let staleTotals = try await self.staleWorkoutTotals(
+                workout: workout,
+                written: Set(totalSamples.keys)
+            )
+            try requireWorkoutTotalWriteAccess(Set(staleTotals.keys), blocked: blockedTotals)
+
             let builder = HKWorkoutBuilder(
                 healthStore: healthStore,
                 configuration: input.configuration,
@@ -55,6 +70,9 @@ extension HybridNitroHealth {
             do {
                 try await builder.beginCollection(at: input.startDate)
                 try await builder.addMetadata(input.metadata)
+                if !totalSamples.isEmpty {
+                    try await builder.addSamples(Array(totalSamples.values))
+                }
                 try await builder.endCollection(at: input.endDate)
             } catch {
                 builder.discardWorkout()
@@ -67,6 +85,8 @@ extension HybridNitroHealth {
             } catch {
                 throw NitroHealthError.fromHealthKit(error)
             }
+            try await self.deleteWorkoutTotals(staleTotals)
+
             let storedRecordingMethods: [NativeHealthRecordingMethod]
             if let finishedWorkout {
                 storedRecordingMethods = await self.storedRecordingMethods(for: [finishedWorkout])
@@ -74,6 +94,31 @@ extension HybridNitroHealth {
                 storedRecordingMethods = [makeNativeHealthRecordingMethod(metadata: input.metadata)]
             }
             return NativeHealthWriteResult(storedRecordingMethods: storedRecordingMethods)
+        }
+    }
+
+    // HealthKit ignores an older version of a sample, but fails to finish an older version of a
+    // workout. A stale save completes either way (ADR-0003), so it stops here.
+    private func storedWorkout(newerThan sync: NativeHealthSyncMetadata?) async throws -> HKWorkout? {
+        guard let sync else {
+            return nil
+        }
+
+        let workouts = try await queryHealthKitSamples(
+            sampleType: HKObjectType.workoutType(),
+            limit: HKObjectQueryNoLimit,
+            predicate: HKQuery.predicateForObjects(
+                withMetadataKey: HKMetadataKeySyncIdentifier,
+                allowedValues: [sync.id]
+            ),
+            sortDescriptors: []
+        ).compactMap { $0 as? HKWorkout }
+
+        return workouts.first { workout in
+            guard let storedVersion = workout.metadata?[HKMetadataKeySyncVersion] as? NSNumber else {
+                return false
+            }
+            return workout.isFromThisApp && storedVersion.int64Value > Int64(sync.version)
         }
     }
 }
