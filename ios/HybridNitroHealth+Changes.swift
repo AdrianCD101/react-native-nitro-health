@@ -347,6 +347,13 @@ extension HybridNitroHealth {
                 recordId: uuid,
                 mindfulnessSamples: [categorySample.nativeMindfulnessSample]
             )
+        case "cyclingCadence":
+            let quantitySample = try requireQuantitySample(sample, dataType: dataType)
+            return makeNativeHealthChange(
+                type: "upsert",
+                recordId: uuid,
+                cyclingCadenceSamples: [quantitySample.nativeCyclingCadenceSample]
+            )
         default:
             throw NitroHealthError(code: .unsupported, message: "Unsupported health data type: \(dataType)")
         }
@@ -400,7 +407,8 @@ extension HybridNitroHealth {
         bodyMassSamples: [NativeBodyMassSample]? = nil,
         workoutSamples: [NativeWorkoutSample]? = nil,
         nutritionSamples: [NativeNutritionSample]? = nil,
-        mindfulnessSamples: [NativeMindfulnessSample]? = nil
+        mindfulnessSamples: [NativeMindfulnessSample]? = nil,
+        cyclingCadenceSamples: [NativeCyclingCadenceSample]? = nil
     ) -> NativeHealthChange {
         return NativeHealthChange(
             type: type,
@@ -428,6 +436,7 @@ extension HybridNitroHealth {
             workoutSamples: workoutSamples,
             nutritionSamples: nutritionSamples,
             mindfulnessSamples: mindfulnessSamples,
+            cyclingCadenceSamples: cyclingCadenceSamples,
             dummyNonEquatable: nil
         )
     }

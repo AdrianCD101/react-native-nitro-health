@@ -78,6 +78,12 @@ namespace margelo::nitro::nitrohealth { struct NativeBodyTemperatureSampleInput;
 namespace margelo::nitro::nitrohealth { struct NativeBodyTemperatureSamplePage; }
 // Forward declaration of `NativeBodyTemperatureSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeBodyTemperatureSample; }
+// Forward declaration of `NativeCyclingCadenceSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSampleInput; }
+// Forward declaration of `NativeCyclingCadenceSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSamplePage; }
+// Forward declaration of `NativeCyclingCadenceSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSample; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeDeletedCountStatus; }
 // Forward declaration of `NativeDistanceSampleInput` to properly resolve imports.
@@ -311,6 +317,9 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeBodyTemperatureSample.hpp"
 #include "NativeBodyTemperatureSampleInput.hpp"
 #include "NativeBodyTemperatureSamplePage.hpp"
+#include "NativeCyclingCadenceSample.hpp"
+#include "NativeCyclingCadenceSampleInput.hpp"
+#include "NativeCyclingCadenceSamplePage.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include "NativeDistanceSample.hpp"
 #include "NativeDistanceSampleInput.hpp"
@@ -1640,6 +1649,32 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::vector<NativeCyclingCadenceSample>
+  /**
+   * Specialized version of `std::vector<NativeCyclingCadenceSample>`.
+   */
+  using std__vector_NativeCyclingCadenceSample_ = std::vector<NativeCyclingCadenceSample>;
+  inline std::vector<NativeCyclingCadenceSample> create_std__vector_NativeCyclingCadenceSample_(size_t size) noexcept {
+    std::vector<NativeCyclingCadenceSample> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NativeCyclingCadenceSample>>
+  /**
+   * Specialized version of `std::optional<std::vector<NativeCyclingCadenceSample>>`.
+   */
+  using std__optional_std__vector_NativeCyclingCadenceSample__ = std::optional<std::vector<NativeCyclingCadenceSample>>;
+  inline std::optional<std::vector<NativeCyclingCadenceSample>> create_std__optional_std__vector_NativeCyclingCadenceSample__(const std::vector<NativeCyclingCadenceSample>& value) noexcept {
+    return std::optional<std::vector<NativeCyclingCadenceSample>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NativeCyclingCadenceSample__(const std::optional<std::vector<NativeCyclingCadenceSample>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NativeCyclingCadenceSample> get_std__optional_std__vector_NativeCyclingCadenceSample__(const std::optional<std::vector<NativeCyclingCadenceSample>>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::function<void()>
   /**
    * Specialized version of `std::function<void()>`.
@@ -2669,6 +2704,40 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return Func_void_NativeMindfulnessSamplePage_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>`.
+   */
+  using std__shared_ptr_Promise_NativeCyclingCadenceSamplePage__ = std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>;
+  inline std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>> create_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage__() noexcept {
+    return Promise<NativeCyclingCadenceSamplePage>::create();
+  }
+  inline PromiseHolder<NativeCyclingCadenceSamplePage> wrap_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage__(std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>> promise) noexcept {
+    return PromiseHolder<NativeCyclingCadenceSamplePage>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeCyclingCadenceSamplePage& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeCyclingCadenceSamplePage&)>`.
+   */
+  using Func_void_NativeCyclingCadenceSamplePage = std::function<void(const NativeCyclingCadenceSamplePage& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeCyclingCadenceSamplePage& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeCyclingCadenceSamplePage_Wrapper final {
+  public:
+    explicit Func_void_NativeCyclingCadenceSamplePage_Wrapper(std::function<void(const NativeCyclingCadenceSamplePage& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeCyclingCadenceSamplePage& /* result */)>>(std::move(func))) {}
+    inline void call(NativeCyclingCadenceSamplePage result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeCyclingCadenceSamplePage& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeCyclingCadenceSamplePage create_Func_void_NativeCyclingCadenceSamplePage(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeCyclingCadenceSamplePage_Wrapper wrap_Func_void_NativeCyclingCadenceSamplePage(Func_void_NativeCyclingCadenceSamplePage value) noexcept {
+    return Func_void_NativeCyclingCadenceSamplePage_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::vector<NativeActivitySummary>
   /**
    * Specialized version of `std::vector<NativeActivitySummary>`.
@@ -3061,6 +3130,17 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   using std__vector_NativeMindfulnessSampleInput_ = std::vector<NativeMindfulnessSampleInput>;
   inline std::vector<NativeMindfulnessSampleInput> create_std__vector_NativeMindfulnessSampleInput_(size_t size) noexcept {
     std::vector<NativeMindfulnessSampleInput> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<NativeCyclingCadenceSampleInput>
+  /**
+   * Specialized version of `std::vector<NativeCyclingCadenceSampleInput>`.
+   */
+  using std__vector_NativeCyclingCadenceSampleInput_ = std::vector<NativeCyclingCadenceSampleInput>;
+  inline std::vector<NativeCyclingCadenceSampleInput> create_std__vector_NativeCyclingCadenceSampleInput_(size_t size) noexcept {
+    std::vector<NativeCyclingCadenceSampleInput> vector;
     vector.reserve(size);
     return vector;
   }
@@ -3549,6 +3629,15 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___ create_Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeMindfulnessSamplePage>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>>
+  using Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___ = Result<std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>>;
+  inline Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___ create_Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___(const std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___ create_Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>

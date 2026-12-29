@@ -33,6 +33,7 @@ const healthDataTypes = new Set([
   "workout",
   "nutrition",
   "mindfulness",
+  "cycling-cadence",
 ]);
 
 const statisticsOnlyDataTypes = new Set(["basal-energy-burned", "total-energy-burned"]);
@@ -295,6 +296,7 @@ const writableDataTypes = [
   "workout",
   "nutrition",
   "mindfulness",
+  "cycling-cadence",
 ];
 
 const mockOrigin = {
@@ -384,6 +386,7 @@ const statisticsMetricsByDataType = {
   sleep: ["duration"],
   workout: ["duration"],
   mindfulness: ["duration"],
+  "cycling-cadence": ["avg", "min", "max"],
   "nutrition-energy-consumed": ["sum"],
   "nutrition-protein": ["sum"],
   "nutrition-total-carbohydrate": ["sum"],
@@ -503,6 +506,7 @@ const statisticsValueFields = {
   "resting-heart-rate": "bpm",
   height: "meters",
   "body-mass": "kilograms",
+  "cycling-cadence": "revolutionsPerMinute",
   "nutrition-energy-consumed": "energyKilocalories",
   "nutrition-protein": "proteinGrams",
   "nutrition-total-carbohydrate": "totalCarbohydrateGrams",
@@ -876,7 +880,10 @@ function createNitroHealthMock(options = {}) {
     identityCounters[dataType] += 1;
     const recordId = `mock-${dataType}-${identityCounters[dataType]}`;
 
-    if (profileName === "polling" && dataType === "heart-rate") {
+    if (
+      profileName === "polling" &&
+      (dataType === "heart-rate" || dataType === "cycling-cadence")
+    ) {
       return {
         kind: "record-child",
         id: `${recordId}#0`,
@@ -1216,6 +1223,7 @@ function createNitroHealthMock(options = {}) {
     readWorkouts: createMockFunction((query) => readSamples("workout", query)),
     readNutrition: createMockFunction((query) => readSamples("nutrition", query)),
     readMindfulness: createMockFunction((query) => readSamples("mindfulness", query)),
+    readCyclingCadence: createMockFunction((query) => readSamples("cycling-cadence", query)),
     saveSteps: createMockFunction((samples) => saveSamples("steps", samples)),
     saveDistance: createMockFunction((samples) =>
       saveSamples(
@@ -1323,6 +1331,7 @@ function createNitroHealthMock(options = {}) {
     }),
     saveNutrition: createMockFunction((samples) => saveSamples("nutrition", samples)),
     saveMindfulness: createMockFunction((samples) => saveSamples("mindfulness", samples)),
+    saveCyclingCadence: createMockFunction((samples) => saveSamples("cycling-cadence", samples)),
     deleteRecordsByIds: createMockFunction((_dataType, records) => {
       if (records.length === 0) {
         return Promise.reject(

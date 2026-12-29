@@ -295,6 +295,26 @@ func makeRespiratoryRateQuantitySamples(
     }
 }
 
+func makeCyclingCadenceQuantitySamples(
+    samples: [NativeCyclingCadenceSampleInput],
+    quantityType: HKQuantityType
+) throws -> [HKQuantitySample] {
+    let revolutionsPerMinuteUnit = HKUnit.count().unitDivided(by: HKUnit.minute())
+
+    return try samples.map { sample in
+        let date = Date(timeIntervalSince1970: sample.timeMs / 1000)
+
+        return HKQuantitySample(
+            type: quantityType,
+            quantity: HKQuantity(unit: revolutionsPerMinuteUnit, doubleValue: sample.revolutionsPerMinute),
+            start: date,
+            end: date,
+            device: sample.writeMetadata.healthKitDevice,
+            metadata: try sample.writeMetadata.healthKitMetadata()
+        )
+    }
+}
+
 func makeBodyFatQuantitySamples(
     samples: [NativeBodyFatSampleInput],
     quantityType: HKQuantityType

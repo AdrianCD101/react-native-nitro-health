@@ -50,7 +50,7 @@ do {
 Cursors are short-lived and work only for the read that created them. Don't store them. Any other
 cursor rejects with `invalid-cursor`.
 
-On Android, heart-rate and sleep reads count parent records toward `limit`, so a page can hold more
+On Android, heart-rate, cycling-cadence and sleep reads count parent records toward `limit`, so a page can hold more
 samples than you asked for.
 
 To keep a local copy up to date, read everything once and then follow [changes](/docs/changes).

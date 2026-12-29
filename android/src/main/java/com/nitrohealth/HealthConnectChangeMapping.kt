@@ -12,6 +12,7 @@ import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
@@ -37,6 +38,7 @@ import com.margelo.nitro.nitrohealth.NativeBasalBodyTemperatureSample
 import com.margelo.nitro.nitrohealth.NativeBodyFatSample
 import com.margelo.nitro.nitrohealth.NativeBodyTemperatureSample
 import com.margelo.nitro.nitrohealth.NativeBodyMassSample
+import com.margelo.nitro.nitrohealth.NativeCyclingCadenceSample
 import com.margelo.nitro.nitrohealth.NativeDistanceSample
 import com.margelo.nitro.nitrohealth.NativeHealthChange
 import com.margelo.nitro.nitrohealth.NativeFloorsClimbedSample
@@ -210,6 +212,11 @@ private fun makeNativeUpsertionChange(
             recordId = recordId,
             mindfulnessSamples = arrayOf(makeNativeMindfulnessSample(record))
         )
+        is CyclingPedalingCadenceRecord -> makeNativeChange(
+            type = "upsert",
+            recordId = recordId,
+            cyclingCadenceSamples = makeNativeCyclingCadenceSamples(record)
+        )
         else -> throw NitroHealthException(
             NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned an unsupported record type: ${record.javaClass.name}"
@@ -242,7 +249,8 @@ private fun makeNativeChange(
     bodyMassSamples: Array<NativeBodyMassSample>? = null,
     workoutSamples: Array<NativeWorkoutSample>? = null,
     nutritionSamples: Array<NativeNutritionSample>? = null,
-    mindfulnessSamples: Array<NativeMindfulnessSample>? = null
+    mindfulnessSamples: Array<NativeMindfulnessSample>? = null,
+    cyclingCadenceSamples: Array<NativeCyclingCadenceSample>? = null
 ): NativeHealthChange {
     return NativeHealthChange(
         type = type,
@@ -270,6 +278,7 @@ private fun makeNativeChange(
         workoutSamples = workoutSamples,
         nutritionSamples = nutritionSamples,
         mindfulnessSamples = mindfulnessSamples,
+        cyclingCadenceSamples = cyclingCadenceSamples,
         dummyNonEquatable = null
     )
 }

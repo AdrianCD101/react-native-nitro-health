@@ -545,12 +545,16 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             )
         }
 
-        let healthKitTypes = try makeHealthKitTypeSets(permissions: permissions)
+        let supportedPermissions = permissions.filter { supportsHealthKitDataType($0.dataType) }
+        let healthKitTypes = try makeHealthKitTypeSets(permissions: supportedPermissions)
 
         return Promise<NativeHealthAuthorizationResult>.async {
-            let success = try await self.requestHealthKitAuthorization(healthKitTypes: healthKitTypes)
-            guard success else {
-                throw NitroHealthError(code: .platformError, message: "HealthKit did not complete the authorization request")
+            // HealthKit fails a request without any types.
+            if !supportedPermissions.isEmpty {
+                let success = try await self.requestHealthKitAuthorization(healthKitTypes: healthKitTypes)
+                guard success else {
+                    throw NitroHealthError(code: .platformError, message: "HealthKit did not complete the authorization request")
+                }
             }
 
             return NativeHealthAuthorizationResult(
@@ -789,6 +793,14 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     private func makeHealthKitPermissionStatusEntry(
         permission: NativeHealthPermission
     ) throws -> NativeHealthPermissionStatusEntry {
+        guard supportsHealthKitDataType(permission.dataType) else {
+            return NativeHealthPermissionStatusEntry(
+                permission: permission,
+                status: .unsupported,
+                nutrients: nil
+            )
+        }
+
         let status: NativeHealthPermissionStatus
         var nutrients: [NativeNutrientPermissionStatus]?
 

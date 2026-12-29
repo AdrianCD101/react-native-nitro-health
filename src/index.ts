@@ -53,6 +53,10 @@ export type { BodyMassSample } from "./BodyMassSample";
 
 export type { BodyMassSampleInput } from "./BodyMassSampleInput";
 
+export type { CyclingCadenceSample } from "./CyclingCadenceSample";
+
+export type { CyclingCadenceSampleInput } from "./CyclingCadenceSampleInput";
+
 export type { DistanceSample } from "./DistanceSample";
 
 export type { DistanceSampleInput } from "./DistanceSampleInput";

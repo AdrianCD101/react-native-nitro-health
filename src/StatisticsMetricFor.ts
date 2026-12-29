@@ -14,6 +14,7 @@ export interface StatisticsMetricsByDataType {
   sleep: "duration";
   workout: "duration";
   mindfulness: "duration";
+  "cycling-cadence": "avg" | "min" | "max";
   "nutrition-energy-consumed": "sum";
   "nutrition-protein": "sum";
   "nutrition-total-carbohydrate": "sum";

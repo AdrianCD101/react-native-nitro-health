@@ -1,8 +1,8 @@
 /**
  * Current state reported for one permission by {@linkcode NitroHealth.getPermissionStatuses}.
  *
- * `unsupported` means this device can't store the data type, so the user can't be asked. Only Android
- * reports it, for `mindfulness` on versions whose Health Connect doesn't have it.
+ * `unsupported` means this device can't store the data type, so the user can't be asked. That is
+ * `mindfulness` on some Android versions, and `cycling-cadence` before iOS 17.
  */
 export type HealthPermissionStatus =
   | "granted"

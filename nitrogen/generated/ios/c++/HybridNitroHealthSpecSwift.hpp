@@ -142,6 +142,8 @@ namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSample; }
 // Forward declaration of `NativeMindfulnessSessionType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeMindfulnessSessionType; }
+// Forward declaration of `NativeCyclingCadenceSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSample; }
 // Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDay` to properly resolve imports.
@@ -204,6 +206,8 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSamplePage; }
 // Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSamplePage; }
+// Forward declaration of `NativeCyclingCadenceSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSamplePage; }
 // Forward declaration of `NativeActivitySummary` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
 // Forward declaration of `NativeActivityMoveMode` to properly resolve imports.
@@ -264,6 +268,8 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeNutritionSampleInput; }
 // Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
+// Forward declaration of `NativeCyclingCadenceSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSampleInput; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
@@ -355,6 +361,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeNutritionMealType.hpp"
 #include "NativeMindfulnessSample.hpp"
 #include "NativeMindfulnessSessionType.hpp"
+#include "NativeCyclingCadenceSample.hpp"
 #include "NativeHealthDaysResult.hpp"
 #include "NativeHealthDay.hpp"
 #include "NativeHealthChangedRange.hpp"
@@ -386,6 +393,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeWorkoutSamplePage.hpp"
 #include "NativeNutritionSamplePage.hpp"
 #include "NativeMindfulnessSamplePage.hpp"
+#include "NativeCyclingCadenceSamplePage.hpp"
 #include "NativeActivitySummary.hpp"
 #include "NativeActivityMoveMode.hpp"
 #include "NativeHealthWriteResult.hpp"
@@ -416,6 +424,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeWorkoutSampleInput.hpp"
 #include "NativeNutritionSampleInput.hpp"
 #include "NativeMindfulnessSampleInput.hpp"
+#include "NativeCyclingCadenceSampleInput.hpp"
 #include "NativeHealthDeleteResult.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"
@@ -791,6 +800,14 @@ namespace margelo::nitro::nitrohealth {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>> readCyclingCadence(const NativeHealthDateRangeQuery& query) override {
+      auto __result = _swiftPart.readCyclingCadence(std::forward<decltype(query)>(query));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> readActivitySummaries(const NativeHealthTimeRangeQuery& query) override {
       auto __result = _swiftPart.readActivitySummaries(std::forward<decltype(query)>(query));
       if (__result.hasError()) [[unlikely]] {
@@ -969,6 +986,14 @@ namespace margelo::nitro::nitrohealth {
     }
     inline std::shared_ptr<Promise<NativeHealthWriteResult>> saveMindfulness(const std::vector<NativeMindfulnessSampleInput>& samples) override {
       auto __result = _swiftPart.saveMindfulness(samples);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeHealthWriteResult>> saveCyclingCadence(const std::vector<NativeCyclingCadenceSampleInput>& samples) override {
+      auto __result = _swiftPart.saveCyclingCadence(samples);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

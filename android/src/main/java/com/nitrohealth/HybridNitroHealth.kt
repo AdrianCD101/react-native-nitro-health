@@ -18,6 +18,7 @@ import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
@@ -63,6 +64,8 @@ import com.margelo.nitro.nitrohealth.NativeBloodPressureSampleInput
 import com.margelo.nitro.nitrohealth.NativeBloodPressureSamplePage
 import com.margelo.nitro.nitrohealth.NativeBodyMassSampleInput
 import com.margelo.nitro.nitrohealth.NativeBodyMassSamplePage
+import com.margelo.nitro.nitrohealth.NativeCyclingCadenceSampleInput
+import com.margelo.nitro.nitrohealth.NativeCyclingCadenceSamplePage
 import com.margelo.nitro.nitrohealth.NativeDistanceSampleInput
 import com.margelo.nitro.nitrohealth.NativeDistanceSamplePage
 import com.margelo.nitro.nitrohealth.NativeDistanceScope
@@ -924,6 +927,27 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         }
     }
 
+    // Cadence is a series record, so its readings are flattened and ordered like heart rate.
+    override fun readCyclingCadence(query: NativeHealthDateRangeQuery): Promise<NativeCyclingCadenceSamplePage> {
+        return healthConnectPromise {
+            val client = requireReadableClient("cyclingCadence")
+            val response = client.readRecords(
+                makeSampleReadRecordsRequest("cyclingCadence", CyclingPedalingCadenceRecord::class, query)
+            )
+            val samples = response.records.flatMap { makeNativeCyclingCadenceSamples(it).asIterable() }
+            val ordered = if (query.ascending) {
+                samples.sortedBy { it.timeMs }
+            } else {
+                samples.sortedByDescending { it.timeMs }
+            }
+
+            NativeCyclingCadenceSamplePage(
+                samples = ordered.toTypedArray(),
+                nextCursor = response.pageToken?.let { encodeSampleCursor("cyclingCadence", query, it) }
+            )
+        }
+    }
+
     override fun readMindfulness(query: NativeHealthDateRangeQuery): Promise<NativeMindfulnessSamplePage> {
         return healthConnectPromise {
             val client = requireReadableClient("mindfulness")
@@ -1043,6 +1067,17 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return healthConnectPromise {
             val records = toNutritionRecords(samples)
             val client = requireWritableClient("nutrition")
+            val response = client.insertRecords(records)
+            makeHealthWriteResult(client, records, response.recordIdsList)
+        }
+    }
+
+    override fun saveCyclingCadence(
+        samples: Array<NativeCyclingCadenceSampleInput>
+    ): Promise<NativeHealthWriteResult> {
+        return healthConnectPromise {
+            val records = toCyclingPedalingCadenceRecords(samples)
+            val client = requireWritableClient("cyclingCadence")
             val response = client.insertRecords(records)
             makeHealthWriteResult(client, records, response.recordIdsList)
         }

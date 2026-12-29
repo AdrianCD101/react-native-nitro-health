@@ -13,6 +13,7 @@ import type {
   IOSBodyTemperatureSensorLocation,
 } from "../BodyTemperatureMetadata";
 import type { BodyTemperatureSample } from "../BodyTemperatureSample";
+import type { CyclingCadenceSample } from "../CyclingCadenceSample";
 import type { DistanceSample } from "../DistanceSample";
 import type { DistanceWriteResult } from "../DistanceScope";
 import type { FloorsClimbedSample } from "../FloorsClimbedSample";
@@ -34,6 +35,7 @@ import type { NativeBloodPressureSample } from "../NativeBloodPressureSample";
 import type { NativeBodyFatSample } from "../NativeBodyFatSample";
 import type { NativeBodyMassSample } from "../NativeBodyMassSample";
 import type { NativeBodyTemperatureSample } from "../NativeBodyTemperatureSample";
+import type { NativeCyclingCadenceSample } from "../NativeCyclingCadenceSample";
 import type { NativeDistanceSample } from "../NativeDistanceSample";
 import type { NativeDistanceWriteResult } from "../NativeDistanceWriteResult";
 import type { NativeFloorsClimbedSample } from "../NativeFloorsClimbedSample";
@@ -680,6 +682,14 @@ export function makeRespiratoryRateSample(
     ...makeHealthSampleMetadata(sample.sampleMetadata),
     date: new Date(sample.timeMs),
     breathsPerMinute: sample.breathsPerMinute,
+  };
+}
+
+export function makeCyclingCadenceSample(sample: NativeCyclingCadenceSample): CyclingCadenceSample {
+  return {
+    ...makeHealthSampleMetadata(sample.sampleMetadata),
+    date: new Date(sample.timeMs),
+    revolutionsPerMinute: sample.revolutionsPerMinute,
   };
 }
 
