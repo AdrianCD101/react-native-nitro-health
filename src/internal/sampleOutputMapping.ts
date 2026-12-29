@@ -26,6 +26,7 @@ import type { HeartRateVariabilitySample } from "../HeartRateVariabilitySample";
 import type { HeightSample } from "../HeightSample";
 import type { HydrationSample } from "../HydrationSample";
 import type { LeanBodyMassSample } from "../LeanBodyMassSample";
+import type { MenstrualFlowSample } from "../MenstrualFlowSample";
 import type { AndroidMindfulnessMetadata } from "../MindfulnessMetadata";
 import type { MindfulnessSample } from "../MindfulnessSample";
 import type { NativeActiveEnergyBurnedSample } from "../NativeActiveEnergyBurnedSample";
@@ -46,6 +47,7 @@ import type { NativeHeartRateVariabilitySample } from "../NativeHeartRateVariabi
 import type { NativeHeightSample } from "../NativeHeightSample";
 import type { NativeHydrationSample } from "../NativeHydrationSample";
 import type { NativeLeanBodyMassSample } from "../NativeLeanBodyMassSample";
+import type { NativeMenstrualFlowSample } from "../NativeMenstrualFlowSample";
 import type { NativeMindfulnessSample } from "../NativeMindfulnessSample";
 import type { NativeNutritionSample } from "../NativeNutritionSample";
 import type { NativeOxygenSaturationSample } from "../NativeOxygenSaturationSample";
@@ -497,6 +499,21 @@ export function makeMindfulnessSample(sample: NativeMindfulnessSample): Mindfuln
   }
 
   return mindfulness;
+}
+
+export function makeMenstrualFlowSample(sample: NativeMenstrualFlowSample): MenstrualFlowSample {
+  const menstrualFlow: MenstrualFlowSample = {
+    ...makeHealthSampleMetadata(sample.sampleMetadata),
+    startDate: new Date(sample.startTimeMs),
+    endDate: new Date(sample.endTimeMs),
+    flow: sample.flow,
+  };
+
+  if (sample.iosIsCycleStart !== undefined) {
+    menstrualFlow.metadata = { ios: { isCycleStart: sample.iosIsCycleStart } };
+  }
+
+  return menstrualFlow;
 }
 
 export function makeFloorsClimbedSample(sample: NativeFloorsClimbedSample): FloorsClimbedSample {

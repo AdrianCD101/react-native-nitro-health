@@ -35,6 +35,7 @@ const healthDataTypes = new Set([
   "mindfulness",
   "cycling-cadence",
   "wheelchair-pushes",
+  "menstrual-flow",
 ]);
 
 const statisticsOnlyDataTypes = new Set(["basal-energy-burned", "total-energy-burned"]);
@@ -299,6 +300,7 @@ const writableDataTypes = [
   "mindfulness",
   "cycling-cadence",
   "wheelchair-pushes",
+  "menstrual-flow",
 ];
 
 const mockOrigin = {
@@ -1229,6 +1231,7 @@ function createNitroHealthMock(options = {}) {
     readMindfulness: createMockFunction((query) => readSamples("mindfulness", query)),
     readCyclingCadence: createMockFunction((query) => readSamples("cycling-cadence", query)),
     readWheelchairPushes: createMockFunction((query) => readSamples("wheelchair-pushes", query)),
+    readMenstrualFlow: createMockFunction((query) => readSamples("menstrual-flow", query)),
     saveSteps: createMockFunction((samples) => saveSamples("steps", samples)),
     saveDistance: createMockFunction((samples) =>
       saveSamples(
@@ -1339,6 +1342,17 @@ function createNitroHealthMock(options = {}) {
     saveCyclingCadence: createMockFunction((samples) => saveSamples("cycling-cadence", samples)),
     saveWheelchairPushes: createMockFunction((samples) =>
       saveSamples("wheelchair-pushes", samples),
+    ),
+    saveMenstrualFlow: createMockFunction((samples) =>
+      saveSamples("menstrual-flow", samples, (sample) => {
+        const { date, ...fields } = defaultStoredFields(sample);
+
+        if (profileName !== "observer") {
+          delete fields.metadata;
+        }
+
+        return { ...fields, startDate: date, endDate: date };
+      }),
     ),
     deleteRecordsByIds: createMockFunction((_dataType, records) => {
       if (records.length === 0) {

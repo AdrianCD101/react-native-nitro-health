@@ -99,6 +99,7 @@ import {
   makeNativeHydrationSampleInput,
   makeNativeVo2MaxSampleInput,
   makeNativeLeanBodyMassSampleInput,
+  makeNativeMenstrualFlowSampleInput,
   makeNativeMindfulnessSampleInput,
   makeNativeNutritionSampleInput,
   makeNativeOxygenSaturationSampleInput,
@@ -129,6 +130,7 @@ import {
   makeHydrationSample,
   makeVo2MaxSample,
   makeLeanBodyMassSample,
+  makeMenstrualFlowSample,
   makeMindfulnessSample,
   makeNutritionSample,
   makeOxygenSaturationSample,
@@ -170,6 +172,8 @@ import {
 } from "./internal/workflowMapping";
 import type { LeanBodyMassSample } from "./LeanBodyMassSample";
 import type { LeanBodyMassSampleInput } from "./LeanBodyMassSampleInput";
+import type { MenstrualFlowSample } from "./MenstrualFlowSample";
+import type { MenstrualFlowSampleInput } from "./MenstrualFlowSampleInput";
 import type { MindfulnessSample } from "./MindfulnessSample";
 import type { MindfulnessSampleInput } from "./MindfulnessSampleInput";
 import type { NutritionSample } from "./NutritionSample";
@@ -601,6 +605,15 @@ export interface NitroHealth {
     query: HealthDateRangeQuery,
   ): Promise<HealthSamplePage<WheelchairPushesSample>>;
   /**
+   * Reads paginated menstrual flow. On Android, periods that an app logged only as a start and an end
+   * are not returned.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
+  readMenstrualFlow(query: HealthDateRangeQuery): Promise<HealthSamplePage<MenstrualFlowSample>>;
+  /**
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveSteps(samples: Array<StepSampleInput>): Promise<HealthWriteResult>;
@@ -717,6 +730,13 @@ export interface NitroHealth {
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveWheelchairPushes(samples: Array<WheelchairPushesSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * Saves menstrual flow. Android can't store {@linkcode MenstrualFlowSampleInput.metadata}, so it
+   * ignores it.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
+  saveMenstrualFlow(samples: Array<MenstrualFlowSampleInput>): Promise<HealthWriteResult>;
   /**
    * Deletes independently deletable records by physical identity.
    *
@@ -1077,6 +1097,12 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
       makeWheelchairPushesSample,
     );
   },
+  async readMenstrualFlow(query) {
+    return makeSamplePage(
+      await NitroHealthNative.readMenstrualFlow(makeNativeSampleQuery(query)),
+      makeMenstrualFlowSample,
+    );
+  },
   async saveSteps(samples) {
     assertNonEmptySamples(samples);
     const nativeSamples = samples.map(makeNativeStepSampleInput);
@@ -1300,6 +1326,16 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeHealthWriteResult(
       await NitroHealthNative.saveWheelchairPushes(nativeSamples),
+      samples.length,
+    );
+  },
+  async saveMenstrualFlow(samples) {
+    assertNonEmptySamples(samples);
+    const nativeSamples = samples.map(makeNativeMenstrualFlowSampleInput);
+    assertUniqueSampleSyncIds(samples);
+
+    return makeHealthWriteResult(
+      await NitroHealthNative.saveMenstrualFlow(nativeSamples),
       samples.length,
     );
   },

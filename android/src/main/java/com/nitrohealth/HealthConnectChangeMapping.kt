@@ -21,6 +21,7 @@ import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.MenstruationFlowRecord
 import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -48,6 +49,7 @@ import com.margelo.nitro.nitrohealth.NativeHeartRateVariabilitySample
 import com.margelo.nitro.nitrohealth.NativeHeightSample
 import com.margelo.nitro.nitrohealth.NativeHydrationSample
 import com.margelo.nitro.nitrohealth.NativeLeanBodyMassSample
+import com.margelo.nitro.nitrohealth.NativeMenstrualFlowSample
 import com.margelo.nitro.nitrohealth.NativeMindfulnessSample
 import com.margelo.nitro.nitrohealth.NativeNutritionSample
 import com.margelo.nitro.nitrohealth.NativeOxygenSaturationSample
@@ -224,6 +226,11 @@ private fun makeNativeUpsertionChange(
             recordId = recordId,
             wheelchairPushesSamples = arrayOf(makeNativeWheelchairPushesSample(record))
         )
+        is MenstruationFlowRecord -> makeNativeChange(
+            type = "upsert",
+            recordId = recordId,
+            menstrualFlowSamples = arrayOf(makeNativeMenstrualFlowSample(record))
+        )
         else -> throw NitroHealthException(
             NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned an unsupported record type: ${record.javaClass.name}"
@@ -258,7 +265,8 @@ private fun makeNativeChange(
     nutritionSamples: Array<NativeNutritionSample>? = null,
     mindfulnessSamples: Array<NativeMindfulnessSample>? = null,
     cyclingCadenceSamples: Array<NativeCyclingCadenceSample>? = null,
-    wheelchairPushesSamples: Array<NativeWheelchairPushesSample>? = null
+    wheelchairPushesSamples: Array<NativeWheelchairPushesSample>? = null,
+    menstrualFlowSamples: Array<NativeMenstrualFlowSample>? = null
 ): NativeHealthChange {
     return NativeHealthChange(
         type = type,
@@ -288,6 +296,7 @@ private fun makeNativeChange(
         mindfulnessSamples = mindfulnessSamples,
         cyclingCadenceSamples = cyclingCadenceSamples,
         wheelchairPushesSamples = wheelchairPushesSamples,
+        menstrualFlowSamples = menstrualFlowSamples,
         dummyNonEquatable = null
     )
 }

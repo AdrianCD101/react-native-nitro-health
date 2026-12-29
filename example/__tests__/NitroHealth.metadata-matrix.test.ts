@@ -23,6 +23,7 @@ import type { NativeHeartRateVariabilitySample } from "../../src/NativeHeartRate
 import type { NativeHeightSample } from "../../src/NativeHeightSample";
 import type { NativeHydrationSample } from "../../src/NativeHydrationSample";
 import type { NativeLeanBodyMassSample } from "../../src/NativeLeanBodyMassSample";
+import type { NativeMenstrualFlowSample } from "../../src/NativeMenstrualFlowSample";
 import type { NativeMindfulnessSample } from "../../src/NativeMindfulnessSample";
 import type { NativeNutritionSample } from "../../src/NativeNutritionSample";
 import type { NativeOxygenSaturationSample } from "../../src/NativeOxygenSaturationSample";
@@ -69,6 +70,7 @@ interface NativeSampleByDataType extends Record<HealthDataType, unknown> {
   mindfulness: NativeMindfulnessSample;
   "cycling-cadence": NativeCyclingCadenceSample;
   "wheelchair-pushes": NativeWheelchairPushesSample;
+  "menstrual-flow": NativeMenstrualFlowSample;
 }
 
 type NativeChangeSampleField = {
@@ -175,6 +177,7 @@ const nativeSamples = {
   mindfulness: { ...sampleMetadata, startTimeMs, endTimeMs, androidSessionType: "breathing" },
   "cycling-cadence": { ...sampleMetadata, timeMs: startTimeMs, revolutionsPerMinute: 85.5 },
   "wheelchair-pushes": { ...sampleMetadata, startTimeMs, endTimeMs, count: 420 },
+  "menstrual-flow": { ...sampleMetadata, startTimeMs, endTimeMs, flow: "medium" },
   workout: {
     ...sampleMetadata,
     startTimeMs,
@@ -421,6 +424,16 @@ const readMatrix = {
     },
     change: nativeUpsert("wheelchairPushesSamples", [nativeSamples["wheelchair-pushes"]]),
   },
+  "menstrual-flow": {
+    async read() {
+      mockNitroHealth.readMenstrualFlow.mockResolvedValue({
+        samples: [nativeSamples["menstrual-flow"]],
+      });
+
+      return (await NitroHealth.readMenstrualFlow(query)).samples[0];
+    },
+    change: nativeUpsert("menstrualFlowSamples", [nativeSamples["menstrual-flow"]]),
+  },
 } satisfies ReadMatrix;
 
 const sync = { id: "metadata-sync-id", version: 4 } as const;
@@ -612,6 +625,18 @@ const writeMatrix = {
         { ...publicWriteMetadata, startDate, endDate, count: 420 },
       ]),
     nativeMetadata: () => mockNitroHealth.saveWheelchairPushes.mock.calls[0]?.[0][0]?.writeMetadata,
+  },
+  "menstrual-flow": {
+    save: () =>
+      NitroHealth.saveMenstrualFlow([
+        {
+          ...publicWriteMetadata,
+          date: startDate,
+          flow: "medium",
+          metadata: { ios: { isCycleStart: true } },
+        },
+      ]),
+    nativeMetadata: () => mockNitroHealth.saveMenstrualFlow.mock.calls[0]?.[0][0]?.writeMetadata,
   },
 } satisfies WriteMatrix;
 

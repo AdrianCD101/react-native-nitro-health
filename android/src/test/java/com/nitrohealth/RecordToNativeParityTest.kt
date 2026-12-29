@@ -21,6 +21,7 @@ import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.MealType
+import androidx.health.connect.client.records.MenstruationFlowRecord
 import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -64,6 +65,7 @@ import com.margelo.nitro.nitrohealth.NativeHeartRateVariabilitySample
 import com.margelo.nitro.nitrohealth.NativeHeightSample
 import com.margelo.nitro.nitrohealth.NativeHydrationSample
 import com.margelo.nitro.nitrohealth.NativeLeanBodyMassSample
+import com.margelo.nitro.nitrohealth.NativeMenstrualFlowSample
 import com.margelo.nitro.nitrohealth.NativeMindfulnessSample
 import com.margelo.nitro.nitrohealth.NativeNutritionSample
 import com.margelo.nitro.nitrohealth.NativeOxygenSaturationSample
@@ -182,7 +184,8 @@ class RecordToNativeParityTest {
             change.nutritionSamples,
             change.mindfulnessSamples,
             change.cyclingCadenceSamples,
-            change.wheelchairPushesSamples
+            change.wheelchairPushesSamples,
+            change.menstrualFlowSamples
         ).count { it != null }
     }
 
@@ -372,6 +375,12 @@ class RecordToNativeParityTest {
                 endZoneOffset = null,
                 count = 420,
                 metadata = metadata
+            ),
+            "menstrualFlow" to MenstruationFlowRecord(
+                time = start,
+                zoneOffset = null,
+                metadata = metadata,
+                flow = MenstruationFlowRecord.FLOW_MEDIUM
             )
         )
     }
@@ -403,6 +412,7 @@ class RecordToNativeParityTest {
             is MindfulnessSessionRecord -> listOf(makeNativeMindfulnessSample(record))
             is CyclingPedalingCadenceRecord -> makeNativeCyclingCadenceSamples(record).toList()
             is WheelchairPushesRecord -> listOf(makeNativeWheelchairPushesSample(record))
+            is MenstruationFlowRecord -> listOf(makeNativeMenstrualFlowSample(record))
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -434,6 +444,7 @@ class RecordToNativeParityTest {
             is MindfulnessSessionRecord -> change.mindfulnessSamples!!.toList()
             is CyclingPedalingCadenceRecord -> change.cyclingCadenceSamples!!.toList()
             is WheelchairPushesRecord -> change.wheelchairPushesSamples!!.toList()
+            is MenstruationFlowRecord -> change.menstrualFlowSamples!!.toList()
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -465,6 +476,7 @@ class RecordToNativeParityTest {
             is NativeMindfulnessSample -> sample.sampleMetadata
             is NativeCyclingCadenceSample -> sample.sampleMetadata
             is NativeWheelchairPushesSample -> sample.sampleMetadata
+            is NativeMenstrualFlowSample -> sample.sampleMetadata
             else -> error("Unsupported test sample ${sample.javaClass.name}")
         }
     }

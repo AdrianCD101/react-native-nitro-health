@@ -204,6 +204,14 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 // Forward declaration of `NativeLeanBodyMassSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSample; }
+// Forward declaration of `NativeMenstrualFlowLevel` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeMenstrualFlowLevel; }
+// Forward declaration of `NativeMenstrualFlowSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSampleInput; }
+// Forward declaration of `NativeMenstrualFlowSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSamplePage; }
+// Forward declaration of `NativeMenstrualFlowSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSample; }
 // Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 // Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
@@ -394,6 +402,10 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeLeanBodyMassSample.hpp"
 #include "NativeLeanBodyMassSampleInput.hpp"
 #include "NativeLeanBodyMassSamplePage.hpp"
+#include "NativeMenstrualFlowLevel.hpp"
+#include "NativeMenstrualFlowSample.hpp"
+#include "NativeMenstrualFlowSampleInput.hpp"
+#include "NativeMenstrualFlowSamplePage.hpp"
 #include "NativeMindfulnessSample.hpp"
 #include "NativeMindfulnessSampleInput.hpp"
 #include "NativeMindfulnessSamplePage.hpp"

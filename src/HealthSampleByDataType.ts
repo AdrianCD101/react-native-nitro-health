@@ -13,6 +13,7 @@ import type { HeartRateVariabilitySample } from "./HeartRateVariabilitySample";
 import type { HeightSample } from "./HeightSample";
 import type { HydrationSample } from "./HydrationSample";
 import type { LeanBodyMassSample } from "./LeanBodyMassSample";
+import type { MenstrualFlowSample } from "./MenstrualFlowSample";
 import type { MindfulnessSample } from "./MindfulnessSample";
 import type { NutritionSample } from "./NutritionSample";
 import type { OxygenSaturationSample } from "./OxygenSaturationSample";
@@ -76,4 +77,6 @@ export interface HealthSampleByDataType {
   "cycling-cadence": CyclingCadenceSample;
   /** Wheelchair pushes intervals. */
   "wheelchair-pushes": WheelchairPushesSample;
+  /** Menstrual flow. */
+  "menstrual-flow": MenstrualFlowSample;
 }

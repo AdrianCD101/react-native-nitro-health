@@ -27,6 +27,8 @@ import type { HeartRateSampleInput } from "../HeartRateSampleInput";
 import type { HeightSampleInput } from "../HeightSampleInput";
 import type { HydrationSampleInput } from "../HydrationSampleInput";
 import type { LeanBodyMassSampleInput } from "../LeanBodyMassSampleInput";
+import type { WritableMenstrualFlowLevel } from "../MenstrualFlowLevel";
+import type { MenstrualFlowSampleInput } from "../MenstrualFlowSampleInput";
 import type { AndroidMindfulnessSessionType } from "../MindfulnessMetadata";
 import type { MindfulnessSampleInput } from "../MindfulnessSampleInput";
 import type { NativeActiveEnergyBurnedSampleInput } from "../NativeActiveEnergyBurnedSampleInput";
@@ -43,6 +45,7 @@ import type { NativeHeartRateSampleInput } from "../NativeHeartRateSampleInput";
 import type { NativeHeightSampleInput } from "../NativeHeightSampleInput";
 import type { NativeHydrationSampleInput } from "../NativeHydrationSampleInput";
 import type { NativeLeanBodyMassSampleInput } from "../NativeLeanBodyMassSampleInput";
+import type { NativeMenstrualFlowSampleInput } from "../NativeMenstrualFlowSampleInput";
 import type { NativeMindfulnessSampleInput } from "../NativeMindfulnessSampleInput";
 import type { NativeMindfulnessSessionType } from "../NativeMindfulnessSessionType";
 import type { NativeNutritionSampleInput } from "../NativeNutritionSampleInput";
@@ -1259,6 +1262,47 @@ export function makeNativeMindfulnessSampleInput(
   return {
     ...makeSampleInterval(sample, index),
     ...makeNativeMindfulnessMetadata(sample.metadata, index),
+    writeMetadata: makeNativeWriteMetadata(sample, index),
+  };
+}
+
+const WRITABLE_MENSTRUAL_FLOW_LEVELS = new Set<string>([
+  "unspecified",
+  "light",
+  "medium",
+  "heavy",
+] satisfies Array<WritableMenstrualFlowLevel>);
+
+function parseCycleStart(metadata: MenstrualFlowSampleInput["metadata"], index: number): boolean {
+  const label = `samples[${index}]: metadata`;
+  assertMetadataBlock(metadata, ["ios"], label);
+  assertMetadataBlock(metadata.ios, ["isCycleStart"], `${label}.ios`);
+  const { isCycleStart } = metadata.ios;
+
+  if (typeof isCycleStart !== "boolean") {
+    throw new HealthError("invalid-argument", `${label}.ios.isCycleStart must be true or false`);
+  }
+
+  return isCycleStart;
+}
+
+export function makeNativeMenstrualFlowSampleInput(
+  sample: MenstrualFlowSampleInput,
+  index: number,
+): NativeMenstrualFlowSampleInput {
+  const timeMs = makeSampleInstant(sample, index);
+
+  if (!WRITABLE_MENSTRUAL_FLOW_LEVELS.has(sample.flow)) {
+    throw new HealthError(
+      "invalid-argument",
+      `samples[${index}]: flow must be one of: ${[...WRITABLE_MENSTRUAL_FLOW_LEVELS].join(", ")}`,
+    );
+  }
+
+  return {
+    timeMs,
+    flow: sample.flow,
+    iosIsCycleStart: parseCycleStart(sample.metadata, index),
     writeMetadata: makeNativeWriteMetadata(sample, index),
   };
 }

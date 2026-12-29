@@ -31,7 +31,19 @@ func makeHealthKitSampleType(dataType: String) throws -> HKSampleType {
         return try makeMindfulnessCategoryType()
     }
 
+    if dataType == "menstrualFlow" {
+        return try makeMenstrualFlowCategoryType()
+    }
+
     return try makeHealthKitQuantityType(dataType: dataType)
+}
+
+func makeMenstrualFlowCategoryType() throws -> HKCategoryType {
+    guard let categoryType = HKObjectType.categoryType(forIdentifier: .menstrualFlow) else {
+        throw NitroHealthError(code: .unsupported, message: "Health data type is not available on this device: menstrual flow")
+    }
+
+    return categoryType
 }
 
 func makeMindfulnessCategoryType() throws -> HKCategoryType {

@@ -1,0 +1,56 @@
+---
+title: "Cycle tracking"
+description: "Read and write menstrual flow."
+---
+
+## Write menstrual flow
+
+`menstrual-flow` is how heavy the user's flow was at a moment. Save it as often as they log it:
+
+```ts
+await NitroHealth.saveMenstrualFlow([
+  {
+    date: new Date("2026-08-04T09:00:00.000Z"),
+    flow: "medium",
+    metadata: { ios: { isCycleStart: true } },
+  },
+  {
+    date: new Date("2026-08-05T09:00:00.000Z"),
+    flow: "light",
+    metadata: { ios: { isCycleStart: false } },
+  },
+]);
+```
+
+| Field                       | Accepted                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `flow`                      | `light`, `medium`, `heavy`, or `unspecified` when the user didn't say how heavy |
+| `metadata.ios.isCycleStart` | `true` for the first sample of a cycle, `false` for the others                  |
+
+`isCycleStart` is required, because HealthKit requires it and has no value for "unknown". Android
+can't store it and ignores it, but a save without it rejects with `invalid-argument` there too.
+
+## Read menstrual flow
+
+```ts
+const { samples } = await NitroHealth.readMenstrualFlow({ startDate, endDate });
+
+for (const { startDate, endDate, flow, metadata } of samples) {
+  console.log(startDate, endDate, flow, metadata?.ios.isCycleStart);
+}
+```
+
+|                    | iOS                                                                   | Android         |
+| ------------------ | --------------------------------------------------------------------- | --------------- |
+| **Time**           | A moment, a day or a whole period, depending on the app that saved it | Always a moment |
+| **`flow`**         | Can also be `none`, when the user logged that there was no flow       | Never `none`    |
+| **`isCycleStart`** | Returned                                                              | No `metadata`   |
+
+For a moment, `startDate` and `endDate` are the same. A `none` sample is not flow, so leave it out
+when you count the days of a period.
+
+## Periods on Android
+
+Health Connect also has a record for a period as a whole, with a start, an end and no flow.
+`readMenstrualFlow()` doesn't return those, so an empty list doesn't mean that the user logged no
+period. The Android permission, `READ_MENSTRUATION`, covers both.

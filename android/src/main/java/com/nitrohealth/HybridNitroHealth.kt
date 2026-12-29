@@ -26,6 +26,7 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
+import androidx.health.connect.client.records.MenstruationFlowRecord
 import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
@@ -105,6 +106,8 @@ import com.margelo.nitro.nitrohealth.NativeHeightSampleInput
 import com.margelo.nitro.nitrohealth.NativeHeightSamplePage
 import com.margelo.nitro.nitrohealth.NativeHydrationSampleInput
 import com.margelo.nitro.nitrohealth.NativeHydrationSamplePage
+import com.margelo.nitro.nitrohealth.NativeMenstrualFlowSampleInput
+import com.margelo.nitro.nitrohealth.NativeMenstrualFlowSamplePage
 import com.margelo.nitro.nitrohealth.NativeMindfulnessSampleInput
 import com.margelo.nitro.nitrohealth.NativeMindfulnessSamplePage
 import com.margelo.nitro.nitrohealth.NativeNutritionSampleInput
@@ -930,6 +933,16 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         }
     }
 
+    override fun readMenstrualFlow(query: NativeHealthDateRangeQuery): Promise<NativeMenstrualFlowSamplePage> {
+        return healthConnectPromise {
+            val response = readInstantRecords<MenstruationFlowRecord>("menstrualFlow", query)
+            NativeMenstrualFlowSamplePage(
+                samples = response.records.map(::makeNativeMenstrualFlowSample).toTypedArray(),
+                nextCursor = response.pageToken?.let { encodeSampleCursor("menstrualFlow", query, it) }
+            )
+        }
+    }
+
     // Cadence is a series record, so its readings are flattened and ordered like heart rate.
     override fun readCyclingCadence(query: NativeHealthDateRangeQuery): Promise<NativeCyclingCadenceSamplePage> {
         return healthConnectPromise {
@@ -1086,6 +1099,17 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return healthConnectPromise {
             val records = toNutritionRecords(samples)
             val client = requireWritableClient("nutrition")
+            val response = client.insertRecords(records)
+            makeHealthWriteResult(client, records, response.recordIdsList)
+        }
+    }
+
+    override fun saveMenstrualFlow(
+        samples: Array<NativeMenstrualFlowSampleInput>
+    ): Promise<NativeHealthWriteResult> {
+        return healthConnectPromise {
+            val records = toMenstruationFlowRecords(samples)
+            val client = requireWritableClient("menstrualFlow")
             val response = client.insertRecords(records)
             makeHealthWriteResult(client, records, response.recordIdsList)
         }

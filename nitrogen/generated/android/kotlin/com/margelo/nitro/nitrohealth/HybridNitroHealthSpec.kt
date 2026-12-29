@@ -203,6 +203,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun readMenstrualFlow(query: NativeHealthDateRangeQuery): Promise<NativeMenstrualFlowSamplePage>
+  
+  @DoNotStrip
+  @Keep
   abstract fun readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>
   
   @DoNotStrip
@@ -300,6 +304,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun saveWheelchairPushes(samples: Array<NativeWheelchairPushesSampleInput>): Promise<NativeHealthWriteResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun saveMenstrualFlow(samples: Array<NativeMenstrualFlowSampleInput>): Promise<NativeHealthWriteResult>
   
   @DoNotStrip
   @Keep

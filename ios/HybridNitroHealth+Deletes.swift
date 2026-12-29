@@ -181,7 +181,7 @@ private func makeNativeHealthDeleteResult(deletedCount: Int) -> NativeHealthDele
     )
 }
 
-// sleep, workout, bloodPressure, nutrition, and mindfulness have no quantity descriptor
+// sleep, workout, bloodPressure, nutrition, mindfulness, and menstrualFlow have no quantity descriptor
 // (makeHealthDataTypeDescriptor throws for them); their labels mirror the read paths and Android's permissionLabel values. Falls back
 // to the raw dataType for unsupported values — makeHealthKitSampleType has already thrown by
 // the time labels matter.
@@ -189,6 +189,8 @@ func makeHealthDataTypeLabel(dataType: String) -> String {
     switch dataType {
     case "bloodPressure":
         return "blood pressure"
+    case "menstrualFlow":
+        return "menstrual flow"
     case "mindfulness":
         return "mindfulness"
     case "nutrition":
