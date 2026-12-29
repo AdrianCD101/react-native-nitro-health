@@ -24,7 +24,7 @@ extension HybridNitroHealth {
         let label = makeHealthDataTypeLabel(dataType: dataType)
 
         return Promise<String>.async {
-            try await self.requireDeterminedReadAuthorization(for: authorizationTypes, label: label)
+            try await self.requireAnyDeterminedReadAuthorization(for: authorizationTypes, label: label)
 
             var anchor: HKQueryAnchor?
             while true {
@@ -52,7 +52,7 @@ extension HybridNitroHealth {
         let anchor = try decodeChangesAnchor(changesToken, dataType: dataType)
 
         return Promise<NativeHealthChangesResult>.async {
-            try await self.requireDeterminedReadAuthorization(for: authorizationTypes, label: label)
+            try await self.requireAnyDeterminedReadAuthorization(for: authorizationTypes, label: label)
 
             let page = try await self.queryHealthKitChanges(
                 sampleType: sampleType,

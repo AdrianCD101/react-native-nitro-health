@@ -602,7 +602,7 @@ describe("NitroHealth statistics (native)", () => {
       }
     });
 
-    describe("nutrients an entry doesn't have", () => {
+    describe("daily nutrient totals", () => {
       // 2008 belongs to these tests: the sums must come from their own entries only.
       const range = {
         startDate: new Date("2008-06-01T00:00:00.000Z"),
@@ -635,7 +635,7 @@ describe("NitroHealth statistics (native)", () => {
         await NitroHealth.deleteRecordsByTimeRange("nutrition", range);
       });
 
-      it("leaves the day out of that nutrient's statistics", async () => {
+      it("leaves out a day whose entries don't have the nutrient", async () => {
         await NitroHealth.saveNutrition([
           { ...meal, sugarGrams: 9 },
           { ...snack, sugarGrams: 4 },
@@ -645,8 +645,51 @@ describe("NitroHealth statistics (native)", () => {
           sugar: await dailySums("nutrition-sugar"),
           protein: await dailySums("nutrition-protein"),
           sodium: await dailySums("nutrition-sodium"),
+          caffeine: await dailySums("nutrition-caffeine"),
           energy: await dailySums("nutrition-energy-consumed"),
-        }).toEqual({ sugar: [13], protein: [], sodium: [], energy: [] });
+        }).toEqual({ sugar: [13], protein: [], sodium: [], caffeine: [], energy: [] });
+      });
+
+      it("adds up every nutrient in the unit it was saved in", async () => {
+        const nutrients = {
+          energyKilocalories: 640,
+          proteinGrams: 42,
+          totalCarbohydrateGrams: 38.5,
+          totalFatGrams: 22,
+          dietaryFiberGrams: 6,
+          sugarGrams: 9.5,
+          sodiumMilligrams: 820,
+          saturatedFatGrams: 3.5,
+          cholesterolMilligrams: 95,
+          potassiumMilligrams: 710,
+          caffeineMilligrams: 40,
+        };
+
+        const totals: Array<[NutritionStatisticsDataType, number]> = [
+          ["nutrition-energy-consumed", 1280],
+          ["nutrition-protein", 84],
+          ["nutrition-total-carbohydrate", 77],
+          ["nutrition-total-fat", 44],
+          ["nutrition-dietary-fiber", 12],
+          ["nutrition-sugar", 19],
+          ["nutrition-sodium", 1640],
+          ["nutrition-saturated-fat", 7],
+          ["nutrition-cholesterol", 190],
+          ["nutrition-potassium", 1420],
+          ["nutrition-caffeine", 80],
+        ];
+
+        await NitroHealth.saveNutrition([
+          { ...meal, ...nutrients },
+          { ...snack, ...nutrients },
+        ]);
+
+        for (const [dataType, total] of totals) {
+          const sums = await dailySums(dataType);
+
+          expect(sums).toHaveLength(1);
+          expect(sums[0]).toBeCloseTo(total, 3);
+        }
       });
 
       it("keeps a day with a logged total of 0 g", async () => {

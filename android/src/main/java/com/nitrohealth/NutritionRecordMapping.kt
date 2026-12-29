@@ -42,6 +42,10 @@ internal fun makeNativeNutritionSample(record: NutritionRecord): NativeNutrition
         totalFatGrams = record.totalFat?.inGrams,
         dietaryFiberGrams = record.dietaryFiber?.inGrams,
         sugarGrams = record.sugar?.inGrams,
-        sodiumMilligrams = record.sodium?.inMilligrams
+        sodiumMilligrams = record.sodium?.inMilligrams,
+        saturatedFatGrams = record.saturatedFat?.inGrams,
+        cholesterolMilligrams = record.cholesterol?.inMilligrams,
+        potassiumMilligrams = record.potassium?.inMilligrams,
+        caffeineMilligrams = record.caffeine?.inMilligrams
     )
 }

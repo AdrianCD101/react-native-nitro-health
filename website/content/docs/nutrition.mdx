@@ -24,11 +24,11 @@ await NitroHealth.saveNutrition([
 ]);
 ```
 
-| Field                                                                                                                                  | Accepted                                |
-| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `foodName`                                                                                                                             | Any text that isn't blank               |
-| `mealType`                                                                                                                             | `breakfast`, `lunch`, `dinner`, `snack` |
-| `energyKilocalories`, `proteinGrams`, `totalCarbohydrateGrams`, `totalFatGrams`, `dietaryFiberGrams`, `sugarGrams`, `sodiumMilligrams` | 0 to 100,000                            |
+| Field                                                                                                                                                                                                                             | Accepted                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `foodName`                                                                                                                                                                                                                        | Any text that isn't blank               |
+| `mealType`                                                                                                                                                                                                                        | `breakfast`, `lunch`, `dinner`, `snack` |
+| `energyKilocalories`, `proteinGrams`, `totalCarbohydrateGrams`, `totalFatGrams`, `dietaryFiberGrams`, `sugarGrams`, `sodiumMilligrams`, `saturatedFatGrams`, `cholesterolMilligrams`, `potassiumMilligrams`, `caffeineMilligrams` | 0 to 100,000                            |
 
 - An entry needs at least one nutrient. Everything else is optional.
 - Water isn't part of nutrition. Use `saveHydration()`.
@@ -64,6 +64,10 @@ Each nutrient has its own data type for `readStatistics()`, with the `sum` metri
 | `nutrition-dietary-fiber`      | g    |
 | `nutrition-sugar`              | g    |
 | `nutrition-sodium`             | mg   |
+| `nutrition-saturated-fat`      | g    |
+| `nutrition-cholesterol`        | mg   |
+| `nutrition-potassium`          | mg   |
+| `nutrition-caffeine`           | mg   |
 
 ```ts
 const dailyProtein = await NitroHealth.readStatistics("nutrition-protein", {
@@ -80,7 +84,7 @@ any other nutrient is kept, unless another entry in the bucket lacks that nutrie
 
 ## Permission
 
-The single `nutrition` permission covers reads, writes and all seven statistics types. Don't request
+The single `nutrition` permission covers reads, writes and every statistics type. Don't request
 a `nutrition-*` type: those reject.
 
 On iOS, the Health sheet still shows one row per nutrient, and the user can turn any of them off.
@@ -99,8 +103,8 @@ if (off.length > 0) {
 }
 ```
 
-`nutrients` lists all seven, by their field name in `saveNutrition()`. It is absent on reads, which
-Apple never discloses, and on Android, where one permission covers everything.
+`nutrients` lists every nutrient, by its field name in `saveNutrition()`. It is absent on reads,
+which Apple never discloses, and on Android, where one permission covers everything.
 
 - **Saves still work for entries without that nutrient.** An entry that has it rejects with
   `permission-required`, and the message names the nutrient.

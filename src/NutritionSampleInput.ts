@@ -30,4 +30,12 @@ export interface NutritionSampleInput extends HealthWriteMetadataInput {
   sugarGrams?: number;
   /** Sodium in milligrams (0 to 100,000). */
   sodiumMilligrams?: number;
+  /** Saturated fat in grams (0 to 100,000). */
+  saturatedFatGrams?: number;
+  /** Cholesterol in milligrams (0 to 100,000). */
+  cholesterolMilligrams?: number;
+  /** Potassium in milligrams (0 to 100,000). */
+  potassiumMilligrams?: number;
+  /** Caffeine in milligrams (0 to 100,000). */
+  caffeineMilligrams?: number;
 }

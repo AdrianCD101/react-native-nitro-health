@@ -238,6 +238,10 @@ describe("NitroHealth reads (native)", () => {
         sample.dietaryFiberGrams,
         sample.sugarGrams,
         sample.sodiumMilligrams,
+        sample.saturatedFatGrams,
+        sample.cholesterolMilligrams,
+        sample.potassiumMilligrams,
+        sample.caffeineMilligrams,
       ]) {
         if (value !== undefined) {
           expect(value).toBeGreaterThanOrEqual(0);

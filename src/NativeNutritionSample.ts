@@ -17,4 +17,8 @@ export interface NativeNutritionSample {
   dietaryFiberGrams?: number;
   sugarGrams?: number;
   sodiumMilligrams?: number;
+  saturatedFatGrams?: number;
+  cholesterolMilligrams?: number;
+  potassiumMilligrams?: number;
+  caffeineMilligrams?: number;
 }

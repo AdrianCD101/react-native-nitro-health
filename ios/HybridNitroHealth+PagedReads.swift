@@ -46,7 +46,7 @@ extension HybridNitroHealth {
                 originIdentifiers: originIdentifiers
             )
         }
-        try await requireDeterminedReadAuthorization(
+        try await requireAnyDeterminedReadAuthorization(
             for: makeReadAuthorizationObjectTypes(dataType: dataType),
             label: authorizationLabel
         )

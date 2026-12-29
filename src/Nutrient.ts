@@ -10,4 +10,8 @@ export type Nutrient =
   | "totalFatGrams"
   | "dietaryFiberGrams"
   | "sugarGrams"
-  | "sodiumMilligrams";
+  | "sodiumMilligrams"
+  | "saturatedFatGrams"
+  | "cholesterolMilligrams"
+  | "potassiumMilligrams"
+  | "caffeineMilligrams";

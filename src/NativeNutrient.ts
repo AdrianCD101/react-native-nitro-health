@@ -5,4 +5,8 @@ export type NativeNutrient =
   | "totalFatGrams"
   | "dietaryFiberGrams"
   | "sugarGrams"
-  | "sodiumMilligrams";
+  | "sodiumMilligrams"
+  | "saturatedFatGrams"
+  | "cholesterolMilligrams"
+  | "potassiumMilligrams"
+  | "caffeineMilligrams";

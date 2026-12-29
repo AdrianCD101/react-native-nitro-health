@@ -719,6 +719,10 @@ describe("NitroHealth saves (native)", () => {
             dietaryFiberGrams: 6,
             sugarGrams: 9.5,
             sodiumMilligrams: 820,
+            saturatedFatGrams: 3.5,
+            cholesterolMilligrams: 95,
+            potassiumMilligrams: 710,
+            caffeineMilligrams: 40,
           },
         ]);
 
@@ -741,6 +745,10 @@ describe("NitroHealth saves (native)", () => {
         expect(match?.dietaryFiberGrams).toBeCloseTo(6, 1);
         expect(match?.sugarGrams).toBeCloseTo(9.5, 1);
         expect(match?.sodiumMilligrams).toBeCloseTo(820, 1);
+        expect(match?.saturatedFatGrams).toBeCloseTo(3.5, 1);
+        expect(match?.cholesterolMilligrams).toBeCloseTo(95, 1);
+        expect(match?.potassiumMilligrams).toBeCloseTo(710, 1);
+        expect(match?.caffeineMilligrams).toBeCloseTo(40, 1);
       } finally {
         await NitroHealth.deleteRecordsByTimeRange("nutrition", saveReadRange);
       }
@@ -767,6 +775,7 @@ describe("NitroHealth saves (native)", () => {
         expect(match?.proteinGrams).toBeCloseTo(30, 1);
         expect(match?.energyKilocalories).toBeUndefined();
         expect(match?.sodiumMilligrams).toBeUndefined();
+        expect(match?.caffeineMilligrams).toBeUndefined();
         expect(match?.mealType).toBeUndefined();
       } finally {
         await NitroHealth.deleteRecordsByTimeRange("nutrition", saveReadRange);

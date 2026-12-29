@@ -68,6 +68,14 @@ namespace margelo::nitro::nitrohealth {
       jni::local_ref<jni::JDouble> sugarGrams = this->getFieldValue(fieldSugarGrams);
       static const auto fieldSodiumMilligrams = clazz->getField<jni::JDouble>("sodiumMilligrams");
       jni::local_ref<jni::JDouble> sodiumMilligrams = this->getFieldValue(fieldSodiumMilligrams);
+      static const auto fieldSaturatedFatGrams = clazz->getField<jni::JDouble>("saturatedFatGrams");
+      jni::local_ref<jni::JDouble> saturatedFatGrams = this->getFieldValue(fieldSaturatedFatGrams);
+      static const auto fieldCholesterolMilligrams = clazz->getField<jni::JDouble>("cholesterolMilligrams");
+      jni::local_ref<jni::JDouble> cholesterolMilligrams = this->getFieldValue(fieldCholesterolMilligrams);
+      static const auto fieldPotassiumMilligrams = clazz->getField<jni::JDouble>("potassiumMilligrams");
+      jni::local_ref<jni::JDouble> potassiumMilligrams = this->getFieldValue(fieldPotassiumMilligrams);
+      static const auto fieldCaffeineMilligrams = clazz->getField<jni::JDouble>("caffeineMilligrams");
+      jni::local_ref<jni::JDouble> caffeineMilligrams = this->getFieldValue(fieldCaffeineMilligrams);
       return NativeNutritionSampleInput(
         startTimeMs,
         endTimeMs,
@@ -80,7 +88,11 @@ namespace margelo::nitro::nitrohealth {
         totalFatGrams != nullptr ? std::make_optional(totalFatGrams->value()) : std::nullopt,
         dietaryFiberGrams != nullptr ? std::make_optional(dietaryFiberGrams->value()) : std::nullopt,
         sugarGrams != nullptr ? std::make_optional(sugarGrams->value()) : std::nullopt,
-        sodiumMilligrams != nullptr ? std::make_optional(sodiumMilligrams->value()) : std::nullopt
+        sodiumMilligrams != nullptr ? std::make_optional(sodiumMilligrams->value()) : std::nullopt,
+        saturatedFatGrams != nullptr ? std::make_optional(saturatedFatGrams->value()) : std::nullopt,
+        cholesterolMilligrams != nullptr ? std::make_optional(cholesterolMilligrams->value()) : std::nullopt,
+        potassiumMilligrams != nullptr ? std::make_optional(potassiumMilligrams->value()) : std::nullopt,
+        caffeineMilligrams != nullptr ? std::make_optional(caffeineMilligrams->value()) : std::nullopt
       );
     }
 
@@ -90,7 +102,7 @@ namespace margelo::nitro::nitrohealth {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeNutritionSampleInput::javaobject> fromCpp(const NativeNutritionSampleInput& value) {
-      using JSignature = JNativeNutritionSampleInput(double, double, jni::alias_ref<JNativeHealthWriteMetadata>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeNutritionMealType>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>);
+      using JSignature = JNativeNutritionSampleInput(double, double, jni::alias_ref<JNativeHealthWriteMetadata>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeNutritionMealType>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -106,7 +118,11 @@ namespace margelo::nitro::nitrohealth {
         value.totalFatGrams.has_value() ? jni::JDouble::valueOf(value.totalFatGrams.value()) : nullptr,
         value.dietaryFiberGrams.has_value() ? jni::JDouble::valueOf(value.dietaryFiberGrams.value()) : nullptr,
         value.sugarGrams.has_value() ? jni::JDouble::valueOf(value.sugarGrams.value()) : nullptr,
-        value.sodiumMilligrams.has_value() ? jni::JDouble::valueOf(value.sodiumMilligrams.value()) : nullptr
+        value.sodiumMilligrams.has_value() ? jni::JDouble::valueOf(value.sodiumMilligrams.value()) : nullptr,
+        value.saturatedFatGrams.has_value() ? jni::JDouble::valueOf(value.saturatedFatGrams.value()) : nullptr,
+        value.cholesterolMilligrams.has_value() ? jni::JDouble::valueOf(value.cholesterolMilligrams.value()) : nullptr,
+        value.potassiumMilligrams.has_value() ? jni::JDouble::valueOf(value.potassiumMilligrams.value()) : nullptr,
+        value.caffeineMilligrams.has_value() ? jni::JDouble::valueOf(value.caffeineMilligrams.value()) : nullptr
       );
     }
   };

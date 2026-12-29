@@ -17,6 +17,10 @@ const NATIVE_DATA_TYPES: Array<[NutritionStatisticsDataType, string]> = [
   ["nutrition-dietary-fiber", "nutritionDietaryFiber"],
   ["nutrition-sugar", "nutritionSugar"],
   ["nutrition-sodium", "nutritionSodium"],
+  ["nutrition-saturated-fat", "nutritionSaturatedFat"],
+  ["nutrition-cholesterol", "nutritionCholesterol"],
+  ["nutrition-potassium", "nutritionPotassium"],
+  ["nutrition-caffeine", "nutritionCaffeine"],
 ];
 
 const NUTRITION_STATISTICS_DATA_TYPES = NATIVE_DATA_TYPES.map(([dataType]) => dataType);

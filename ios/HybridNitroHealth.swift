@@ -601,18 +601,38 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     // closely as the platform allows); after the user responds, denied reads resolve empty.
     //
     // Internal (not private) so HybridNitroHealth+QuantityReads.swift can reuse it. The set
-    // overload exists for blood pressure, whose read authorization spans both member quantity
-    // types (correlation types cannot be checked).
+    // overload exists for total energy, which adds up two quantity types.
     func requireDeterminedReadAuthorization(for objectTypes: Set<HKObjectType>, label: String) async throws {
         let status = try await getAuthorizationRequestStatus(healthKitTypes: (toShare: [], toRead: objectTypes))
 
         if status == .shouldRequest {
-            throw NitroHealthError(code: .permissionRequired, message: "Read authorization is not determined for \(label). Request authorization first.")
+            throw makeUndeterminedReadError(label: label)
         }
     }
 
     func requireDeterminedReadAuthorization(for objectType: HKObjectType, label: String) async throws {
         try await requireDeterminedReadAuthorization(for: [objectType] as Set<HKObjectType>, label: label)
+    }
+
+    // An app that updates the library hasn't asked for a newly added nutrient yet, so a record can
+    // be read once the app asked for any of its member types.
+    func requireAnyDeterminedReadAuthorization(for memberTypes: Set<HKObjectType>, label: String) async throws {
+        for memberType in memberTypes {
+            let status = try await getAuthorizationRequestStatus(healthKitTypes: (toShare: [], toRead: [memberType]))
+
+            if status != .shouldRequest {
+                return
+            }
+        }
+
+        throw makeUndeterminedReadError(label: label)
+    }
+
+    private func makeUndeterminedReadError(label: String) -> NitroHealthError {
+        return NitroHealthError(
+            code: .permissionRequired,
+            message: "Read authorization is not determined for \(label). Request authorization first."
+        )
     }
 
     // Internal (not private) so HybridNitroHealth+Deletes.swift can reuse it.

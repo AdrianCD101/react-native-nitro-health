@@ -18,7 +18,7 @@ public extension NativeNutritionSample {
   /**
    * Create a new instance of `NativeNutritionSample`.
    */
-  init(sampleMetadata: NativeHealthSampleMetadata, startTimeMs: Double, endTimeMs: Double, foodName: String?, mealType: NativeNutritionMealType?, energyKilocalories: Double?, proteinGrams: Double?, totalCarbohydrateGrams: Double?, totalFatGrams: Double?, dietaryFiberGrams: Double?, sugarGrams: Double?, sodiumMilligrams: Double?) {
+  init(sampleMetadata: NativeHealthSampleMetadata, startTimeMs: Double, endTimeMs: Double, foodName: String?, mealType: NativeNutritionMealType?, energyKilocalories: Double?, proteinGrams: Double?, totalCarbohydrateGrams: Double?, totalFatGrams: Double?, dietaryFiberGrams: Double?, sugarGrams: Double?, sodiumMilligrams: Double?, saturatedFatGrams: Double?, cholesterolMilligrams: Double?, potassiumMilligrams: Double?, caffeineMilligrams: Double?) {
     self.init(sampleMetadata, startTimeMs, endTimeMs, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = foodName {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -69,6 +69,30 @@ public extension NativeNutritionSample {
       }
     }(), { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = sodiumMilligrams {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = saturatedFatGrams {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = cholesterolMilligrams {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = potassiumMilligrams {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = caffeineMilligrams {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
@@ -185,6 +209,54 @@ public extension NativeNutritionSample {
     return { () -> Double? in
       if bridge.has_value_std__optional_double_(self.__sodiumMilligrams) {
         let __unwrapped = bridge.get_std__optional_double_(self.__sodiumMilligrams)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var saturatedFatGrams: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__saturatedFatGrams) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__saturatedFatGrams)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var cholesterolMilligrams: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__cholesterolMilligrams) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__cholesterolMilligrams)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var potassiumMilligrams: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__potassiumMilligrams) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__potassiumMilligrams)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var caffeineMilligrams: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__caffeineMilligrams) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__caffeineMilligrams)
         return __unwrapped
       } else {
         return nil

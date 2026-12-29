@@ -109,7 +109,11 @@ class HealthConnectPermissionUtilsTest {
             "nutritionTotalFat",
             "nutritionDietaryFiber",
             "nutritionSugar",
-            "nutritionSodium"
+            "nutritionSodium",
+            "nutritionSaturatedFat",
+            "nutritionCholesterol",
+            "nutritionPotassium",
+            "nutritionCaffeine"
         )
 
         statisticsTypes.forEach { dataType ->

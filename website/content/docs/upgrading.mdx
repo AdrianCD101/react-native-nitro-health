@@ -3,6 +3,19 @@ title: "Upgrading"
 description: "What to change when you move to a newer version."
 ---
 
+## To 0.10
+
+The `nutrition` permission also covers saturated fat, cholesterol, potassium and caffeine now. On iOS,
+call `requestAuthorization()` again after the update. The Health sheet then shows only the new
+nutrients. Until you do:
+
+- The `nutrition` write status is `not-determined`.
+- Saving an entry that has a new nutrient rejects with `permission-required`, and so do that
+  nutrient's statistics.
+- Reads leave the new nutrients out.
+
+Everything else keeps working. Android needs no change, because one permission covers every nutrient.
+
 ## To 0.9
 
 A workout's `totalDistanceMeters` and `totalActiveEnergyBurnedKilocalories` can now have the status

@@ -64,6 +64,7 @@ import type { WorkoutActivity } from "../WorkoutActivity";
 import type { WorkoutActivityType } from "../WorkoutActivityType";
 import type { WorkoutSample } from "../WorkoutSample";
 import { toPublicName } from "./nativeNames";
+import { NUTRIENT_FIELDS } from "./nutrientFields";
 import { makeHealthRecordingMethod, makeHealthSampleMetadata } from "./sampleMetadataMapping";
 
 const SLEEP_STAGES = new Set<string>([
@@ -451,32 +452,12 @@ export function makeNutritionSample(sample: NativeNutritionSample): NutritionSam
     nutrition.mealType = sample.mealType;
   }
 
-  if (sample.energyKilocalories !== undefined) {
-    nutrition.energyKilocalories = sample.energyKilocalories;
-  }
+  for (const field of NUTRIENT_FIELDS) {
+    const value = sample[field];
 
-  if (sample.proteinGrams !== undefined) {
-    nutrition.proteinGrams = sample.proteinGrams;
-  }
-
-  if (sample.totalCarbohydrateGrams !== undefined) {
-    nutrition.totalCarbohydrateGrams = sample.totalCarbohydrateGrams;
-  }
-
-  if (sample.totalFatGrams !== undefined) {
-    nutrition.totalFatGrams = sample.totalFatGrams;
-  }
-
-  if (sample.dietaryFiberGrams !== undefined) {
-    nutrition.dietaryFiberGrams = sample.dietaryFiberGrams;
-  }
-
-  if (sample.sugarGrams !== undefined) {
-    nutrition.sugarGrams = sample.sugarGrams;
-  }
-
-  if (sample.sodiumMilligrams !== undefined) {
-    nutrition.sodiumMilligrams = sample.sodiumMilligrams;
+    if (value !== undefined) {
+      nutrition[field] = value;
+    }
   }
 
   return nutrition;

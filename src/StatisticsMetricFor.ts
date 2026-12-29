@@ -20,6 +20,10 @@ export interface StatisticsMetricsByDataType {
   "nutrition-dietary-fiber": "sum";
   "nutrition-sugar": "sum";
   "nutrition-sodium": "sum";
+  "nutrition-saturated-fat": "sum";
+  "nutrition-cholesterol": "sum";
+  "nutrition-potassium": "sum";
+  "nutrition-caffeine": "sum";
 }
 
 /**

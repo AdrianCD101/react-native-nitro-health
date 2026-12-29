@@ -58,6 +58,10 @@ class NutritionRecordMappingTest {
             dietaryFiber = Mass.grams(6.0),
             sugar = Mass.grams(9.5),
             sodium = Mass.milligrams(820.0),
+            saturatedFat = Mass.grams(3.5),
+            cholesterol = Mass.milligrams(95.0),
+            potassium = Mass.milligrams(710.0),
+            caffeine = Mass.milligrams(40.0),
             name = "Chicken salad",
             mealType = MealType.MEAL_TYPE_LUNCH,
             metadata = Metadata.unknownRecordingMethod()
@@ -76,6 +80,10 @@ class NutritionRecordMappingTest {
         assertEquals(6.0, sample.dietaryFiberGrams!!, 0.0001)
         assertEquals(9.5, sample.sugarGrams!!, 0.0001)
         assertEquals(820.0, sample.sodiumMilligrams!!, 0.0001)
+        assertEquals(3.5, sample.saturatedFatGrams!!, 0.0001)
+        assertEquals(95.0, sample.cholesterolMilligrams!!, 0.0001)
+        assertEquals(710.0, sample.potassiumMilligrams!!, 0.0001)
+        assertEquals(40.0, sample.caffeineMilligrams!!, 0.0001)
     }
 
     @Test
@@ -98,6 +106,10 @@ class NutritionRecordMappingTest {
         assertNull(sample.dietaryFiberGrams)
         assertNull(sample.sugarGrams)
         assertNull(sample.sodiumMilligrams)
+        assertNull(sample.saturatedFatGrams)
+        assertNull(sample.cholesterolMilligrams)
+        assertNull(sample.potassiumMilligrams)
+        assertNull(sample.caffeineMilligrams)
         assertNull(sample.foodName)
         assertNull(sample.mealType)
     }

@@ -141,7 +141,7 @@ describe("NitroHealth iOS background observer (native)", () => {
   });
 
   // Nutrition cannot be observed via its correlation type; the library fans out to the
-  // seven member dietary quantity types and coalesces them into one dataType notification.
+  // member dietary quantity types and coalesces them into one dataType notification.
   it("emits an observer notification for a nutrition entry via member-type fan-in", async () => {
     const capabilities = await NitroHealth.getCapabilities();
 

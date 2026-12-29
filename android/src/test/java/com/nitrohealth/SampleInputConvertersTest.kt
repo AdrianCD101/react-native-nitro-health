@@ -332,7 +332,11 @@ class SampleInputConvertersTest {
                     totalFatGrams = 22.0,
                     dietaryFiberGrams = 6.0,
                     sugarGrams = 9.5,
-                    sodiumMilligrams = 820.0
+                    sodiumMilligrams = 820.0,
+                    saturatedFatGrams = 3.5,
+                    cholesterolMilligrams = 95.0,
+                    potassiumMilligrams = 710.0,
+                    caffeineMilligrams = 40.0
                 )
             )
         )
@@ -349,6 +353,10 @@ class SampleInputConvertersTest {
         assertEquals(6.0, records[0].dietaryFiber!!.inGrams, 0.0001)
         assertEquals(9.5, records[0].sugar!!.inGrams, 0.0001)
         assertEquals(820.0, records[0].sodium!!.inMilligrams, 0.0001)
+        assertEquals(3.5, records[0].saturatedFat!!.inGrams, 0.0001)
+        assertEquals(95.0, records[0].cholesterol!!.inMilligrams, 0.0001)
+        assertEquals(710.0, records[0].potassium!!.inMilligrams, 0.0001)
+        assertEquals(40.0, records[0].caffeine!!.inMilligrams, 0.0001)
         assertEquals("nutrition-sync", records[0].metadata.clientRecordId)
         assertEquals(3L, records[0].metadata.clientRecordVersion)
     }
@@ -369,7 +377,11 @@ class SampleInputConvertersTest {
                     totalFatGrams = null,
                     dietaryFiberGrams = null,
                     sugarGrams = null,
-                    sodiumMilligrams = null
+                    sodiumMilligrams = null,
+                    saturatedFatGrams = null,
+                    cholesterolMilligrams = null,
+                    potassiumMilligrams = null,
+                    caffeineMilligrams = null
                 )
             )
         ).single()
@@ -381,6 +393,10 @@ class SampleInputConvertersTest {
         assertNull(record.dietaryFiber)
         assertNull(record.sugar)
         assertNull(record.sodium)
+        assertNull(record.saturatedFat)
+        assertNull(record.cholesterol)
+        assertNull(record.potassium)
+        assertNull(record.caffeine)
         assertNull(record.name)
         assertEquals(MealType.MEAL_TYPE_UNKNOWN, record.mealType)
     }

@@ -31,6 +31,14 @@ public extension NativeNutrient {
         self = .sugargrams
       case "sodiumMilligrams":
         self = .sodiummilligrams
+      case "saturatedFatGrams":
+        self = .saturatedfatgrams
+      case "cholesterolMilligrams":
+        self = .cholesterolmilligrams
+      case "potassiumMilligrams":
+        self = .potassiummilligrams
+      case "caffeineMilligrams":
+        self = .caffeinemilligrams
       default:
         return nil
     }
@@ -55,6 +63,14 @@ public extension NativeNutrient {
         return "sugarGrams"
       case .sodiummilligrams:
         return "sodiumMilligrams"
+      case .saturatedfatgrams:
+        return "saturatedFatGrams"
+      case .cholesterolmilligrams:
+        return "cholesterolMilligrams"
+      case .potassiummilligrams:
+        return "potassiumMilligrams"
+      case .caffeinemilligrams:
+        return "caffeineMilligrams"
     }
   }
 }
