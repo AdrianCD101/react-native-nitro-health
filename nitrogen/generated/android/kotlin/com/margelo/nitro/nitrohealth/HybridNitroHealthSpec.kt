@@ -199,6 +199,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun readWheelchairPushes(query: NativeHealthDateRangeQuery): Promise<NativeWheelchairPushesSamplePage>
+  
+  @DoNotStrip
+  @Keep
   abstract fun readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>
   
   @DoNotStrip
@@ -292,6 +296,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun saveCyclingCadence(samples: Array<NativeCyclingCadenceSampleInput>): Promise<NativeHealthWriteResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun saveWheelchairPushes(samples: Array<NativeWheelchairPushesSampleInput>): Promise<NativeHealthWriteResult>
   
   @DoNotStrip
   @Keep

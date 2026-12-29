@@ -31,6 +31,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.WheelchairPushesRecord
 import com.margelo.nitro.nitrohealth.NativeActiveEnergyBurnedSample
 import com.margelo.nitro.nitrohealth.NativeBloodGlucoseSample
 import com.margelo.nitro.nitrohealth.NativeBloodPressureSample
@@ -55,6 +56,7 @@ import com.margelo.nitro.nitrohealth.NativeRestingHeartRateSample
 import com.margelo.nitro.nitrohealth.NativeSleepSample
 import com.margelo.nitro.nitrohealth.NativeStepSample
 import com.margelo.nitro.nitrohealth.NativeVo2MaxSample
+import com.margelo.nitro.nitrohealth.NativeWheelchairPushesSample
 import com.margelo.nitro.nitrohealth.NativeWorkoutSample
 import kotlin.reflect.KClass
 
@@ -217,6 +219,11 @@ private fun makeNativeUpsertionChange(
             recordId = recordId,
             cyclingCadenceSamples = makeNativeCyclingCadenceSamples(record)
         )
+        is WheelchairPushesRecord -> makeNativeChange(
+            type = "upsert",
+            recordId = recordId,
+            wheelchairPushesSamples = arrayOf(makeNativeWheelchairPushesSample(record))
+        )
         else -> throw NitroHealthException(
             NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned an unsupported record type: ${record.javaClass.name}"
@@ -250,7 +257,8 @@ private fun makeNativeChange(
     workoutSamples: Array<NativeWorkoutSample>? = null,
     nutritionSamples: Array<NativeNutritionSample>? = null,
     mindfulnessSamples: Array<NativeMindfulnessSample>? = null,
-    cyclingCadenceSamples: Array<NativeCyclingCadenceSample>? = null
+    cyclingCadenceSamples: Array<NativeCyclingCadenceSample>? = null,
+    wheelchairPushesSamples: Array<NativeWheelchairPushesSample>? = null
 ): NativeHealthChange {
     return NativeHealthChange(
         type = type,
@@ -279,6 +287,7 @@ private fun makeNativeChange(
         nutritionSamples = nutritionSamples,
         mindfulnessSamples = mindfulnessSamples,
         cyclingCadenceSamples = cyclingCadenceSamples,
+        wheelchairPushesSamples = wheelchairPushesSamples,
         dummyNonEquatable = null
     )
 }

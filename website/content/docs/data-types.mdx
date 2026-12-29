@@ -11,6 +11,7 @@ method supports [changes](/docs/changes) and [background delivery](/docs/backgro
 | Data type                | Read                       | Write                      | [Statistics](/docs/statistics)                    |
 | ------------------------ | -------------------------- | -------------------------- | ------------------------------------------------- |
 | `steps`                  | `readSteps`                | `saveSteps`                | `sum`                                             |
+| `wheelchair-pushes`      | `readWheelchairPushes`     | `saveWheelchairPushes`     | `sum`                                             |
 | `distance`               | `readDistance`             | `saveDistance`             | `sum`                                             |
 | `floors-climbed`         | `readFloorsClimbed`        | `saveFloorsClimbed`        | `sum`                                             |
 | `active-energy-burned`   | `readActiveEnergyBurned`   | `saveActiveEnergyBurned`   | `sum`                                             |
@@ -44,7 +45,7 @@ with `invalid-argument` when a value is outside its range, on both platforms.
 
 | Data type                                           | Time     | Fields                                                          | Accepted when writing                       |
 | --------------------------------------------------- | -------- | --------------------------------------------------------------- | ------------------------------------------- |
-| `steps`                                             | Interval | `count`                                                         | Whole number from 1 to 1,000,000            |
+| `steps`, `wheelchair-pushes`                        | Interval | `count`                                                         | Whole number from 1 to 1,000,000            |
 | `distance`                                          | Interval | `distanceMeters`, [`scope`](/docs/activity#distance-scope)      | 0 to 1,000,000                              |
 | `floors-climbed`                                    | Interval | `floors`                                                        | 0 to 1,000,000                              |
 | `active-energy-burned`                              | Interval | `kilocalories`                                                  | 0 to 1,000,000                              |

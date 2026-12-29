@@ -283,3 +283,7 @@ export type { WorkoutSample } from "./WorkoutSample";
 export type { WorkoutSampleInput } from "./WorkoutSampleInput";
 
 export type { WritableWorkoutActivityType } from "./WritableWorkoutActivityType";
+
+export type { WheelchairPushesSample } from "./WheelchairPushesSample";
+
+export type { WheelchairPushesSampleInput } from "./WheelchairPushesSampleInput";

@@ -122,6 +122,7 @@ const STATISTICS_METRICS_BY_DATA_TYPE = {
   workout: ["duration"],
   mindfulness: ["duration"],
   "cycling-cadence": ["avg", "min", "max"],
+  "wheelchair-pushes": ["sum"],
   "nutrition-energy-consumed": ["sum"],
   "nutrition-protein": ["sum"],
   "nutrition-total-carbohydrate": ["sum"],

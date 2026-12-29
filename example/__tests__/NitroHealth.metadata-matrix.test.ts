@@ -31,6 +31,7 @@ import type { NativeRestingHeartRateSample } from "../../src/NativeRestingHeartR
 import type { NativeSleepSample } from "../../src/NativeSleepSample";
 import type { NativeStepSample } from "../../src/NativeStepSample";
 import type { NativeVo2MaxSample } from "../../src/NativeVo2MaxSample";
+import type { NativeWheelchairPushesSample } from "../../src/NativeWheelchairPushesSample";
 import type { NativeWorkoutSample } from "../../src/NativeWorkoutSample";
 import { mockNitroHealth, nativeRecordMetadata } from "./support/mockNitroHealth";
 
@@ -67,6 +68,7 @@ interface NativeSampleByDataType extends Record<HealthDataType, unknown> {
   nutrition: NativeNutritionSample;
   mindfulness: NativeMindfulnessSample;
   "cycling-cadence": NativeCyclingCadenceSample;
+  "wheelchair-pushes": NativeWheelchairPushesSample;
 }
 
 type NativeChangeSampleField = {
@@ -172,6 +174,7 @@ const nativeSamples = {
   },
   mindfulness: { ...sampleMetadata, startTimeMs, endTimeMs, androidSessionType: "breathing" },
   "cycling-cadence": { ...sampleMetadata, timeMs: startTimeMs, revolutionsPerMinute: 85.5 },
+  "wheelchair-pushes": { ...sampleMetadata, startTimeMs, endTimeMs, count: 420 },
   workout: {
     ...sampleMetadata,
     startTimeMs,
@@ -408,6 +411,16 @@ const readMatrix = {
     },
     change: nativeUpsert("cyclingCadenceSamples", [nativeSamples["cycling-cadence"]]),
   },
+  "wheelchair-pushes": {
+    async read() {
+      mockNitroHealth.readWheelchairPushes.mockResolvedValue({
+        samples: [nativeSamples["wheelchair-pushes"]],
+      });
+
+      return (await NitroHealth.readWheelchairPushes(query)).samples[0];
+    },
+    change: nativeUpsert("wheelchairPushesSamples", [nativeSamples["wheelchair-pushes"]]),
+  },
 } satisfies ReadMatrix;
 
 const sync = { id: "metadata-sync-id", version: 4 } as const;
@@ -592,6 +605,13 @@ const writeMatrix = {
         { ...publicWriteMetadata, date: startDate, revolutionsPerMinute: 85.5 },
       ]),
     nativeMetadata: () => mockNitroHealth.saveCyclingCadence.mock.calls[0]?.[0][0]?.writeMetadata,
+  },
+  "wheelchair-pushes": {
+    save: () =>
+      NitroHealth.saveWheelchairPushes([
+        { ...publicWriteMetadata, startDate, endDate, count: 420 },
+      ]),
+    nativeMetadata: () => mockNitroHealth.saveWheelchairPushes.mock.calls[0]?.[0][0]?.writeMetadata,
   },
 } satisfies WriteMatrix;
 

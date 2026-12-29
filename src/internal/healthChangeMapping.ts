@@ -30,6 +30,7 @@ import {
   makeSleepSample,
   makeStepSample,
   makeVo2MaxSample,
+  makeWheelchairPushesSample,
   makeWorkoutSample,
 } from "./sampleOutputMapping";
 
@@ -58,6 +59,7 @@ const CHANGE_SAMPLE_FIELDS = [
   "nutritionSamples",
   "mindfulnessSamples",
   "cyclingCadenceSamples",
+  "wheelchairPushesSamples",
 ] as const;
 
 function assertNativeChangeIdentity(change: NativeHealthChange): void {
@@ -238,6 +240,12 @@ function makeUpsertSamples(
         throw new HealthError("internal", "Native 'cycling-cadence' upsert is missing samples");
       }
       samples = change.cyclingCadenceSamples.map(makeCyclingCadenceSample);
+      break;
+    case "wheelchair-pushes":
+      if (change.wheelchairPushesSamples === undefined) {
+        throw new HealthError("internal", "Native 'wheelchair-pushes' upsert is missing samples");
+      }
+      samples = change.wheelchairPushesSamples.map(makeWheelchairPushesSample);
       break;
   }
 

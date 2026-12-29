@@ -31,7 +31,8 @@ export type HealthDataType =
   | "workout"
   | "nutrition"
   | "mindfulness"
-  | "cycling-cadence";
+  | "cycling-cadence"
+  | "wheelchair-pushes";
 
 /** Health data type that can be written portably. */
 export type WritableHealthDataType = Exclude<HealthDataType, "heart-rate-variability">;

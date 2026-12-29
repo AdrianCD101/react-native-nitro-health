@@ -38,6 +38,7 @@ const nativeWritableDataTypes = {
   "vo2-max": "vo2Max",
   "body-mass": "bodyMass",
   "cycling-cadence": "cyclingCadence",
+  "wheelchair-pushes": "wheelchairPushes",
 } satisfies Record<Hyphenated<WritableHealthDataType>, string>;
 
 const nativeDataTypes = {

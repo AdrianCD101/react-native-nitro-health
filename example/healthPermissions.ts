@@ -30,6 +30,7 @@ export const healthDataTypes: Array<HealthDataType> = [
   "nutrition",
   "mindfulness",
   "cycling-cadence",
+  "wheelchair-pushes",
 ];
 
 // Statistics-only energy concepts; no raw reads or writes exist for these.
@@ -62,6 +63,7 @@ export const writableDataTypes: Array<WritableHealthDataType> = [
   "nutrition",
   "mindfulness",
   "cycling-cadence",
+  "wheelchair-pushes",
 ];
 
 export const allHealthPermissions: Array<HealthPermission> = [

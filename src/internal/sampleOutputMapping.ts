@@ -54,6 +54,7 @@ import type { NativeRestingHeartRateSample } from "../NativeRestingHeartRateSamp
 import type { NativeSleepSample } from "../NativeSleepSample";
 import type { NativeStepSample } from "../NativeStepSample";
 import type { NativeVo2MaxSample } from "../NativeVo2MaxSample";
+import type { NativeWheelchairPushesSample } from "../NativeWheelchairPushesSample";
 import type { NativeWorkoutActivity } from "../NativeWorkoutActivity";
 import type { NativeWorkoutSample } from "../NativeWorkoutSample";
 import type { NutritionSample } from "../NutritionSample";
@@ -65,6 +66,7 @@ import type { AndroidSleepSessionMetadata } from "../SleepSessionMetadata";
 import type { SleepStage } from "../SleepStage";
 import type { StepSample } from "../StepSample";
 import type { Vo2MaxSample } from "../Vo2MaxSample";
+import type { WheelchairPushesSample } from "../WheelchairPushesSample";
 import type { WorkoutActivity } from "../WorkoutActivity";
 import type { WorkoutActivityType } from "../WorkoutActivityType";
 import type { WorkoutSample } from "../WorkoutSample";
@@ -682,6 +684,17 @@ export function makeRespiratoryRateSample(
     ...makeHealthSampleMetadata(sample.sampleMetadata),
     date: new Date(sample.timeMs),
     breathsPerMinute: sample.breathsPerMinute,
+  };
+}
+
+export function makeWheelchairPushesSample(
+  sample: NativeWheelchairPushesSample,
+): WheelchairPushesSample {
+  return {
+    ...makeHealthSampleMetadata(sample.sampleMetadata),
+    startDate: new Date(sample.startTimeMs),
+    endDate: new Date(sample.endTimeMs),
+    count: sample.count,
   };
 }
 

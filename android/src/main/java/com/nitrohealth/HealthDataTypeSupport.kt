@@ -33,6 +33,7 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.WheelchairPushesRecord
 import kotlin.reflect.KClass
 
 /**
@@ -72,6 +73,16 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
                 "sum" to StatisticsMetricBinding(
                     metric = StepsRecord.COUNT_TOTAL,
                     extract = { result -> result[StepsRecord.COUNT_TOTAL]?.toDouble() }
+                )
+            )
+        )
+        "wheelchairPushes" -> HealthDataTypeDescriptor(
+            recordType = WheelchairPushesRecord::class,
+            permissionLabel = "wheelchair pushes",
+            statisticsMetrics = mapOf(
+                "sum" to StatisticsMetricBinding(
+                    metric = WheelchairPushesRecord.COUNT_TOTAL,
+                    extract = { result -> result[WheelchairPushesRecord.COUNT_TOTAL]?.toDouble() }
                 )
             )
         )

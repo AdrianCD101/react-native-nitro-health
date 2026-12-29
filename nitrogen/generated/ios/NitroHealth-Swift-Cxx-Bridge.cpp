@@ -310,6 +310,14 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const NativeWheelchairPushesSamplePage& /* result */)>
+  Func_void_NativeWheelchairPushesSamplePage create_Func_void_NativeWheelchairPushesSamplePage(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroHealth::Func_void_NativeWheelchairPushesSamplePage::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeWheelchairPushesSamplePage& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
   // pragma MARK: std::function<void(const std::vector<NativeActivitySummary>& /* result */)>
   Func_void_std__vector_NativeActivitySummary_ create_Func_void_std__vector_NativeActivitySummary_(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroHealth::Func_void_std__vector_NativeActivitySummary_::fromUnsafe(swiftClosureWrapper);
