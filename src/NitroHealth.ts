@@ -106,6 +106,7 @@ import {
   makeNativeRestingHeartRateSampleInput,
   makeNativeSleepSessionInput,
   makeNativeStepSampleInput,
+  makeNativeWheelchairPushesSampleInput,
   makeNativeWorkoutSampleInput,
 } from "./internal/sampleInputMapping";
 import { makeHealthDataOrigin } from "./internal/sampleMetadataMapping";
@@ -136,6 +137,7 @@ import {
   makeSamplePage,
   makeSleepSample,
   makeStepSample,
+  makeWheelchairPushesSample,
   makeWorkoutSample,
 } from "./internal/sampleOutputMapping";
 import { makeHealthStatistics, makeHeartRateStatistics } from "./internal/statisticsMapping";
@@ -185,6 +187,8 @@ import type { StepSample } from "./StepSample";
 import type { StepSampleInput } from "./StepSampleInput";
 import type { Vo2MaxSample } from "./Vo2MaxSample";
 import type { Vo2MaxSampleInput } from "./Vo2MaxSampleInput";
+import type { WheelchairPushesSample } from "./WheelchairPushesSample";
+import type { WheelchairPushesSampleInput } from "./WheelchairPushesSampleInput";
 import type { WorkoutSample } from "./WorkoutSample";
 import type { WorkoutSampleInput } from "./WorkoutSampleInput";
 
@@ -589,6 +593,14 @@ export interface NitroHealth {
    */
   readCyclingCadence(query: HealthDateRangeQuery): Promise<HealthSamplePage<CyclingCadenceSample>>;
   /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required` or
+   * `unavailable`. On iOS, `permission-required` only means authorization was never requested: a
+   * declined read returns no samples.
+   */
+  readWheelchairPushes(
+    query: HealthDateRangeQuery,
+  ): Promise<HealthSamplePage<WheelchairPushesSample>>;
+  /**
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveSteps(samples: Array<StepSampleInput>): Promise<HealthWriteResult>;
@@ -701,6 +713,10 @@ export interface NitroHealth {
    * `unsupported` before iOS 17.
    */
   saveCyclingCadence(samples: Array<CyclingCadenceSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
+   */
+  saveWheelchairPushes(samples: Array<WheelchairPushesSampleInput>): Promise<HealthWriteResult>;
   /**
    * Deletes independently deletable records by physical identity.
    *
@@ -1055,6 +1071,12 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
       makeCyclingCadenceSample,
     );
   },
+  async readWheelchairPushes(query) {
+    return makeSamplePage(
+      await NitroHealthNative.readWheelchairPushes(makeNativeSampleQuery(query)),
+      makeWheelchairPushesSample,
+    );
+  },
   async saveSteps(samples) {
     assertNonEmptySamples(samples);
     const nativeSamples = samples.map(makeNativeStepSampleInput);
@@ -1268,6 +1290,16 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeHealthWriteResult(
       await NitroHealthNative.saveCyclingCadence(nativeSamples),
+      samples.length,
+    );
+  },
+  async saveWheelchairPushes(samples) {
+    assertNonEmptySamples(samples);
+    const nativeSamples = samples.map(makeNativeWheelchairPushesSampleInput);
+    assertUniqueSampleSyncIds(samples);
+
+    return makeHealthWriteResult(
+      await NitroHealthNative.saveWheelchairPushes(nativeSamples),
       samples.length,
     );
   },

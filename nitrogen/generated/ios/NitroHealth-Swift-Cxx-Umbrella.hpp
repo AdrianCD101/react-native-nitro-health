@@ -274,6 +274,12 @@ namespace margelo::nitro::nitrohealth { struct NativeVo2MaxSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeVo2MaxSamplePage; }
 // Forward declaration of `NativeVo2MaxSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeVo2MaxSample; }
+// Forward declaration of `NativeWheelchairPushesSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSampleInput; }
+// Forward declaration of `NativeWheelchairPushesSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSamplePage; }
+// Forward declaration of `NativeWheelchairPushesSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSample; }
 // Forward declaration of `NativeWorkoutActivityMapping` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeWorkoutActivityMapping; }
 // Forward declaration of `NativeWorkoutActivityPortability` to properly resolve imports.
@@ -423,6 +429,9 @@ namespace margelo::nitro::nitrohealth { struct NativeWorkoutSample; }
 #include "NativeVo2MaxSample.hpp"
 #include "NativeVo2MaxSampleInput.hpp"
 #include "NativeVo2MaxSamplePage.hpp"
+#include "NativeWheelchairPushesSample.hpp"
+#include "NativeWheelchairPushesSampleInput.hpp"
+#include "NativeWheelchairPushesSamplePage.hpp"
 #include "NativeWorkoutActivity.hpp"
 #include "NativeWorkoutActivityMapping.hpp"
 #include "NativeWorkoutActivityPortability.hpp"

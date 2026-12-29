@@ -53,6 +53,7 @@ import type { NativeSleepSessionInput } from "../NativeSleepSessionInput";
 import type { NativeSleepSessionStageInput } from "../NativeSleepSessionStageInput";
 import type { NativeStepSampleInput } from "../NativeStepSampleInput";
 import type { NativeVo2MaxSampleInput } from "../NativeVo2MaxSampleInput";
+import type { NativeWheelchairPushesSampleInput } from "../NativeWheelchairPushesSampleInput";
 import type { NativeWorkoutSampleInput } from "../NativeWorkoutSampleInput";
 import type { Nutrient } from "../Nutrient";
 import type { NutritionMealType } from "../NutritionMealType";
@@ -65,6 +66,7 @@ import type { WritableSleepStage } from "../SleepSessionStageInput";
 import type { StepSampleInput } from "../StepSampleInput";
 import type { AndroidVo2MaxMeasurementMethod, IOSVo2MaxTestType } from "../Vo2MaxMetadata";
 import type { Vo2MaxSampleInput } from "../Vo2MaxSampleInput";
+import type { WheelchairPushesSampleInput } from "../WheelchairPushesSampleInput";
 import type { WorkoutSampleInput } from "../WorkoutSampleInput";
 import type { WritableWorkoutActivityType } from "../WritableWorkoutActivityType";
 import { renamedMessage, toNativeName } from "./nativeNames";
@@ -86,6 +88,8 @@ import {
 // behave identically on both platforms instead of passing on iOS and throwing a raw
 // IllegalArgumentException on Android.
 const MAX_STEP_COUNT = 1_000_000;
+
+const MAX_PUSH_COUNT = 1_000_000;
 
 const MAX_DISTANCE_METERS = 1_000_000;
 
@@ -718,6 +722,23 @@ export function makeNativeStepSampleInput(
 
   assertSamplePositiveInteger(sample.count, index, "count");
   assertSampleMaxValue(sample.count, MAX_STEP_COUNT, index, "count");
+
+  return {
+    startTimeMs,
+    endTimeMs,
+    count: sample.count,
+    writeMetadata: makeNativeWriteMetadata(sample, index),
+  };
+}
+
+export function makeNativeWheelchairPushesSampleInput(
+  sample: WheelchairPushesSampleInput,
+  index: number,
+): NativeWheelchairPushesSampleInput {
+  const { startTimeMs, endTimeMs } = makeSampleInterval(sample, index);
+
+  assertSamplePositiveInteger(sample.count, index, "count");
+  assertSampleMaxValue(sample.count, MAX_PUSH_COUNT, index, "count");
 
   return {
     startTimeMs,

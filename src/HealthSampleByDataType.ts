@@ -21,6 +21,7 @@ import type { RestingHeartRateSample } from "./RestingHeartRateSample";
 import type { SleepSample } from "./SleepSample";
 import type { StepSample } from "./StepSample";
 import type { Vo2MaxSample } from "./Vo2MaxSample";
+import type { WheelchairPushesSample } from "./WheelchairPushesSample";
 import type { WorkoutSample } from "./WorkoutSample";
 
 /** Maps each health data type to the sample returned by reads and change tracking. */
@@ -73,4 +74,6 @@ export interface HealthSampleByDataType {
   mindfulness: MindfulnessSample;
   /** Cycling cadence readings. */
   "cycling-cadence": CyclingCadenceSample;
+  /** Wheelchair pushes intervals. */
+  "wheelchair-pushes": WheelchairPushesSample;
 }

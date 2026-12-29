@@ -34,6 +34,7 @@ const healthDataTypes = new Set([
   "nutrition",
   "mindfulness",
   "cycling-cadence",
+  "wheelchair-pushes",
 ]);
 
 const statisticsOnlyDataTypes = new Set(["basal-energy-burned", "total-energy-burned"]);
@@ -297,6 +298,7 @@ const writableDataTypes = [
   "nutrition",
   "mindfulness",
   "cycling-cadence",
+  "wheelchair-pushes",
 ];
 
 const mockOrigin = {
@@ -387,6 +389,7 @@ const statisticsMetricsByDataType = {
   workout: ["duration"],
   mindfulness: ["duration"],
   "cycling-cadence": ["avg", "min", "max"],
+  "wheelchair-pushes": ["sum"],
   "nutrition-energy-consumed": ["sum"],
   "nutrition-protein": ["sum"],
   "nutrition-total-carbohydrate": ["sum"],
@@ -507,6 +510,7 @@ const statisticsValueFields = {
   height: "meters",
   "body-mass": "kilograms",
   "cycling-cadence": "revolutionsPerMinute",
+  "wheelchair-pushes": "count",
   "nutrition-energy-consumed": "energyKilocalories",
   "nutrition-protein": "proteinGrams",
   "nutrition-total-carbohydrate": "totalCarbohydrateGrams",
@@ -1224,6 +1228,7 @@ function createNitroHealthMock(options = {}) {
     readNutrition: createMockFunction((query) => readSamples("nutrition", query)),
     readMindfulness: createMockFunction((query) => readSamples("mindfulness", query)),
     readCyclingCadence: createMockFunction((query) => readSamples("cycling-cadence", query)),
+    readWheelchairPushes: createMockFunction((query) => readSamples("wheelchair-pushes", query)),
     saveSteps: createMockFunction((samples) => saveSamples("steps", samples)),
     saveDistance: createMockFunction((samples) =>
       saveSamples(
@@ -1332,6 +1337,9 @@ function createNitroHealthMock(options = {}) {
     saveNutrition: createMockFunction((samples) => saveSamples("nutrition", samples)),
     saveMindfulness: createMockFunction((samples) => saveSamples("mindfulness", samples)),
     saveCyclingCadence: createMockFunction((samples) => saveSamples("cycling-cadence", samples)),
+    saveWheelchairPushes: createMockFunction((samples) =>
+      saveSamples("wheelchair-pushes", samples),
+    ),
     deleteRecordsByIds: createMockFunction((_dataType, records) => {
       if (records.length === 0) {
         return Promise.reject(

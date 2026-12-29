@@ -1,10 +1,22 @@
 ---
 title: "Activity and energy"
-description: "Distance scope, floors, cycling cadence, basal and total energy, and the Activity rings on iOS."
+description: "Wheelchair pushes, distance scope, floors, cycling cadence, basal and total energy, and the Activity rings on iOS."
 ---
 
 Steps, active energy and hydration need no explanation beyond the [data types](/docs/data-types)
 table. These do.
+
+## Wheelchair pushes
+
+`wheelchair-pushes` is a count for a period, like `steps`. An Apple Watch counts pushes instead of
+steps while its wheelchair setting is on, so an app that shows only steps can look empty for these
+users. Ask for both, and show whichever has data:
+
+```ts
+const query = { startDate, endDate, bucket: "day", metrics: ["sum"] } as const;
+const steps = await NitroHealth.readStatistics("steps", query);
+const pushes = await NitroHealth.readStatistics("wheelchair-pushes", query);
+```
 
 ## Distance scope
 

@@ -18,7 +18,7 @@ public extension NativeHealthChange {
   /**
    * Create a new instance of `NativeHealthChange`.
    */
-  init(type: String, recordId: String, stepSamples: [NativeStepSample]?, heartRateSamples: [NativeHeartRateSample]?, bloodPressureSamples: [NativeBloodPressureSample]?, bloodGlucoseSamples: [NativeBloodGlucoseSample]?, bodyTemperatureSamples: [NativeBodyTemperatureSample]?, respiratoryRateSamples: [NativeRespiratoryRateSample]?, bodyFatSamples: [NativeBodyFatSample]?, leanBodyMassSamples: [NativeLeanBodyMassSample]?, basalBodyTemperatureSamples: [NativeBasalBodyTemperatureSample]?, restingHeartRateSamples: [NativeRestingHeartRateSample]?, heartRateVariabilitySamples: [NativeHeartRateVariabilitySample]?, distanceSamples: [NativeDistanceSample]?, activeEnergyBurnedSamples: [NativeActiveEnergyBurnedSample]?, hydrationSamples: [NativeHydrationSample]?, floorsClimbedSamples: [NativeFloorsClimbedSample]?, oxygenSaturationSamples: [NativeOxygenSaturationSample]?, heightSamples: [NativeHeightSample]?, vo2MaxSamples: [NativeVo2MaxSample]?, sleepSamples: [NativeSleepSample]?, bodyMassSamples: [NativeBodyMassSample]?, workoutSamples: [NativeWorkoutSample]?, nutritionSamples: [NativeNutritionSample]?, mindfulnessSamples: [NativeMindfulnessSample]?, cyclingCadenceSamples: [NativeCyclingCadenceSample]?, dummyNonEquatable: (() -> Void)?) {
+  init(type: String, recordId: String, stepSamples: [NativeStepSample]?, heartRateSamples: [NativeHeartRateSample]?, bloodPressureSamples: [NativeBloodPressureSample]?, bloodGlucoseSamples: [NativeBloodGlucoseSample]?, bodyTemperatureSamples: [NativeBodyTemperatureSample]?, respiratoryRateSamples: [NativeRespiratoryRateSample]?, bodyFatSamples: [NativeBodyFatSample]?, leanBodyMassSamples: [NativeLeanBodyMassSample]?, basalBodyTemperatureSamples: [NativeBasalBodyTemperatureSample]?, restingHeartRateSamples: [NativeRestingHeartRateSample]?, heartRateVariabilitySamples: [NativeHeartRateVariabilitySample]?, distanceSamples: [NativeDistanceSample]?, activeEnergyBurnedSamples: [NativeActiveEnergyBurnedSample]?, hydrationSamples: [NativeHydrationSample]?, floorsClimbedSamples: [NativeFloorsClimbedSample]?, oxygenSaturationSamples: [NativeOxygenSaturationSample]?, heightSamples: [NativeHeightSample]?, vo2MaxSamples: [NativeVo2MaxSample]?, sleepSamples: [NativeSleepSample]?, bodyMassSamples: [NativeBodyMassSample]?, workoutSamples: [NativeWorkoutSample]?, nutritionSamples: [NativeNutritionSample]?, mindfulnessSamples: [NativeMindfulnessSample]?, cyclingCadenceSamples: [NativeCyclingCadenceSample]?, wheelchairPushesSamples: [NativeWheelchairPushesSample]?, dummyNonEquatable: (() -> Void)?) {
     self.init(std.string(type), std.string(recordId), { () -> bridge.std__optional_std__vector_NativeStepSample__ in
       if let __unwrappedValue = stepSamples {
         return bridge.create_std__optional_std__vector_NativeStepSample__({ () -> bridge.std__vector_NativeStepSample_ in
@@ -299,6 +299,18 @@ public extension NativeHealthChange {
       if let __unwrappedValue = cyclingCadenceSamples {
         return bridge.create_std__optional_std__vector_NativeCyclingCadenceSample__({ () -> bridge.std__vector_NativeCyclingCadenceSample_ in
           var __vector = bridge.create_std__vector_NativeCyclingCadenceSample_(__unwrappedValue.count)
+          for __item in __unwrappedValue {
+            __vector.push_back(__item)
+          }
+          return __vector
+        }())
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__vector_NativeWheelchairPushesSample__ in
+      if let __unwrappedValue = wheelchairPushesSamples {
+        return bridge.create_std__optional_std__vector_NativeWheelchairPushesSample__({ () -> bridge.std__vector_NativeWheelchairPushesSample_ in
+          var __vector = bridge.create_std__vector_NativeWheelchairPushesSample_(__unwrappedValue.count)
           for __item in __unwrappedValue {
             __vector.push_back(__item)
           }
@@ -610,6 +622,18 @@ public extension NativeHealthChange {
     return { () -> [NativeCyclingCadenceSample]? in
       if bridge.has_value_std__optional_std__vector_NativeCyclingCadenceSample__(self.__cyclingCadenceSamples) {
         let __unwrapped = bridge.get_std__optional_std__vector_NativeCyclingCadenceSample__(self.__cyclingCadenceSamples)
+        return __unwrapped.map({ __item in __item })
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var wheelchairPushesSamples: [NativeWheelchairPushesSample]? {
+    return { () -> [NativeWheelchairPushesSample]? in
+      if bridge.has_value_std__optional_std__vector_NativeWheelchairPushesSample__(self.__wheelchairPushesSamples) {
+        let __unwrapped = bridge.get_std__optional_std__vector_NativeWheelchairPushesSample__(self.__wheelchairPushesSamples)
         return __unwrapped.map({ __item in __item })
       } else {
         return nil

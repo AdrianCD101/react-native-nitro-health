@@ -21,6 +21,7 @@ import type { NativeRestingHeartRateSample } from "./NativeRestingHeartRateSampl
 import type { NativeSleepSample } from "./NativeSleepSample";
 import type { NativeStepSample } from "./NativeStepSample";
 import type { NativeVo2MaxSample } from "./NativeVo2MaxSample";
+import type { NativeWheelchairPushesSample } from "./NativeWheelchairPushesSample";
 import type { NativeWorkoutSample } from "./NativeWorkoutSample";
 
 /** Native transport shape for one ordered record change. */
@@ -77,6 +78,8 @@ export interface NativeHealthChange {
   mindfulnessSamples?: Array<NativeMindfulnessSample>;
   /** Cycling cadence samples for a `cyclingCadence` upsert. */
   cyclingCadenceSamples?: Array<NativeCyclingCadenceSample>;
+  /** Wheelchair pushes samples for a `wheelchairPushes` upsert. */
+  wheelchairPushesSamples?: Array<NativeWheelchairPushesSample>;
   /** Prevents generated C++ equality until Nitro issue #1376 is resolved. */
   dummyNonEquatable?: () => void;
 }

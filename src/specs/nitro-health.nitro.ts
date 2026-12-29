@@ -73,6 +73,8 @@ import type { NativeStepSampleInput } from "../NativeStepSampleInput";
 import type { NativeStepSamplePage } from "../NativeStepSamplePage";
 import type { NativeVo2MaxSampleInput } from "../NativeVo2MaxSampleInput";
 import type { NativeVo2MaxSamplePage } from "../NativeVo2MaxSamplePage";
+import type { NativeWheelchairPushesSampleInput } from "../NativeWheelchairPushesSampleInput";
+import type { NativeWheelchairPushesSamplePage } from "../NativeWheelchairPushesSamplePage";
 import type { NativeWorkoutSampleInput } from "../NativeWorkoutSampleInput";
 import type { NativeWorkoutSamplePage } from "../NativeWorkoutSamplePage";
 
@@ -139,6 +141,9 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   readNutrition(query: NativeHealthDateRangeQuery): Promise<NativeNutritionSamplePage>;
   readMindfulness(query: NativeHealthDateRangeQuery): Promise<NativeMindfulnessSamplePage>;
   readCyclingCadence(query: NativeHealthDateRangeQuery): Promise<NativeCyclingCadenceSamplePage>;
+  readWheelchairPushes(
+    query: NativeHealthDateRangeQuery,
+  ): Promise<NativeWheelchairPushesSamplePage>;
   readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>;
   saveSteps(samples: Array<NativeStepSampleInput>): Promise<NativeHealthWriteResult>;
   saveDistance(samples: Array<NativeDistanceSampleInput>): Promise<NativeDistanceWriteResult>;
@@ -180,6 +185,9 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   saveMindfulness(samples: Array<NativeMindfulnessSampleInput>): Promise<NativeHealthWriteResult>;
   saveCyclingCadence(
     samples: Array<NativeCyclingCadenceSampleInput>,
+  ): Promise<NativeHealthWriteResult>;
+  saveWheelchairPushes(
+    samples: Array<NativeWheelchairPushesSampleInput>,
   ): Promise<NativeHealthWriteResult>;
   deleteRecordsByIds(dataType: string, recordIds: Array<string>): Promise<NativeHealthDeleteResult>;
   deleteRecordsBySyncIds(

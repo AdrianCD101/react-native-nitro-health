@@ -20,6 +20,7 @@ import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.units.BloodGlucose
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
@@ -49,12 +50,28 @@ import com.margelo.nitro.nitrohealth.NativeRespiratoryRateSampleInput
 import com.margelo.nitro.nitrohealth.NativeRestingHeartRateSampleInput
 import com.margelo.nitro.nitrohealth.NativeStepSampleInput
 import com.margelo.nitro.nitrohealth.NativeVo2MaxSampleInput
+import com.margelo.nitro.nitrohealth.NativeWheelchairPushesSampleInput
 import java.time.Instant
 import kotlin.math.roundToLong
 
 internal fun toStepsRecords(samples: Array<NativeStepSampleInput>): List<StepsRecord> {
     return samples.map { sample ->
         StepsRecord(
+            startTime = Instant.ofEpochMilli(sample.startTimeMs.toLong()),
+            startZoneOffset = writeZoneOffset(sample.writeMetadata.timeZone, sample.startTimeMs),
+            endTime = Instant.ofEpochMilli(sample.endTimeMs.toLong()),
+            endZoneOffset = writeZoneOffset(sample.writeMetadata.timeZone, sample.endTimeMs),
+            count = sample.count.toLong(),
+            metadata = makeSampleMetadata(sample.writeMetadata)
+        )
+    }
+}
+
+internal fun toWheelchairPushesRecords(
+    samples: Array<NativeWheelchairPushesSampleInput>
+): List<WheelchairPushesRecord> {
+    return samples.map { sample ->
+        WheelchairPushesRecord(
             startTime = Instant.ofEpochMilli(sample.startTimeMs.toLong()),
             startZoneOffset = writeZoneOffset(sample.writeMetadata.timeZone, sample.startTimeMs),
             endTime = Instant.ofEpochMilli(sample.endTimeMs.toLong()),

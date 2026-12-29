@@ -31,6 +31,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.BloodGlucose
@@ -71,6 +72,7 @@ import com.margelo.nitro.nitrohealth.NativeRestingHeartRateSample
 import com.margelo.nitro.nitrohealth.NativeSleepSample
 import com.margelo.nitro.nitrohealth.NativeStepSample
 import com.margelo.nitro.nitrohealth.NativeVo2MaxSample
+import com.margelo.nitro.nitrohealth.NativeWheelchairPushesSample
 import com.margelo.nitro.nitrohealth.NativeWorkoutSample
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -179,7 +181,8 @@ class RecordToNativeParityTest {
             change.workoutSamples,
             change.nutritionSamples,
             change.mindfulnessSamples,
-            change.cyclingCadenceSamples
+            change.cyclingCadenceSamples,
+            change.wheelchairPushesSamples
         ).count { it != null }
     }
 
@@ -361,6 +364,14 @@ class RecordToNativeParityTest {
                 endZoneOffset = null,
                 samples = listOf(CyclingPedalingCadenceRecord.Sample(start, 85.0)),
                 metadata = metadata
+            ),
+            "wheelchairPushes" to WheelchairPushesRecord(
+                startTime = start,
+                startZoneOffset = null,
+                endTime = end,
+                endZoneOffset = null,
+                count = 420,
+                metadata = metadata
             )
         )
     }
@@ -391,6 +402,7 @@ class RecordToNativeParityTest {
             is NutritionRecord -> listOf(makeNativeNutritionSample(record))
             is MindfulnessSessionRecord -> listOf(makeNativeMindfulnessSample(record))
             is CyclingPedalingCadenceRecord -> makeNativeCyclingCadenceSamples(record).toList()
+            is WheelchairPushesRecord -> listOf(makeNativeWheelchairPushesSample(record))
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -421,6 +433,7 @@ class RecordToNativeParityTest {
             is NutritionRecord -> change.nutritionSamples!!.toList()
             is MindfulnessSessionRecord -> change.mindfulnessSamples!!.toList()
             is CyclingPedalingCadenceRecord -> change.cyclingCadenceSamples!!.toList()
+            is WheelchairPushesRecord -> change.wheelchairPushesSamples!!.toList()
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -451,6 +464,7 @@ class RecordToNativeParityTest {
             is NativeNutritionSample -> sample.sampleMetadata
             is NativeMindfulnessSample -> sample.sampleMetadata
             is NativeCyclingCadenceSample -> sample.sampleMetadata
+            is NativeWheelchairPushesSample -> sample.sampleMetadata
             else -> error("Unsupported test sample ${sample.javaClass.name}")
         }
     }

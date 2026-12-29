@@ -30,6 +30,8 @@ func makeHealthDataTypeDescriptor(dataType: String) throws -> HealthDataTypeDesc
     switch dataType {
     case "steps":
         return HealthDataTypeDescriptor(identifier: .stepCount, unit: HKUnit.count(), label: "steps", isCumulative: true)
+    case "wheelchairPushes":
+        return HealthDataTypeDescriptor(identifier: .pushCount, unit: HKUnit.count(), label: "wheelchair pushes", isCumulative: true)
     case "distance":
         return HealthDataTypeDescriptor(identifier: .distanceWalkingRunning, unit: HKUnit.meter(), label: "distance", isCumulative: true)
     // Permission only: JS routes just the write permission for a ride's distance here.

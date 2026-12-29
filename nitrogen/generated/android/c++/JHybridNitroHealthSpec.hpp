@@ -94,6 +94,7 @@ namespace margelo::nitro::nitrohealth {
     std::shared_ptr<Promise<NativeNutritionSamplePage>> readNutrition(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<NativeMindfulnessSamplePage>> readMindfulness(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>> readCyclingCadence(const NativeHealthDateRangeQuery& query) override;
+    std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>> readWheelchairPushes(const NativeHealthDateRangeQuery& query) override;
     std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> readActivitySummaries(const NativeHealthTimeRangeQuery& query) override;
     std::shared_ptr<Promise<NativeHealthWriteResult>> saveSteps(const std::vector<NativeStepSampleInput>& samples) override;
     std::shared_ptr<Promise<NativeDistanceWriteResult>> saveDistance(const std::vector<NativeDistanceSampleInput>& samples) override;
@@ -118,6 +119,7 @@ namespace margelo::nitro::nitrohealth {
     std::shared_ptr<Promise<NativeHealthWriteResult>> saveNutrition(const std::vector<NativeNutritionSampleInput>& samples) override;
     std::shared_ptr<Promise<NativeHealthWriteResult>> saveMindfulness(const std::vector<NativeMindfulnessSampleInput>& samples) override;
     std::shared_ptr<Promise<NativeHealthWriteResult>> saveCyclingCadence(const std::vector<NativeCyclingCadenceSampleInput>& samples) override;
+    std::shared_ptr<Promise<NativeHealthWriteResult>> saveWheelchairPushes(const std::vector<NativeWheelchairPushesSampleInput>& samples) override;
     std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsByIds(const std::string& dataType, const std::vector<std::string>& recordIds) override;
     std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsBySyncIds(const std::string& dataType, const std::vector<std::string>& syncIds) override;
     std::shared_ptr<Promise<NativeHealthDeleteResult>> deleteRecordsByTimeRange(const std::string& dataType, const NativeHealthTimeRangeQuery& query) override;

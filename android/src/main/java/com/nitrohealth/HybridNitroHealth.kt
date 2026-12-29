@@ -37,6 +37,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.WheelchairPushesRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
@@ -125,6 +126,8 @@ import com.margelo.nitro.nitrohealth.NativeStepSampleInput
 import com.margelo.nitro.nitrohealth.NativeStepSamplePage
 import com.margelo.nitro.nitrohealth.NativeVo2MaxSampleInput
 import com.margelo.nitro.nitrohealth.NativeVo2MaxSamplePage
+import com.margelo.nitro.nitrohealth.NativeWheelchairPushesSampleInput
+import com.margelo.nitro.nitrohealth.NativeWheelchairPushesSamplePage
 import com.margelo.nitro.nitrohealth.NativeWorkoutSampleInput
 import com.margelo.nitro.nitrohealth.NativeWorkoutSamplePage
 import com.facebook.proguard.annotations.DoNotStrip
@@ -948,6 +951,22 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         }
     }
 
+    override fun readWheelchairPushes(
+        query: NativeHealthDateRangeQuery
+    ): Promise<NativeWheelchairPushesSamplePage> {
+        return healthConnectPromise {
+            val client = requireReadableClient("wheelchairPushes")
+            val response = client.readRecords(
+                makeSampleReadRecordsRequest("wheelchairPushes", WheelchairPushesRecord::class, query)
+            )
+
+            NativeWheelchairPushesSamplePage(
+                samples = response.records.map(::makeNativeWheelchairPushesSample).toTypedArray(),
+                nextCursor = response.pageToken?.let { encodeSampleCursor("wheelchairPushes", query, it) }
+            )
+        }
+    }
+
     override fun readMindfulness(query: NativeHealthDateRangeQuery): Promise<NativeMindfulnessSamplePage> {
         return healthConnectPromise {
             val client = requireReadableClient("mindfulness")
@@ -1078,6 +1097,17 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return healthConnectPromise {
             val records = toCyclingPedalingCadenceRecords(samples)
             val client = requireWritableClient("cyclingCadence")
+            val response = client.insertRecords(records)
+            makeHealthWriteResult(client, records, response.recordIdsList)
+        }
+    }
+
+    override fun saveWheelchairPushes(
+        samples: Array<NativeWheelchairPushesSampleInput>
+    ): Promise<NativeHealthWriteResult> {
+        return healthConnectPromise {
+            val records = toWheelchairPushesRecords(samples)
+            val client = requireWritableClient("wheelchairPushes")
             val response = client.insertRecords(records)
             makeHealthWriteResult(client, records, response.recordIdsList)
         }

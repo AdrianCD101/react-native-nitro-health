@@ -264,6 +264,12 @@ namespace margelo::nitro::nitrohealth { struct NativeVo2MaxSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeVo2MaxSamplePage; }
 // Forward declaration of `NativeVo2MaxSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeVo2MaxSample; }
+// Forward declaration of `NativeWheelchairPushesSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSampleInput; }
+// Forward declaration of `NativeWheelchairPushesSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSamplePage; }
+// Forward declaration of `NativeWheelchairPushesSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSample; }
 // Forward declaration of `NativeWorkoutActivityMapping` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeWorkoutActivityMapping; }
 // Forward declaration of `NativeWorkoutActivityPortability` to properly resolve imports.
@@ -410,6 +416,9 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeVo2MaxSample.hpp"
 #include "NativeVo2MaxSampleInput.hpp"
 #include "NativeVo2MaxSamplePage.hpp"
+#include "NativeWheelchairPushesSample.hpp"
+#include "NativeWheelchairPushesSampleInput.hpp"
+#include "NativeWheelchairPushesSamplePage.hpp"
 #include "NativeWorkoutActivity.hpp"
 #include "NativeWorkoutActivityMapping.hpp"
 #include "NativeWorkoutActivityPortability.hpp"
@@ -1675,6 +1684,32 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::vector<NativeWheelchairPushesSample>
+  /**
+   * Specialized version of `std::vector<NativeWheelchairPushesSample>`.
+   */
+  using std__vector_NativeWheelchairPushesSample_ = std::vector<NativeWheelchairPushesSample>;
+  inline std::vector<NativeWheelchairPushesSample> create_std__vector_NativeWheelchairPushesSample_(size_t size) noexcept {
+    std::vector<NativeWheelchairPushesSample> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NativeWheelchairPushesSample>>
+  /**
+   * Specialized version of `std::optional<std::vector<NativeWheelchairPushesSample>>`.
+   */
+  using std__optional_std__vector_NativeWheelchairPushesSample__ = std::optional<std::vector<NativeWheelchairPushesSample>>;
+  inline std::optional<std::vector<NativeWheelchairPushesSample>> create_std__optional_std__vector_NativeWheelchairPushesSample__(const std::vector<NativeWheelchairPushesSample>& value) noexcept {
+    return std::optional<std::vector<NativeWheelchairPushesSample>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NativeWheelchairPushesSample__(const std::optional<std::vector<NativeWheelchairPushesSample>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NativeWheelchairPushesSample> get_std__optional_std__vector_NativeWheelchairPushesSample__(const std::optional<std::vector<NativeWheelchairPushesSample>>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::function<void()>
   /**
    * Specialized version of `std::function<void()>`.
@@ -2738,6 +2773,40 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return Func_void_NativeCyclingCadenceSamplePage_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>`.
+   */
+  using std__shared_ptr_Promise_NativeWheelchairPushesSamplePage__ = std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>;
+  inline std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>> create_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage__() noexcept {
+    return Promise<NativeWheelchairPushesSamplePage>::create();
+  }
+  inline PromiseHolder<NativeWheelchairPushesSamplePage> wrap_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage__(std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>> promise) noexcept {
+    return PromiseHolder<NativeWheelchairPushesSamplePage>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeWheelchairPushesSamplePage& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeWheelchairPushesSamplePage&)>`.
+   */
+  using Func_void_NativeWheelchairPushesSamplePage = std::function<void(const NativeWheelchairPushesSamplePage& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeWheelchairPushesSamplePage& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeWheelchairPushesSamplePage_Wrapper final {
+  public:
+    explicit Func_void_NativeWheelchairPushesSamplePage_Wrapper(std::function<void(const NativeWheelchairPushesSamplePage& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeWheelchairPushesSamplePage& /* result */)>>(std::move(func))) {}
+    inline void call(NativeWheelchairPushesSamplePage result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeWheelchairPushesSamplePage& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeWheelchairPushesSamplePage create_Func_void_NativeWheelchairPushesSamplePage(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeWheelchairPushesSamplePage_Wrapper wrap_Func_void_NativeWheelchairPushesSamplePage(Func_void_NativeWheelchairPushesSamplePage value) noexcept {
+    return Func_void_NativeWheelchairPushesSamplePage_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::vector<NativeActivitySummary>
   /**
    * Specialized version of `std::vector<NativeActivitySummary>`.
@@ -3141,6 +3210,17 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   using std__vector_NativeCyclingCadenceSampleInput_ = std::vector<NativeCyclingCadenceSampleInput>;
   inline std::vector<NativeCyclingCadenceSampleInput> create_std__vector_NativeCyclingCadenceSampleInput_(size_t size) noexcept {
     std::vector<NativeCyclingCadenceSampleInput> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<NativeWheelchairPushesSampleInput>
+  /**
+   * Specialized version of `std::vector<NativeWheelchairPushesSampleInput>`.
+   */
+  using std__vector_NativeWheelchairPushesSampleInput_ = std::vector<NativeWheelchairPushesSampleInput>;
+  inline std::vector<NativeWheelchairPushesSampleInput> create_std__vector_NativeWheelchairPushesSampleInput_(size_t size) noexcept {
+    std::vector<NativeWheelchairPushesSampleInput> vector;
     vector.reserve(size);
     return vector;
   }
@@ -3638,6 +3718,15 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___ create_Result_std__shared_ptr_Promise_NativeCyclingCadenceSamplePage___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeCyclingCadenceSamplePage>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>>
+  using Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___ = Result<std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>>;
+  inline Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___ create_Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___(const std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___ create_Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>
