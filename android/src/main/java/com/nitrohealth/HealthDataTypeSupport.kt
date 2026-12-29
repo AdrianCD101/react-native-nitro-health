@@ -22,6 +22,7 @@ import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.MenstruationFlowRecord
 import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -231,6 +232,10 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
             recordType = MindfulnessSessionRecord::class,
             permissionLabel = "mindfulness",
             requiredFeature = HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION
+        )
+        "menstrualFlow" -> HealthDataTypeDescriptor(
+            recordType = MenstruationFlowRecord::class,
+            permissionLabel = "menstrual flow"
         )
         // Health Connect covers cadence with the exercise permission, like workouts.
         "cyclingCadence" -> HealthDataTypeDescriptor(

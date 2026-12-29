@@ -54,6 +54,7 @@ public protocol HybridNitroHealthSpec_protocol: HybridObject {
   func readMindfulness(query: NativeHealthDateRangeQuery) throws -> Promise<NativeMindfulnessSamplePage>
   func readCyclingCadence(query: NativeHealthDateRangeQuery) throws -> Promise<NativeCyclingCadenceSamplePage>
   func readWheelchairPushes(query: NativeHealthDateRangeQuery) throws -> Promise<NativeWheelchairPushesSamplePage>
+  func readMenstrualFlow(query: NativeHealthDateRangeQuery) throws -> Promise<NativeMenstrualFlowSamplePage>
   func readActivitySummaries(query: NativeHealthTimeRangeQuery) throws -> Promise<[NativeActivitySummary]>
   func saveSteps(samples: [NativeStepSampleInput]) throws -> Promise<NativeHealthWriteResult>
   func saveDistance(samples: [NativeDistanceSampleInput]) throws -> Promise<NativeDistanceWriteResult>
@@ -79,6 +80,7 @@ public protocol HybridNitroHealthSpec_protocol: HybridObject {
   func saveMindfulness(samples: [NativeMindfulnessSampleInput]) throws -> Promise<NativeHealthWriteResult>
   func saveCyclingCadence(samples: [NativeCyclingCadenceSampleInput]) throws -> Promise<NativeHealthWriteResult>
   func saveWheelchairPushes(samples: [NativeWheelchairPushesSampleInput]) throws -> Promise<NativeHealthWriteResult>
+  func saveMenstrualFlow(samples: [NativeMenstrualFlowSampleInput]) throws -> Promise<NativeHealthWriteResult>
   func deleteRecordsByIds(dataType: String, recordIds: [String]) throws -> Promise<NativeHealthDeleteResult>
   func deleteRecordsBySyncIds(dataType: String, syncIds: [String]) throws -> Promise<NativeHealthDeleteResult>
   func deleteRecordsByTimeRange(dataType: String, query: NativeHealthTimeRangeQuery) throws -> Promise<NativeHealthDeleteResult>

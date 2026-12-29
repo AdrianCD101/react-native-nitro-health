@@ -167,6 +167,7 @@ The SwiftPM/XCTest target includes pure helpers only. It covers:
 - Sync metadata normalization and time-zone behavior.
 - The days an activity summary query covers, and leaving out goals the user doesn't have.
 - Which nutrients a nutrition write lacks access to.
+- Menstrual flow levels, including the ones an app can't write through the library.
 
 `Package.swift` is test-only. Consumer iOS builds still use the pod. `HKHealthStore`, authorization UI, observer server delivery, and protected-data behavior require Harness or manual device testing.
 
@@ -281,6 +282,7 @@ Use a signed physical iPhone with the HealthKit capability and background-delive
 - Updating the library after it adds a nutrient. Install the example from the previous release, grant everything, then install the new build over it without asking again. `readNutrition()`, `createChangesToken("nutrition")` and `getChanges()` still work, the `nutrition` write is `not-determined`, and only entries with a new nutrient reject. `requestAuthorization()` then shows only the new nutrients. Harness resets and grants every permission, so it can't cover this. A simulator can.
 - Cycling cadence on iOS 16, which can't store it. `getPermissionStatuses()` reports `unsupported`, `requestAuthorization()` asks for the other permissions only, and completes without a sheet if there are none. `saveCyclingCadence()` and `readCyclingCadence()` reject with `unsupported`. Harness runs on iOS 27, so it can't cover this.
 - Workouts with distance turned off. In the Health app, turn the app off under Walking + Running Distance. Saving a run with `totalDistanceMeters` rejects with `permission-required`, names `distance` and saves nothing. Saving one without it still works. Deleting a run that has a distance rejects and removes nothing. Harness grants every write, so it can't cover this. A simulator can.
+- Menstrual flow logged in the Health app. Under Cycle Tracking, log a period of several days, then a day with no flow. `readMenstrualFlow()` returns the logged days, `none` for the day without flow, and `isCycleStart` only on the first day. The library can't write `none` or a range, so Harness can't cover this. A simulator can.
 - `NitroHealthIOS.readActivitySummaries()` (`Read activity rings` in the example) matching the Move, Exercise and Stand values and goals in the Fitness app, for today and for a day before a goal was changed. Repeat it on a device whose Move ring measures time instead of active energy, if you have one. Apps can't write summaries, so Harness only covers a range without any. After read access is turned off in the Health app, it returns an empty list.
 
 A user force-quit can suppress HealthKit relaunch and is not equivalent to OS termination. True HealthKit server delivery is unavailable on Simulator.

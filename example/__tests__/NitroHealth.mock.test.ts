@@ -338,6 +338,28 @@ describe("NitroHealth Jest mock", () => {
     );
   });
 
+  it("reads menstrual flow back as one instant, with its cycle start only on iOS", async () => {
+    const flow = {
+      date: instant,
+      flow: "medium",
+      metadata: { ios: { isCycleStart: true } },
+    } as const;
+
+    await NitroHealth.saveMenstrualFlow([flow]);
+    const android = await NitroHealth.readMenstrualFlow(range);
+
+    resetNitroHealthMock({ profile: "observer" });
+    await NitroHealth.saveMenstrualFlow([flow]);
+    const ios = await NitroHealth.readMenstrualFlow(range);
+
+    expect(android.samples).toEqual([
+      expect.objectContaining({ startDate: instant, endDate: instant, flow: "medium" }),
+    ]);
+    expect(android.samples[0]).not.toHaveProperty("metadata");
+    expect(android.samples[0]).not.toHaveProperty("date");
+    expect(ios.samples[0]?.metadata).toEqual(flow.metadata);
+  });
+
   it("returns a one-entry workout result and a valid public workout", async () => {
     const workout = {
       ...interval,

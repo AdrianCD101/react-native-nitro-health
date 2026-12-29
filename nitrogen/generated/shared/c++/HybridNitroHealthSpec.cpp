@@ -56,6 +56,7 @@ namespace margelo::nitro::nitrohealth {
       prototype.registerHybridMethod("readMindfulness", &HybridNitroHealthSpec::readMindfulness);
       prototype.registerHybridMethod("readCyclingCadence", &HybridNitroHealthSpec::readCyclingCadence);
       prototype.registerHybridMethod("readWheelchairPushes", &HybridNitroHealthSpec::readWheelchairPushes);
+      prototype.registerHybridMethod("readMenstrualFlow", &HybridNitroHealthSpec::readMenstrualFlow);
       prototype.registerHybridMethod("readActivitySummaries", &HybridNitroHealthSpec::readActivitySummaries);
       prototype.registerHybridMethod("saveSteps", &HybridNitroHealthSpec::saveSteps);
       prototype.registerHybridMethod("saveDistance", &HybridNitroHealthSpec::saveDistance);
@@ -81,6 +82,7 @@ namespace margelo::nitro::nitrohealth {
       prototype.registerHybridMethod("saveMindfulness", &HybridNitroHealthSpec::saveMindfulness);
       prototype.registerHybridMethod("saveCyclingCadence", &HybridNitroHealthSpec::saveCyclingCadence);
       prototype.registerHybridMethod("saveWheelchairPushes", &HybridNitroHealthSpec::saveWheelchairPushes);
+      prototype.registerHybridMethod("saveMenstrualFlow", &HybridNitroHealthSpec::saveMenstrualFlow);
       prototype.registerHybridMethod("deleteRecordsByIds", &HybridNitroHealthSpec::deleteRecordsByIds);
       prototype.registerHybridMethod("deleteRecordsBySyncIds", &HybridNitroHealthSpec::deleteRecordsBySyncIds);
       prototype.registerHybridMethod("deleteRecordsByTimeRange", &HybridNitroHealthSpec::deleteRecordsByTimeRange);

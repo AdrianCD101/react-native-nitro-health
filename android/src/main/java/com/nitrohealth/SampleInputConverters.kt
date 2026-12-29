@@ -13,6 +13,7 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.MenstruationFlowRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -42,6 +43,7 @@ import com.margelo.nitro.nitrohealth.NativeDistanceSampleInput
 import com.margelo.nitro.nitrohealth.NativeDistanceScope
 import com.margelo.nitro.nitrohealth.NativeFloorsClimbedSampleInput
 import com.margelo.nitro.nitrohealth.NativeHeartRateSampleInput
+import com.margelo.nitro.nitrohealth.NativeMenstrualFlowSampleInput
 import com.margelo.nitro.nitrohealth.NativeNutritionSampleInput
 import com.margelo.nitro.nitrohealth.NativeHydrationSampleInput
 import com.margelo.nitro.nitrohealth.NativeHeightSampleInput
@@ -242,6 +244,19 @@ internal fun toBodyTemperatureRecords(
             temperature = Temperature.celsius(sample.celsius),
             measurementLocation = sample.androidMeasurementLocation
                 .toHealthConnectBodyTemperatureMeasurementLocation()
+        )
+    }
+}
+
+internal fun toMenstruationFlowRecords(
+    samples: Array<NativeMenstrualFlowSampleInput>
+): List<MenstruationFlowRecord> {
+    return samples.map { sample ->
+        MenstruationFlowRecord(
+            time = Instant.ofEpochMilli(sample.timeMs.toLong()),
+            zoneOffset = writeZoneOffset(sample.writeMetadata.timeZone, sample.timeMs),
+            metadata = makeSampleMetadata(sample.writeMetadata),
+            flow = healthConnectMenstruationFlow(sample.flow)
         )
     }
 }

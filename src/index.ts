@@ -188,6 +188,14 @@ export type { HydrationSampleInput } from "./HydrationSampleInput";
 
 export type { ListenerSubscription } from "./ListenerSubscription";
 
+export type { MenstrualFlowLevel, WritableMenstrualFlowLevel } from "./MenstrualFlowLevel";
+
+export type { IOSMenstrualFlowMetadata, MenstrualFlowMetadata } from "./MenstrualFlowMetadata";
+
+export type { MenstrualFlowSample } from "./MenstrualFlowSample";
+
+export type { MenstrualFlowSampleInput } from "./MenstrualFlowSampleInput";
+
 export type {
   AndroidMindfulnessMetadata,
   AndroidMindfulnessSessionType,

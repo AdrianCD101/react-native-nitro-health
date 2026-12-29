@@ -146,6 +146,10 @@ namespace margelo::nitro::nitrohealth { enum class NativeMindfulnessSessionType;
 namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSample; }
 // Forward declaration of `NativeWheelchairPushesSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSample; }
+// Forward declaration of `NativeMenstrualFlowSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSample; }
+// Forward declaration of `NativeMenstrualFlowLevel` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeMenstrualFlowLevel; }
 // Forward declaration of `NativeHealthDaysResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDaysResult; }
 // Forward declaration of `NativeHealthDay` to properly resolve imports.
@@ -212,6 +216,8 @@ namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSamplePage; }
 namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSamplePage; }
 // Forward declaration of `NativeWheelchairPushesSamplePage` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSamplePage; }
+// Forward declaration of `NativeMenstrualFlowSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSamplePage; }
 // Forward declaration of `NativeActivitySummary` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeActivitySummary; }
 // Forward declaration of `NativeActivityMoveMode` to properly resolve imports.
@@ -276,6 +282,8 @@ namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeCyclingCadenceSampleInput; }
 // Forward declaration of `NativeWheelchairPushesSampleInput` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeWheelchairPushesSampleInput; }
+// Forward declaration of `NativeMenstrualFlowSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSampleInput; }
 // Forward declaration of `NativeHealthDeleteResult` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeHealthDeleteResult; }
 // Forward declaration of `NativeDeletedCountStatus` to properly resolve imports.
@@ -369,6 +377,8 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeMindfulnessSessionType.hpp"
 #include "NativeCyclingCadenceSample.hpp"
 #include "NativeWheelchairPushesSample.hpp"
+#include "NativeMenstrualFlowSample.hpp"
+#include "NativeMenstrualFlowLevel.hpp"
 #include "NativeHealthDaysResult.hpp"
 #include "NativeHealthDay.hpp"
 #include "NativeHealthChangedRange.hpp"
@@ -402,6 +412,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeMindfulnessSamplePage.hpp"
 #include "NativeCyclingCadenceSamplePage.hpp"
 #include "NativeWheelchairPushesSamplePage.hpp"
+#include "NativeMenstrualFlowSamplePage.hpp"
 #include "NativeActivitySummary.hpp"
 #include "NativeActivityMoveMode.hpp"
 #include "NativeHealthWriteResult.hpp"
@@ -434,6 +445,7 @@ namespace margelo::nitro::nitrohealth { enum class NativeHealthAuthorizationStat
 #include "NativeMindfulnessSampleInput.hpp"
 #include "NativeCyclingCadenceSampleInput.hpp"
 #include "NativeWheelchairPushesSampleInput.hpp"
+#include "NativeMenstrualFlowSampleInput.hpp"
 #include "NativeHealthDeleteResult.hpp"
 #include "NativeDeletedCountStatus.hpp"
 #include "NativeHealthPermissionStatusResult.hpp"
@@ -825,6 +837,14 @@ namespace margelo::nitro::nitrohealth {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>> readMenstrualFlow(const NativeHealthDateRangeQuery& query) override {
+      auto __result = _swiftPart.readMenstrualFlow(std::forward<decltype(query)>(query));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<std::vector<NativeActivitySummary>>> readActivitySummaries(const NativeHealthTimeRangeQuery& query) override {
       auto __result = _swiftPart.readActivitySummaries(std::forward<decltype(query)>(query));
       if (__result.hasError()) [[unlikely]] {
@@ -1019,6 +1039,14 @@ namespace margelo::nitro::nitrohealth {
     }
     inline std::shared_ptr<Promise<NativeHealthWriteResult>> saveWheelchairPushes(const std::vector<NativeWheelchairPushesSampleInput>& samples) override {
       auto __result = _swiftPart.saveWheelchairPushes(samples);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeHealthWriteResult>> saveMenstrualFlow(const std::vector<NativeMenstrualFlowSampleInput>& samples) override {
+      auto __result = _swiftPart.saveMenstrualFlow(samples);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

@@ -361,6 +361,20 @@ extension HybridNitroHealth {
                 recordId: uuid,
                 wheelchairPushesSamples: [quantitySample.nativeWheelchairPushesSample]
             )
+        case "menstrualFlow":
+            guard let categorySample = sample as? HKCategorySample else {
+                throw unexpectedChangesSampleError(
+                    sample: sample,
+                    dataType: dataType,
+                    expectedType: "HKCategorySample"
+                )
+            }
+
+            return makeNativeHealthChange(
+                type: "upsert",
+                recordId: uuid,
+                menstrualFlowSamples: [categorySample.nativeMenstrualFlowSample]
+            )
         default:
             throw NitroHealthError(code: .unsupported, message: "Unsupported health data type: \(dataType)")
         }
@@ -416,7 +430,8 @@ extension HybridNitroHealth {
         nutritionSamples: [NativeNutritionSample]? = nil,
         mindfulnessSamples: [NativeMindfulnessSample]? = nil,
         cyclingCadenceSamples: [NativeCyclingCadenceSample]? = nil,
-        wheelchairPushesSamples: [NativeWheelchairPushesSample]? = nil
+        wheelchairPushesSamples: [NativeWheelchairPushesSample]? = nil,
+        menstrualFlowSamples: [NativeMenstrualFlowSample]? = nil
     ) -> NativeHealthChange {
         return NativeHealthChange(
             type: type,
@@ -446,6 +461,7 @@ extension HybridNitroHealth {
             mindfulnessSamples: mindfulnessSamples,
             cyclingCadenceSamples: cyclingCadenceSamples,
             wheelchairPushesSamples: wheelchairPushesSamples,
+            menstrualFlowSamples: menstrualFlowSamples,
             dummyNonEquatable: nil
         )
     }

@@ -194,6 +194,14 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 // Forward declaration of `NativeLeanBodyMassSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSample; }
+// Forward declaration of `NativeMenstrualFlowLevel` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeMenstrualFlowLevel; }
+// Forward declaration of `NativeMenstrualFlowSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSampleInput; }
+// Forward declaration of `NativeMenstrualFlowSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSamplePage; }
+// Forward declaration of `NativeMenstrualFlowSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMenstrualFlowSample; }
 // Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
 // Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
@@ -381,6 +389,10 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeLeanBodyMassSample.hpp"
 #include "NativeLeanBodyMassSampleInput.hpp"
 #include "NativeLeanBodyMassSamplePage.hpp"
+#include "NativeMenstrualFlowLevel.hpp"
+#include "NativeMenstrualFlowSample.hpp"
+#include "NativeMenstrualFlowSampleInput.hpp"
+#include "NativeMenstrualFlowSamplePage.hpp"
 #include "NativeMindfulnessSample.hpp"
 #include "NativeMindfulnessSampleInput.hpp"
 #include "NativeMindfulnessSamplePage.hpp"
@@ -1710,6 +1722,47 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<bool>
+  /**
+   * Specialized version of `std::optional<bool>`.
+   */
+  using std__optional_bool_ = std::optional<bool>;
+  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
+    return std::optional<bool>(value);
+  }
+  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::vector<NativeMenstrualFlowSample>
+  /**
+   * Specialized version of `std::vector<NativeMenstrualFlowSample>`.
+   */
+  using std__vector_NativeMenstrualFlowSample_ = std::vector<NativeMenstrualFlowSample>;
+  inline std::vector<NativeMenstrualFlowSample> create_std__vector_NativeMenstrualFlowSample_(size_t size) noexcept {
+    std::vector<NativeMenstrualFlowSample> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NativeMenstrualFlowSample>>
+  /**
+   * Specialized version of `std::optional<std::vector<NativeMenstrualFlowSample>>`.
+   */
+  using std__optional_std__vector_NativeMenstrualFlowSample__ = std::optional<std::vector<NativeMenstrualFlowSample>>;
+  inline std::optional<std::vector<NativeMenstrualFlowSample>> create_std__optional_std__vector_NativeMenstrualFlowSample__(const std::vector<NativeMenstrualFlowSample>& value) noexcept {
+    return std::optional<std::vector<NativeMenstrualFlowSample>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NativeMenstrualFlowSample__(const std::optional<std::vector<NativeMenstrualFlowSample>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NativeMenstrualFlowSample> get_std__optional_std__vector_NativeMenstrualFlowSample__(const std::optional<std::vector<NativeMenstrualFlowSample>>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::function<void()>
   /**
    * Specialized version of `std::function<void()>`.
@@ -1880,21 +1933,6 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   Func_void_NativeStepSamplePage create_Func_void_NativeStepSamplePage(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_NativeStepSamplePage_Wrapper wrap_Func_void_NativeStepSamplePage(Func_void_NativeStepSamplePage value) noexcept {
     return Func_void_NativeStepSamplePage_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::optional<bool>
-  /**
-   * Specialized version of `std::optional<bool>`.
-   */
-  using std__optional_bool_ = std::optional<bool>;
-  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
-    return std::optional<bool>(value);
-  }
-  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.value();
   }
   
   // pragma MARK: std::shared_ptr<Promise<NativeDistanceSamplePage>>
@@ -2807,6 +2845,40 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return Func_void_NativeWheelchairPushesSamplePage_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>`.
+   */
+  using std__shared_ptr_Promise_NativeMenstrualFlowSamplePage__ = std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>;
+  inline std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>> create_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage__() noexcept {
+    return Promise<NativeMenstrualFlowSamplePage>::create();
+  }
+  inline PromiseHolder<NativeMenstrualFlowSamplePage> wrap_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage__(std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>> promise) noexcept {
+    return PromiseHolder<NativeMenstrualFlowSamplePage>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeMenstrualFlowSamplePage& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeMenstrualFlowSamplePage&)>`.
+   */
+  using Func_void_NativeMenstrualFlowSamplePage = std::function<void(const NativeMenstrualFlowSamplePage& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeMenstrualFlowSamplePage& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeMenstrualFlowSamplePage_Wrapper final {
+  public:
+    explicit Func_void_NativeMenstrualFlowSamplePage_Wrapper(std::function<void(const NativeMenstrualFlowSamplePage& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeMenstrualFlowSamplePage& /* result */)>>(std::move(func))) {}
+    inline void call(NativeMenstrualFlowSamplePage result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeMenstrualFlowSamplePage& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeMenstrualFlowSamplePage create_Func_void_NativeMenstrualFlowSamplePage(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeMenstrualFlowSamplePage_Wrapper wrap_Func_void_NativeMenstrualFlowSamplePage(Func_void_NativeMenstrualFlowSamplePage value) noexcept {
+    return Func_void_NativeMenstrualFlowSamplePage_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::vector<NativeActivitySummary>
   /**
    * Specialized version of `std::vector<NativeActivitySummary>`.
@@ -3221,6 +3293,17 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   using std__vector_NativeWheelchairPushesSampleInput_ = std::vector<NativeWheelchairPushesSampleInput>;
   inline std::vector<NativeWheelchairPushesSampleInput> create_std__vector_NativeWheelchairPushesSampleInput_(size_t size) noexcept {
     std::vector<NativeWheelchairPushesSampleInput> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<NativeMenstrualFlowSampleInput>
+  /**
+   * Specialized version of `std::vector<NativeMenstrualFlowSampleInput>`.
+   */
+  using std__vector_NativeMenstrualFlowSampleInput_ = std::vector<NativeMenstrualFlowSampleInput>;
+  inline std::vector<NativeMenstrualFlowSampleInput> create_std__vector_NativeMenstrualFlowSampleInput_(size_t size) noexcept {
+    std::vector<NativeMenstrualFlowSampleInput> vector;
     vector.reserve(size);
     return vector;
   }
@@ -3727,6 +3810,15 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___ create_Result_std__shared_ptr_Promise_NativeWheelchairPushesSamplePage___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeWheelchairPushesSamplePage>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>>
+  using Result_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage___ = Result<std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>>;
+  inline Result_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage___ create_Result_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage___(const std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage___ create_Result_std__shared_ptr_Promise_NativeMenstrualFlowSamplePage___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeMenstrualFlowSamplePage>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>

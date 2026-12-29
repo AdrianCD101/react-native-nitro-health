@@ -110,6 +110,7 @@ samples instead of totals, see [Reading](https://adriancd101.github.io/react-nat
 - [Workouts](https://adriancd101.github.io/react-native-nitro-health/docs/workouts/). Read and write completed workouts.
 - [Nutrition](https://adriancd101.github.io/react-native-nitro-health/docs/nutrition/). Read and write meals, and get daily totals per nutrient.
 - [Mindfulness](https://adriancd101.github.io/react-native-nitro-health/docs/mindfulness/). Read and write mindfulness sessions, and get the time spent per day.
+- [Cycle tracking](https://adriancd101.github.io/react-native-nitro-health/docs/cycle-tracking/). Read and write menstrual flow.
 - [Changes](https://adriancd101.github.io/react-native-nitro-health/docs/changes/). Keep a local copy in sync by asking only for what changed.
 - [Background sync](https://adriancd101.github.io/react-native-nitro-health/docs/background/). Learn about changes while the app is in the background.
 - [Errors](https://adriancd101.github.io/react-native-nitro-health/docs/errors/). HealthError and its codes.

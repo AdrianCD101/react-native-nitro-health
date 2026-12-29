@@ -38,6 +38,7 @@ const readPermissions: Array<{ dataType: HealthPermissionDataType; label: string
   { dataType: "workout", label: "Workouts" },
   { dataType: "nutrition", label: "Nutrition" },
   { dataType: "mindfulness", label: "Mindfulness" },
+  { dataType: "menstrual-flow", label: "Menstrual Flow" },
 ];
 
 function isWritableDataType(
@@ -422,6 +423,25 @@ const readCards = {
       ];
     },
   },
+  "menstrual-flow": {
+    buttonLabel: "Read menstrual flow",
+    execute: async (options) => {
+      const page = await NitroHealth.readMenstrualFlow({
+        ...lastDays(60),
+        ...options,
+        limit: 20,
+        ascending: false,
+      });
+
+      return [
+        `Menstrual flow: ${page.samples.length}${page.nextCursor ? " (more available)" : ""}`,
+        ...page.samples.map(
+          (sample) =>
+            `${sample.startDate.toLocaleString()} to ${sample.endDate.toLocaleString()} | ${sample.flow} | cycle start ${sample.metadata?.ios.isCycleStart ?? "n/a"} | ${formatSampleContext(sample.identity, sample.origin)}`,
+        ),
+      ];
+    },
+  },
 } satisfies ReadCards;
 
 function getReadCard(dataType: HealthPermissionDataType): ReadCard | undefined {
@@ -786,6 +806,12 @@ function App(): React.JSX.Element {
             { startDate, endDate, metadata: { android: { sessionType: "breathing" } } },
           ]);
           message = "Saved a one-minute breathing session";
+          break;
+        case "menstrual-flow":
+          await NitroHealth.saveMenstrualFlow([
+            { date: endDate, flow: "light", metadata: { ios: { isCycleStart: false } } },
+          ]);
+          message = "Saved light flow";
           break;
         default:
           updateCard(dataType, { activity: undefined });

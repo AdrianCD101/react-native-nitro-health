@@ -22,6 +22,7 @@ import {
   makeHeightSample,
   makeHydrationSample,
   makeLeanBodyMassSample,
+  makeMenstrualFlowSample,
   makeMindfulnessSample,
   makeNutritionSample,
   makeOxygenSaturationSample,
@@ -60,6 +61,7 @@ const CHANGE_SAMPLE_FIELDS = [
   "mindfulnessSamples",
   "cyclingCadenceSamples",
   "wheelchairPushesSamples",
+  "menstrualFlowSamples",
 ] as const;
 
 function assertNativeChangeIdentity(change: NativeHealthChange): void {
@@ -246,6 +248,12 @@ function makeUpsertSamples(
         throw new HealthError("internal", "Native 'wheelchair-pushes' upsert is missing samples");
       }
       samples = change.wheelchairPushesSamples.map(makeWheelchairPushesSample);
+      break;
+    case "menstrual-flow":
+      if (change.menstrualFlowSamples === undefined) {
+        throw new HealthError("internal", "Native 'menstrual-flow' upsert is missing samples");
+      }
+      samples = change.menstrualFlowSamples.map(makeMenstrualFlowSample);
       break;
   }
 

@@ -13,6 +13,7 @@ import type { NativeHeartRateVariabilitySample } from "./NativeHeartRateVariabil
 import type { NativeHeightSample } from "./NativeHeightSample";
 import type { NativeHydrationSample } from "./NativeHydrationSample";
 import type { NativeLeanBodyMassSample } from "./NativeLeanBodyMassSample";
+import type { NativeMenstrualFlowSample } from "./NativeMenstrualFlowSample";
 import type { NativeMindfulnessSample } from "./NativeMindfulnessSample";
 import type { NativeNutritionSample } from "./NativeNutritionSample";
 import type { NativeOxygenSaturationSample } from "./NativeOxygenSaturationSample";
@@ -80,6 +81,8 @@ export interface NativeHealthChange {
   cyclingCadenceSamples?: Array<NativeCyclingCadenceSample>;
   /** Wheelchair pushes samples for a `wheelchairPushes` upsert. */
   wheelchairPushesSamples?: Array<NativeWheelchairPushesSample>;
+  /** Menstrual flow samples for a `menstrualFlow` upsert. */
+  menstrualFlowSamples?: Array<NativeMenstrualFlowSample>;
   /** Prevents generated C++ equality until Nitro issue #1376 is resolved. */
   dummyNonEquatable?: () => void;
 }

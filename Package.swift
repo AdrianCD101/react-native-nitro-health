@@ -23,6 +23,7 @@ let package = Package(
                 "HealthDeleteResultMapping.swift",
                 "HealthChangesToken.swift",
                 "HealthSampleMetadataMapping.swift",
+                "MenstrualFlowLevel.swift",
                 "NitroHealthError.swift",
                 "NitroHealthError+fromHealthKit.swift",
                 "NitroHealthErrorCode.swift",
