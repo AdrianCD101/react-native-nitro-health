@@ -23,7 +23,10 @@ data class NativeHealthPermissionStatusEntry(
   val permission: NativeHealthPermission,
   @DoNotStrip
   @Keep
-  val status: NativeHealthPermissionStatus
+  val status: NativeHealthPermissionStatus,
+  @DoNotStrip
+  @Keep
+  val nutrients: Array<NativeNutrientPermissionStatus>?
 ) {
   /* primary constructor */
 
@@ -32,12 +35,14 @@ data class NativeHealthPermissionStatusEntry(
     if (other !is NativeHealthPermissionStatusEntry) return false
     return Objects.deepEquals(this.permission, other.permission)
       && Objects.deepEquals(this.status, other.status)
+      && Objects.deepEquals(this.nutrients, other.nutrients)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       permission,
-      status
+      status,
+      nutrients
     ).contentDeepHashCode()
   }
 
@@ -49,8 +54,8 @@ data class NativeHealthPermissionStatusEntry(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(permission: NativeHealthPermission, status: NativeHealthPermissionStatus): NativeHealthPermissionStatusEntry {
-      return NativeHealthPermissionStatusEntry(permission, status)
+    private fun fromCpp(permission: NativeHealthPermission, status: NativeHealthPermissionStatus, nutrients: Array<NativeNutrientPermissionStatus>?): NativeHealthPermissionStatusEntry {
+      return NativeHealthPermissionStatusEntry(permission, status, nutrients)
     }
   }
 }

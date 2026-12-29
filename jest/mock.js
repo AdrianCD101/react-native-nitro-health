@@ -161,8 +161,28 @@ function throwObserverHasNoHealthConnect() {
   );
 }
 
+const nutrients = [
+  "energyKilocalories",
+  "proteinGrams",
+  "totalCarbohydrateGrams",
+  "totalFatGrams",
+  "dietaryFiberGrams",
+  "sugarGrams",
+  "sodiumMilligrams",
+];
+
 const healthKitPermissionState = {
-  statusOf: (permission) => (permission.accessType === "read" ? "unverifiable" : "not-determined"),
+  entryOf: (permission) => {
+    if (permission.accessType === "read") {
+      return { permission, status: "unverifiable" };
+    }
+
+    const status = "not-determined";
+
+    return permission.dataType === "nutrition"
+      ? { permission, status, nutrients: nutrients.map((nutrient) => ({ nutrient, status })) }
+      : { permission, status };
+  },
   answerPermissionSheet: () => undefined,
   handle: {
     getGranted: throwObserverHasNoHealthConnect,
@@ -192,7 +212,10 @@ function createHealthConnectPermissionState(permissionOptions = {}) {
   };
 
   return {
-    statusOf: (permission) => (isGranted(permission) ? "granted" : "not-granted"),
+    entryOf: (permission) => ({
+      permission,
+      status: isGranted(permission) ? "granted" : "not-granted",
+    }),
     answerPermissionSheet: (permissions) => {
       const allowed = permissions.filter(
         (permission) => !isGranted(permission) && allows(permission),
@@ -785,10 +808,11 @@ function createNitroHealthMock(options = {}) {
     }
     const availability = unavailableAvailability();
 
-    const statuses = permissions.map((permission) => ({
-      permission,
-      status: availability === undefined ? permissionState.statusOf(permission) : "unverifiable",
-    }));
+    const statuses = permissions.map((permission) =>
+      availability === undefined
+        ? permissionState.entryOf(permission)
+        : { permission, status: "unverifiable" },
+    );
 
     if (availability !== undefined) {
       return Promise.resolve({ status: "unavailable", availability, statuses });
@@ -1358,10 +1382,7 @@ function createNitroHealthIOSMock(profileName) {
 
     return {
       status: "completed",
-      statuses: permissions.map((permission) => ({
-        permission,
-        status: healthKitPermissionState.statusOf(permission),
-      })),
+      statuses: permissions.map(healthKitPermissionState.entryOf),
     };
   };
 

@@ -188,6 +188,10 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 // Forward declaration of `NativeLeanBodyMassSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSample; }
+// Forward declaration of `NativeNutrientPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeNutrientPermissionStatus; }
+// Forward declaration of `NativeNutrient` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeNutrient; }
 // Forward declaration of `NativeNutritionMealType` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeNutritionMealType; }
 // Forward declaration of `NativeNutritionSampleInput` to properly resolve imports.
@@ -354,6 +358,8 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeLeanBodyMassSample.hpp"
 #include "NativeLeanBodyMassSampleInput.hpp"
 #include "NativeLeanBodyMassSamplePage.hpp"
+#include "NativeNutrient.hpp"
+#include "NativeNutrientPermissionStatus.hpp"
 #include "NativeNutritionMealType.hpp"
 #include "NativeNutritionSample.hpp"
 #include "NativeNutritionSampleInput.hpp"
@@ -2993,6 +2999,32 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   Func_void_NativeHealthDeleteResult create_Func_void_NativeHealthDeleteResult(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_NativeHealthDeleteResult_Wrapper wrap_Func_void_NativeHealthDeleteResult(Func_void_NativeHealthDeleteResult value) noexcept {
     return Func_void_NativeHealthDeleteResult_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<NativeNutrientPermissionStatus>
+  /**
+   * Specialized version of `std::vector<NativeNutrientPermissionStatus>`.
+   */
+  using std__vector_NativeNutrientPermissionStatus_ = std::vector<NativeNutrientPermissionStatus>;
+  inline std::vector<NativeNutrientPermissionStatus> create_std__vector_NativeNutrientPermissionStatus_(size_t size) noexcept {
+    std::vector<NativeNutrientPermissionStatus> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NativeNutrientPermissionStatus>>
+  /**
+   * Specialized version of `std::optional<std::vector<NativeNutrientPermissionStatus>>`.
+   */
+  using std__optional_std__vector_NativeNutrientPermissionStatus__ = std::optional<std::vector<NativeNutrientPermissionStatus>>;
+  inline std::optional<std::vector<NativeNutrientPermissionStatus>> create_std__optional_std__vector_NativeNutrientPermissionStatus__(const std::vector<NativeNutrientPermissionStatus>& value) noexcept {
+    return std::optional<std::vector<NativeNutrientPermissionStatus>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NativeNutrientPermissionStatus__(const std::optional<std::vector<NativeNutrientPermissionStatus>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NativeNutrientPermissionStatus> get_std__optional_std__vector_NativeNutrientPermissionStatus__(const std::optional<std::vector<NativeNutrientPermissionStatus>>& optional) noexcept {
+    return optional.value();
   }
   
   // pragma MARK: std::vector<NativeHealthPermissionStatusEntry>

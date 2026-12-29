@@ -508,7 +508,8 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                     statuses: permissions.map { permission in
                         NativeHealthPermissionStatusEntry(
                             permission: permission,
-                            status: .unverifiable
+                            status: .unverifiable,
+                            nutrients: nil
                         )
                     }
                 )
@@ -533,7 +534,8 @@ class HybridNitroHealth: HybridNitroHealthSpec {
                     statuses: permissions.map { permission in
                         NativeHealthPermissionStatusEntry(
                             permission: permission,
-                            status: .unverifiable
+                            status: .unverifiable,
+                            nutrients: nil
                         )
                     }
                 )
@@ -765,6 +767,7 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         permission: NativeHealthPermission
     ) throws -> NativeHealthPermissionStatusEntry {
         let status: NativeHealthPermissionStatus
+        var nutrients: [NativeNutrientPermissionStatus]?
 
         switch permission.accessType {
         case "read":
@@ -776,15 +779,19 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             if permission.dataType == "bloodPressure" {
                 let quantityTypes = try makeBloodPressureQuantityTypes()
                 status = makeWorstOfWriteStatus([
-                    healthStore.authorizationStatus(for: quantityTypes.systolic),
-                    healthStore.authorizationStatus(for: quantityTypes.diastolic),
+                    makeWriteStatus(healthStore.authorizationStatus(for: quantityTypes.systolic)),
+                    makeWriteStatus(healthStore.authorizationStatus(for: quantityTypes.diastolic)),
                 ])
             } else if permission.dataType == "nutrition" {
-                status = makeWorstOfWriteStatus(
-                    try makeNutritionQuantityTypes().map { quantityType in
-                        healthStore.authorizationStatus(for: quantityType)
-                    }
-                )
+                let nutrientStatuses = try NutritionNutrients.all.map { descriptor in
+                    let quantityType = try makeNutritionQuantityType(descriptor)
+                    return NativeNutrientPermissionStatus(
+                        nutrient: descriptor.nutrient.native,
+                        status: makeWriteStatus(healthStore.authorizationStatus(for: quantityType))
+                    )
+                }
+                status = makeWorstOfWriteStatus(nutrientStatuses.map(\.status))
+                nutrients = nutrientStatuses
             } else {
                 let sampleType = try makeHealthKitSampleType(dataType: permission.dataType)
                 status = makeWriteStatus(healthStore.authorizationStatus(for: sampleType))
@@ -793,7 +800,11 @@ class HybridNitroHealth: HybridNitroHealthSpec {
             throw NitroHealthError(code: .invalidArgument, message: "Unsupported health permission access type: \(permission.accessType)")
         }
 
-        return NativeHealthPermissionStatusEntry(permission: permission, status: status)
+        return NativeHealthPermissionStatusEntry(
+            permission: permission,
+            status: status,
+            nutrients: nutrients
+        )
     }
 
     private func makeWriteStatus(_ authorizationStatus: HKAuthorizationStatus) -> NativeHealthPermissionStatus {
@@ -810,10 +821,8 @@ class HybridNitroHealth: HybridNitroHealthSpec {
     }
 
     private func makeWorstOfWriteStatus(
-        _ authorizationStatuses: [HKAuthorizationStatus]
+        _ statuses: [NativeHealthPermissionStatus]
     ) -> NativeHealthPermissionStatus {
-        let statuses = authorizationStatuses.map(makeWriteStatus)
-
         if statuses.contains(.notgranted) {
             return .notgranted
         }

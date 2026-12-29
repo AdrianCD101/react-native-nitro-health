@@ -188,6 +188,10 @@ export { NitroHealth } from "./NitroHealth";
 
 export { NitroHealthIOS } from "./NitroHealthIOS";
 
+export type { Nutrient } from "./Nutrient";
+
+export type { NutrientPermissionStatus } from "./NutrientPermissionStatus";
+
 export type { NutritionMealType } from "./NutritionMealType";
 
 export type { NutritionSample } from "./NutritionSample";

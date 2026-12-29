@@ -123,6 +123,10 @@ A reset replaces `healthConnect`, so read it again afterwards. The `unavailable`
 same state but reports every permission as `unverifiable`. In the `observer` profile, `permissions`
 and every `healthConnect` method throw.
 
+The `observer` profile reports every write as `not-determined`, and lists each nutrient on the
+`nutrition` one. To test a nutrient the user turned off, give `getPermissionStatuses()` a result with
+`mockResolvedValue()`.
+
 ## NitroHealthIOS
 
 The mock exports `NitroHealthIOS` too. In the `observer` profile, `readActivitySummaries()` returns

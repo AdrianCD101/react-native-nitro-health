@@ -11,6 +11,7 @@ import type {
   HealthMetricValue,
   HealthPermission,
   HealthPermissionDataType,
+  HealthPermissionStatusEntry,
   HealthPermissionStatusResult,
   HealthSampleIdentity,
   ListenerSubscription,
@@ -95,10 +96,21 @@ function formatActivitySummary({ date, move, exercise, stand }: ActivitySummary)
   ].join(" | ");
 }
 
+function formatPermissionEntry({
+  permission,
+  status,
+  nutrients = [],
+}: HealthPermissionStatusEntry): string {
+  const missing = nutrients
+    .filter((entry) => entry.status !== "granted")
+    .map((entry) => `${entry.nutrient}=${entry.status}`);
+  const details = missing.length > 0 ? ` (${missing.join(", ")})` : "";
+
+  return `${permission.accessType}:${permission.dataType}=${status}${details}`;
+}
+
 function formatPermissionStatuses(result: HealthPermissionStatusResult): string {
-  const entries = result.statuses
-    .map(({ permission, status }) => `${permission.accessType}:${permission.dataType}=${status}`)
-    .join(", ");
+  const entries = result.statuses.map(formatPermissionEntry).join(", ");
 
   return result.status === "available"
     ? entries
@@ -106,9 +118,7 @@ function formatPermissionStatuses(result: HealthPermissionStatusResult): string 
 }
 
 function formatAuthorization(result: HealthAuthorizationResult): string {
-  const entries = result.statuses
-    .map(({ permission, status }) => `${permission.accessType}:${permission.dataType}=${status}`)
-    .join(", ");
+  const entries = result.statuses.map(formatPermissionEntry).join(", ");
 
   return result.status === "completed"
     ? entries

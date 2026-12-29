@@ -18,8 +18,20 @@ public extension NativeHealthPermissionStatusEntry {
   /**
    * Create a new instance of `NativeHealthPermissionStatusEntry`.
    */
-  init(permission: NativeHealthPermission, status: NativeHealthPermissionStatus) {
-    self.init(permission, status)
+  init(permission: NativeHealthPermission, status: NativeHealthPermissionStatus, nutrients: [NativeNutrientPermissionStatus]?) {
+    self.init(permission, status, { () -> bridge.std__optional_std__vector_NativeNutrientPermissionStatus__ in
+      if let __unwrappedValue = nutrients {
+        return bridge.create_std__optional_std__vector_NativeNutrientPermissionStatus__({ () -> bridge.std__vector_NativeNutrientPermissionStatus_ in
+          var __vector = bridge.create_std__vector_NativeNutrientPermissionStatus_(__unwrappedValue.count)
+          for __item in __unwrappedValue {
+            __vector.push_back(__item)
+          }
+          return __vector
+        }())
+      } else {
+        return .init()
+      }
+    }())
   }
 
   @inline(__always)
@@ -30,5 +42,17 @@ public extension NativeHealthPermissionStatusEntry {
   @inline(__always)
   var status: NativeHealthPermissionStatus {
     return self.__status
+  }
+  
+  @inline(__always)
+  var nutrients: [NativeNutrientPermissionStatus]? {
+    return { () -> [NativeNutrientPermissionStatus]? in
+      if bridge.has_value_std__optional_std__vector_NativeNutrientPermissionStatus__(self.__nutrients) {
+        let __unwrapped = bridge.get_std__optional_std__vector_NativeNutrientPermissionStatus__(self.__nutrients)
+        return __unwrapped.map({ __item in __item })
+      } else {
+        return nil
+      }
+    }()
   }
 }

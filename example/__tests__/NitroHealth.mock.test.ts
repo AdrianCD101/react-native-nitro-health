@@ -622,6 +622,36 @@ describe("NitroHealth Jest mock Health Connect permissions", () => {
     ).toThrow("permissions options apply to the polling and unavailable profiles");
   });
 
+  it("lists each nutrient's write status in the observer profile, as on iOS", async () => {
+    const permissions: Array<HealthPermission> = [
+      { accessType: "write", dataType: "nutrition" },
+      { accessType: "read", dataType: "nutrition" },
+      { accessType: "write", dataType: "steps" },
+    ];
+    const observer = resetNitroHealthMock({ profile: "observer" });
+
+    const { statuses } = await observer.getPermissionStatuses(permissions);
+
+    expect(statuses[0]?.nutrients).toContainEqual({
+      nutrient: "sugarGrams",
+      status: "not-determined",
+    });
+    expect(statuses[0]?.nutrients).toHaveLength(7);
+    expect(statuses.slice(1).map(({ nutrients }) => nutrients)).toEqual([undefined, undefined]);
+    await expect(NitroHealthIOS.requestAuthorization(permissions)).resolves.toEqual({
+      status: "completed",
+      statuses,
+    });
+  });
+
+  it("reports nutrition as one permission in the polling profile, as on Android", async () => {
+    const { statuses } = await NitroHealth.requestAuthorization([
+      { accessType: "write", dataType: "nutrition" },
+    ]);
+
+    expect(statuses[0]).not.toHaveProperty("nutrients");
+  });
+
   it("rejects an unknown revocation behaviour", () => {
     expect(() =>
       // @ts-expect-error -- untyped callers can pass any string; the mock must reject it

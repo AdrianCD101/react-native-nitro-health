@@ -32,9 +32,14 @@
 namespace margelo::nitro::nitrohealth { struct NativeHealthPermission; }
 // Forward declaration of `NativeHealthPermissionStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { enum class NativeHealthPermissionStatus; }
+// Forward declaration of `NativeNutrientPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeNutrientPermissionStatus; }
 
 #include "NativeHealthPermission.hpp"
 #include "NativeHealthPermissionStatus.hpp"
+#include "NativeNutrientPermissionStatus.hpp"
+#include <vector>
+#include <optional>
 
 namespace margelo::nitro::nitrohealth {
 
@@ -45,10 +50,11 @@ namespace margelo::nitro::nitrohealth {
   public:
     NativeHealthPermission permission     SWIFT_PRIVATE;
     NativeHealthPermissionStatus status     SWIFT_PRIVATE;
+    std::optional<std::vector<NativeNutrientPermissionStatus>> nutrients     SWIFT_PRIVATE;
 
   public:
     NativeHealthPermissionStatusEntry() = default;
-    explicit NativeHealthPermissionStatusEntry(NativeHealthPermission permission, NativeHealthPermissionStatus status): permission(permission), status(status) {}
+    explicit NativeHealthPermissionStatusEntry(NativeHealthPermission permission, NativeHealthPermissionStatus status, std::optional<std::vector<NativeNutrientPermissionStatus>> nutrients): permission(permission), status(status), nutrients(nutrients) {}
 
   public:
     friend bool operator==(const NativeHealthPermissionStatusEntry& lhs, const NativeHealthPermissionStatusEntry& rhs) = default;
@@ -65,13 +71,15 @@ namespace margelo::nitro {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::nitrohealth::NativeHealthPermissionStatusEntry(
         JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermission>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "permission"))),
-        JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermissionStatus>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status")))
+        JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermissionStatus>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status"))),
+        JSIConverter<std::optional<std::vector<margelo::nitro::nitrohealth::NativeNutrientPermissionStatus>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nutrients")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrohealth::NativeHealthPermissionStatusEntry& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "permission"), JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermission>::toJSI(runtime, arg.permission));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "status"), JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermissionStatus>::toJSI(runtime, arg.status));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "nutrients"), JSIConverter<std::optional<std::vector<margelo::nitro::nitrohealth::NativeNutrientPermissionStatus>>>::toJSI(runtime, arg.nutrients));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -84,6 +92,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermission>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "permission")))) return false;
       if (!JSIConverter<margelo::nitro::nitrohealth::NativeHealthPermissionStatus>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status")))) return false;
+      if (!JSIConverter<std::optional<std::vector<margelo::nitro::nitrohealth::NativeNutrientPermissionStatus>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nutrients")))) return false;
       return true;
     }
   };
