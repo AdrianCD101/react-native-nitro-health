@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "react-native-harnes
 import { NitroHealth } from "react-native-nitro-health";
 import type { WheelchairPushesSample } from "react-native-nitro-health";
 
+import { isActivityAggregationVisible } from "./support/aggregationVisibility";
 import { requireVerifiedPermissions } from "./support/harnessSupport";
 
 // 2011 belongs to these tests: totals and reads must come from their own samples only.
@@ -31,6 +32,8 @@ describe("NitroHealth wheelchair pushes (native)", () => {
     await requireVerifiedPermissions([
       { accessType: "read", dataType: "wheelchair-pushes" },
       { accessType: "write", dataType: "wheelchair-pushes" },
+      { accessType: "read", dataType: "steps" },
+      { accessType: "write", dataType: "steps" },
     ]);
     await NitroHealth.deleteRecordsByTimeRange("wheelchair-pushes", range);
   });
@@ -60,7 +63,9 @@ describe("NitroHealth wheelchair pushes (native)", () => {
       metrics: ["sum"],
       timeZone: "UTC",
     });
-    expect(buckets.map(({ sum }) => sum)).toEqual([500]);
+    // Health Connect leaves out this app's pushes wherever it leaves out its steps.
+    const expectedSums = (await isActivityAggregationVisible()) ? [500] : [];
+    expect(buckets.map(({ sum }) => sum)).toEqual(expectedSums);
   });
 
   it("replaces a count saved again at a higher version, and deletes it by sync ID", async () => {
