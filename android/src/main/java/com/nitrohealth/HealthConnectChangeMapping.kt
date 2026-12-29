@@ -1,8 +1,11 @@
+@file:OptIn(ExperimentalMindfulnessSessionApi::class)
+
 package com.nitrohealth
 
 import androidx.health.connect.client.changes.Change
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalBodyTemperatureRecord
 import androidx.health.connect.client.records.BloodGlucoseRecord
@@ -17,6 +20,7 @@ import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
@@ -41,6 +45,7 @@ import com.margelo.nitro.nitrohealth.NativeHeartRateVariabilitySample
 import com.margelo.nitro.nitrohealth.NativeHeightSample
 import com.margelo.nitro.nitrohealth.NativeHydrationSample
 import com.margelo.nitro.nitrohealth.NativeLeanBodyMassSample
+import com.margelo.nitro.nitrohealth.NativeMindfulnessSample
 import com.margelo.nitro.nitrohealth.NativeNutritionSample
 import com.margelo.nitro.nitrohealth.NativeOxygenSaturationSample
 import com.margelo.nitro.nitrohealth.NativeRespiratoryRateSample
@@ -200,6 +205,11 @@ private fun makeNativeUpsertionChange(
             recordId = recordId,
             nutritionSamples = arrayOf(makeNativeNutritionSample(record))
         )
+        is MindfulnessSessionRecord -> makeNativeChange(
+            type = "upsert",
+            recordId = recordId,
+            mindfulnessSamples = arrayOf(makeNativeMindfulnessSample(record))
+        )
         else -> throw NitroHealthException(
             NitroHealthErrorCode.PLATFORM_ERROR,
             "Health Connect returned an unsupported record type: ${record.javaClass.name}"
@@ -231,7 +241,8 @@ private fun makeNativeChange(
     sleepSamples: Array<NativeSleepSample>? = null,
     bodyMassSamples: Array<NativeBodyMassSample>? = null,
     workoutSamples: Array<NativeWorkoutSample>? = null,
-    nutritionSamples: Array<NativeNutritionSample>? = null
+    nutritionSamples: Array<NativeNutritionSample>? = null,
+    mindfulnessSamples: Array<NativeMindfulnessSample>? = null
 ): NativeHealthChange {
     return NativeHealthChange(
         type = type,
@@ -258,6 +269,7 @@ private fun makeNativeChange(
         bodyMassSamples = bodyMassSamples,
         workoutSamples = workoutSamples,
         nutritionSamples = nutritionSamples,
+        mindfulnessSamples = mindfulnessSamples,
         dummyNonEquatable = null
     )
 }

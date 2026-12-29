@@ -33,6 +33,7 @@ same entries without showing a prompt.
 | `not-granted`    | Writes only                             | Declined, or never asked. Health Connect doesn't say which. |
 | `not-determined` | Writes the user hasn't been asked about | Never                                                       |
 | `unverifiable`   | Every read, before and after asking     | Only while health data is unavailable                       |
+| `unsupported`    | Never                                   | This device can't store the data type                       |
 
 - **Declined reads on iOS look like empty data.** HealthKit never discloses them. A read rejects
   with `permission-required` until you have asked at least once, and then returns no samples if the
@@ -41,6 +42,8 @@ same entries without showing a prompt.
   on both platforms.
 - **When health data is unavailable,** both methods return `status: "unavailable"` with the
   `availability`, and every entry is `unverifiable`.
+- **Only [`mindfulness`](/docs/mindfulness#android-devices-without-it) can be `unsupported`.**
+  `requestAuthorization()` leaves it out of the prompt and still asks for the rest.
 - **Android needs the app on screen** to show the prompt. Without a foreground Activity,
   `requestAuthorization()` rejects with `not-in-foreground`.
 
@@ -112,6 +115,7 @@ Every name starts with `android.permission.health.`:
 | `nutrition`              | `READ_NUTRITION`              | `WRITE_NUTRITION`              |
 | `sleep`                  | `READ_SLEEP`                  | `WRITE_SLEEP`                  |
 | `workout`                | `READ_EXERCISE`               | `WRITE_EXERCISE`               |
+| `mindfulness`            | `READ_MINDFULNESS`            | `WRITE_MINDFULNESS`            |
 
 Rebuild the app after you add one. Background and history reads have [their own
 permissions](/docs/availability#additional-access).

@@ -13,6 +13,7 @@ export interface StatisticsMetricsByDataType {
   "body-mass": "avg" | "min" | "max";
   sleep: "duration";
   workout: "duration";
+  mindfulness: "duration";
   "nutrition-energy-consumed": "sum";
   "nutrition-protein": "sum";
   "nutrition-total-carbohydrate": "sum";

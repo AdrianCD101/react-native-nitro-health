@@ -1,0 +1,72 @@
+---
+title: "Mindfulness"
+description: "Read and write mindfulness sessions, and get the time spent per day."
+---
+
+One sample is one session, such as a meditation or a breathing exercise.
+
+## Write sessions
+
+```ts
+await NitroHealth.saveMindfulness([
+  {
+    startDate: new Date("2026-08-04T07:00:00.000Z"),
+    endDate: new Date("2026-08-04T07:10:00.000Z"),
+    metadata: { android: { title: "Morning calm", sessionType: "breathing" } },
+    sync: { id: "session-2026-08-04", version: 1 },
+  },
+]);
+```
+
+HealthKit stores only the start and end. The other fields are Android's, so they go under
+`metadata.android`, which iOS ignores:
+
+| Field         | Accepted                                                                |
+| ------------- | ----------------------------------------------------------------------- |
+| `title`       | Any text that isn't blank                                               |
+| `notes`       | Any text that isn't blank                                               |
+| `sessionType` | `unknown`, `meditation`, `breathing`, `music`, `movement` or `unguided` |
+
+## Read sessions
+
+```ts
+const { samples } = await NitroHealth.readMindfulness({ startDate, endDate });
+
+for (const { startDate, endDate, metadata } of samples) {
+  console.log(startDate, endDate, metadata?.android?.sessionType);
+}
+```
+
+Android always returns a `sessionType`, as `unknown` when the writer left it out. iOS returns no
+`metadata`.
+
+## Time spent
+
+The `duration` metric is the time in seconds:
+
+```ts
+const days = await NitroHealth.readStatistics("mindfulness", {
+  startDate,
+  endDate,
+  bucket: "day",
+  metrics: ["duration"],
+});
+```
+
+Time that two sessions both cover counts once.
+
+## Android devices without it
+
+Health Connect can store mindfulness sessions only on Android 14 and later, with a recent system
+update. On other Android devices:
+
+- **The permission's `status` is `unsupported`.** `requestAuthorization()` leaves it out of the
+  prompt, so you can still ask for everything in one call.
+- **Reads, saves, deletes, statistics and changes reject** with `unsupported`.
+
+```ts
+const { statuses } = await NitroHealth.getPermissionStatuses([
+  { accessType: "write", dataType: "mindfulness" },
+]);
+const canSaveMindfulness = statuses[0]?.status !== "unsupported";
+```

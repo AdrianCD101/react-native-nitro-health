@@ -11,7 +11,7 @@ export default function HomePage() {
         Apple HealthKit and Health Connect in one React Native API
       </h1>
       <p className="text-lg text-pretty text-fd-muted-foreground">
-        Read, write and sync steps, heart rate, sleep, workouts, nutrition and 17 other data types
+        Read, write and sync steps, heart rate, sleep, workouts, nutrition and 18 other data types
         with the same typed methods on both platforms. Built on Nitro Modules, with Swift on iOS and
         Kotlin on Android.
       </p>

@@ -1,6 +1,9 @@
+@file:OptIn(ExperimentalMindfulnessSessionApi::class)
+
 package com.nitrohealth
 
 import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalBodyTemperatureRecord
 import androidx.health.connect.client.records.BloodGlucoseRecord
@@ -17,6 +20,7 @@ import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.MealType
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
@@ -57,6 +61,7 @@ import com.margelo.nitro.nitrohealth.NativeHeartRateVariabilitySample
 import com.margelo.nitro.nitrohealth.NativeHeightSample
 import com.margelo.nitro.nitrohealth.NativeHydrationSample
 import com.margelo.nitro.nitrohealth.NativeLeanBodyMassSample
+import com.margelo.nitro.nitrohealth.NativeMindfulnessSample
 import com.margelo.nitro.nitrohealth.NativeNutritionSample
 import com.margelo.nitro.nitrohealth.NativeOxygenSaturationSample
 import com.margelo.nitro.nitrohealth.NativeRespiratoryRateSample
@@ -170,7 +175,8 @@ class RecordToNativeParityTest {
             change.sleepSamples,
             change.bodyMassSamples,
             change.workoutSamples,
-            change.nutritionSamples
+            change.nutritionSamples,
+            change.mindfulnessSamples
         ).count { it != null }
     }
 
@@ -336,6 +342,14 @@ class RecordToNativeParityTest {
                 name = "Chicken salad",
                 mealType = MealType.MEAL_TYPE_LUNCH,
                 metadata = metadata
+            ),
+            "mindfulness" to MindfulnessSessionRecord(
+                startTime = start,
+                startZoneOffset = null,
+                endTime = end,
+                endZoneOffset = null,
+                metadata = metadata,
+                mindfulnessSessionType = MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_BREATHING
             )
         )
     }
@@ -364,6 +378,7 @@ class RecordToNativeParityTest {
             is WeightRecord -> listOf(makeNativeBodyMassSample(record))
             is ExerciseSessionRecord -> listOf(makeNativeWorkoutSample(record, workoutTotals))
             is NutritionRecord -> listOf(makeNativeNutritionSample(record))
+            is MindfulnessSessionRecord -> listOf(makeNativeMindfulnessSample(record))
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -392,6 +407,7 @@ class RecordToNativeParityTest {
             is WeightRecord -> change.bodyMassSamples!!.toList()
             is ExerciseSessionRecord -> change.workoutSamples!!.toList()
             is NutritionRecord -> change.nutritionSamples!!.toList()
+            is MindfulnessSessionRecord -> change.mindfulnessSamples!!.toList()
             else -> error("Unsupported test record ${record.javaClass.name}")
         }
     }
@@ -420,6 +436,7 @@ class RecordToNativeParityTest {
             is NativeBodyMassSample -> sample.sampleMetadata
             is NativeWorkoutSample -> sample.sampleMetadata
             is NativeNutritionSample -> sample.sampleMetadata
+            is NativeMindfulnessSample -> sample.sampleMetadata
             else -> error("Unsupported test sample ${sample.javaClass.name}")
         }
     }

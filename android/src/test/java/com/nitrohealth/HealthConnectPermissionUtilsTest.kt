@@ -349,6 +349,23 @@ class HealthConnectPermissionUtilsTest {
     }
 
     @Test
+    fun permissionsForDataTheDeviceCannotStoreAreUnsupported() {
+        val statuses = makePermissionStatusEntries(
+            permissions = arrayOf(
+                NativeHealthPermission(accessType = "write", dataType = "mindfulness"),
+                NativeHealthPermission(accessType = "read", dataType = "steps")
+            ),
+            grantedHealthConnectPermissions = emptySet(),
+            supportsDataType = { it != "mindfulness" }
+        )
+
+        assertEquals(
+            listOf(NativeHealthPermissionStatus.UNSUPPORTED, NativeHealthPermissionStatus.NOTGRANTED),
+            statuses.map { it.status }
+        )
+    }
+
+    @Test
     fun unavailablePermissionStatusesAreAllUnverifiable() {
         val statuses = makePermissionStatusEntries(
             permissions = arrayOf(

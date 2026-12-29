@@ -188,6 +188,14 @@ namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSampleInput; }
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSamplePage; }
 // Forward declaration of `NativeLeanBodyMassSample` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeLeanBodyMassSample; }
+// Forward declaration of `NativeMindfulnessSampleInput` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSampleInput; }
+// Forward declaration of `NativeMindfulnessSamplePage` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSamplePage; }
+// Forward declaration of `NativeMindfulnessSample` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { struct NativeMindfulnessSample; }
+// Forward declaration of `NativeMindfulnessSessionType` to properly resolve imports.
+namespace margelo::nitro::nitrohealth { enum class NativeMindfulnessSessionType; }
 // Forward declaration of `NativeNutrientPermissionStatus` to properly resolve imports.
 namespace margelo::nitro::nitrohealth { struct NativeNutrientPermissionStatus; }
 // Forward declaration of `NativeNutrient` to properly resolve imports.
@@ -358,6 +366,10 @@ namespace NitroHealth { class HybridNitroHealthSpec_cxx; }
 #include "NativeLeanBodyMassSample.hpp"
 #include "NativeLeanBodyMassSampleInput.hpp"
 #include "NativeLeanBodyMassSamplePage.hpp"
+#include "NativeMindfulnessSample.hpp"
+#include "NativeMindfulnessSampleInput.hpp"
+#include "NativeMindfulnessSamplePage.hpp"
+#include "NativeMindfulnessSessionType.hpp"
 #include "NativeNutrient.hpp"
 #include "NativeNutrientPermissionStatus.hpp"
 #include "NativeNutritionMealType.hpp"
@@ -1587,6 +1599,47 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<NativeMindfulnessSessionType>
+  /**
+   * Specialized version of `std::optional<NativeMindfulnessSessionType>`.
+   */
+  using std__optional_NativeMindfulnessSessionType_ = std::optional<NativeMindfulnessSessionType>;
+  inline std::optional<NativeMindfulnessSessionType> create_std__optional_NativeMindfulnessSessionType_(const NativeMindfulnessSessionType& value) noexcept {
+    return std::optional<NativeMindfulnessSessionType>(value);
+  }
+  inline bool has_value_std__optional_NativeMindfulnessSessionType_(const std::optional<NativeMindfulnessSessionType>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeMindfulnessSessionType get_std__optional_NativeMindfulnessSessionType_(const std::optional<NativeMindfulnessSessionType>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::vector<NativeMindfulnessSample>
+  /**
+   * Specialized version of `std::vector<NativeMindfulnessSample>`.
+   */
+  using std__vector_NativeMindfulnessSample_ = std::vector<NativeMindfulnessSample>;
+  inline std::vector<NativeMindfulnessSample> create_std__vector_NativeMindfulnessSample_(size_t size) noexcept {
+    std::vector<NativeMindfulnessSample> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NativeMindfulnessSample>>
+  /**
+   * Specialized version of `std::optional<std::vector<NativeMindfulnessSample>>`.
+   */
+  using std__optional_std__vector_NativeMindfulnessSample__ = std::optional<std::vector<NativeMindfulnessSample>>;
+  inline std::optional<std::vector<NativeMindfulnessSample>> create_std__optional_std__vector_NativeMindfulnessSample__(const std::vector<NativeMindfulnessSample>& value) noexcept {
+    return std::optional<std::vector<NativeMindfulnessSample>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NativeMindfulnessSample__(const std::optional<std::vector<NativeMindfulnessSample>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NativeMindfulnessSample> get_std__optional_std__vector_NativeMindfulnessSample__(const std::optional<std::vector<NativeMindfulnessSample>>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::function<void()>
   /**
    * Specialized version of `std::function<void()>`.
@@ -2582,6 +2635,40 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
     return Func_void_NativeNutritionSamplePage_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeMindfulnessSamplePage>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeMindfulnessSamplePage>>`.
+   */
+  using std__shared_ptr_Promise_NativeMindfulnessSamplePage__ = std::shared_ptr<Promise<NativeMindfulnessSamplePage>>;
+  inline std::shared_ptr<Promise<NativeMindfulnessSamplePage>> create_std__shared_ptr_Promise_NativeMindfulnessSamplePage__() noexcept {
+    return Promise<NativeMindfulnessSamplePage>::create();
+  }
+  inline PromiseHolder<NativeMindfulnessSamplePage> wrap_std__shared_ptr_Promise_NativeMindfulnessSamplePage__(std::shared_ptr<Promise<NativeMindfulnessSamplePage>> promise) noexcept {
+    return PromiseHolder<NativeMindfulnessSamplePage>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeMindfulnessSamplePage& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeMindfulnessSamplePage&)>`.
+   */
+  using Func_void_NativeMindfulnessSamplePage = std::function<void(const NativeMindfulnessSamplePage& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeMindfulnessSamplePage& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeMindfulnessSamplePage_Wrapper final {
+  public:
+    explicit Func_void_NativeMindfulnessSamplePage_Wrapper(std::function<void(const NativeMindfulnessSamplePage& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeMindfulnessSamplePage& /* result */)>>(std::move(func))) {}
+    inline void call(NativeMindfulnessSamplePage result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeMindfulnessSamplePage& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeMindfulnessSamplePage create_Func_void_NativeMindfulnessSamplePage(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeMindfulnessSamplePage_Wrapper wrap_Func_void_NativeMindfulnessSamplePage(Func_void_NativeMindfulnessSamplePage value) noexcept {
+    return Func_void_NativeMindfulnessSamplePage_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::vector<NativeActivitySummary>
   /**
    * Specialized version of `std::vector<NativeActivitySummary>`.
@@ -2963,6 +3050,17 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   using std__vector_NativeNutritionSampleInput_ = std::vector<NativeNutritionSampleInput>;
   inline std::vector<NativeNutritionSampleInput> create_std__vector_NativeNutritionSampleInput_(size_t size) noexcept {
     std::vector<NativeNutritionSampleInput> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<NativeMindfulnessSampleInput>
+  /**
+   * Specialized version of `std::vector<NativeMindfulnessSampleInput>`.
+   */
+  using std__vector_NativeMindfulnessSampleInput_ = std::vector<NativeMindfulnessSampleInput>;
+  inline std::vector<NativeMindfulnessSampleInput> create_std__vector_NativeMindfulnessSampleInput_(size_t size) noexcept {
+    std::vector<NativeMindfulnessSampleInput> vector;
     vector.reserve(size);
     return vector;
   }
@@ -3442,6 +3540,15 @@ namespace margelo::nitro::nitrohealth::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeNutritionSamplePage___ create_Result_std__shared_ptr_Promise_NativeNutritionSamplePage___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeNutritionSamplePage>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeMindfulnessSamplePage>>>
+  using Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___ = Result<std::shared_ptr<Promise<NativeMindfulnessSamplePage>>>;
+  inline Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___ create_Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___(const std::shared_ptr<Promise<NativeMindfulnessSamplePage>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeMindfulnessSamplePage>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___ create_Result_std__shared_ptr_Promise_NativeMindfulnessSamplePage___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeMindfulnessSamplePage>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeActivitySummary>>>>

@@ -96,6 +96,7 @@ import {
   makeNativeHydrationSampleInput,
   makeNativeVo2MaxSampleInput,
   makeNativeLeanBodyMassSampleInput,
+  makeNativeMindfulnessSampleInput,
   makeNativeNutritionSampleInput,
   makeNativeOxygenSaturationSampleInput,
   makeNativeRespiratoryRateSampleInput,
@@ -123,6 +124,7 @@ import {
   makeHydrationSample,
   makeVo2MaxSample,
   makeLeanBodyMassSample,
+  makeMindfulnessSample,
   makeNutritionSample,
   makeOxygenSaturationSample,
   makeRespiratoryRateSample,
@@ -162,6 +164,8 @@ import {
 } from "./internal/workflowMapping";
 import type { LeanBodyMassSample } from "./LeanBodyMassSample";
 import type { LeanBodyMassSampleInput } from "./LeanBodyMassSampleInput";
+import type { MindfulnessSample } from "./MindfulnessSample";
+import type { MindfulnessSampleInput } from "./MindfulnessSampleInput";
 import type { NutritionSample } from "./NutritionSample";
 import type { NutritionSampleInput } from "./NutritionSampleInput";
 import type { OxygenSaturationSample } from "./OxygenSaturationSample";
@@ -564,6 +568,15 @@ export interface NitroHealth {
    */
   readNutrition(query: HealthDateRangeQuery): Promise<HealthSamplePage<NutritionSample>>;
   /**
+   * Reads paginated mindfulness sessions, such as meditation or breathing.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `invalid-cursor`, `permission-required`,
+   * `unavailable`, or `unsupported` if this Android device can't store mindfulness sessions. On iOS,
+   * `permission-required` only means authorization was never requested: a declined read returns no
+   * samples.
+   */
+  readMindfulness(query: HealthDateRangeQuery): Promise<HealthSamplePage<MindfulnessSample>>;
+  /**
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveSteps(samples: Array<StepSampleInput>): Promise<HealthWriteResult>;
@@ -663,6 +676,14 @@ export interface NitroHealth {
    * @throws {@linkcode HealthError} `invalid-argument`, `permission-required` or `unavailable`.
    */
   saveNutrition(samples: Array<NutritionSampleInput>): Promise<HealthWriteResult>;
+  /**
+   * Saves mindfulness sessions. iOS stores only the time, so it ignores
+   * {@linkcode MindfulnessSampleInput.metadata}.
+   *
+   * @throws {@linkcode HealthError} `invalid-argument`, `permission-required`, `unavailable`, or
+   * `unsupported` if this Android device can't store mindfulness sessions.
+   */
+  saveMindfulness(samples: Array<MindfulnessSampleInput>): Promise<HealthWriteResult>;
   /**
    * Deletes independently deletable records by physical identity.
    *
@@ -1005,6 +1026,12 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
       makeNutritionSample,
     );
   },
+  async readMindfulness(query) {
+    return makeSamplePage(
+      await NitroHealthNative.readMindfulness(makeNativeSampleQuery(query)),
+      makeMindfulnessSample,
+    );
+  },
   async saveSteps(samples) {
     assertNonEmptySamples(samples);
     const nativeSamples = samples.map(makeNativeStepSampleInput);
@@ -1198,6 +1225,16 @@ export const NitroHealth: NitroHealth = withHealthErrors<NitroHealth>({
 
     return makeHealthWriteResult(
       await NitroHealthNative.saveNutrition(nativeSamples),
+      samples.length,
+    );
+  },
+  async saveMindfulness(samples) {
+    assertNonEmptySamples(samples);
+    const nativeSamples = samples.map(makeNativeMindfulnessSampleInput);
+    assertUniqueSampleSyncIds(samples);
+
+    return makeHealthWriteResult(
+      await NitroHealthNative.saveMindfulness(nativeSamples),
       samples.length,
     );
   },

@@ -26,6 +26,8 @@ import type { HeartRateSampleInput } from "../HeartRateSampleInput";
 import type { HeightSampleInput } from "../HeightSampleInput";
 import type { HydrationSampleInput } from "../HydrationSampleInput";
 import type { LeanBodyMassSampleInput } from "../LeanBodyMassSampleInput";
+import type { AndroidMindfulnessSessionType } from "../MindfulnessMetadata";
+import type { MindfulnessSampleInput } from "../MindfulnessSampleInput";
 import type { NativeActiveEnergyBurnedSampleInput } from "../NativeActiveEnergyBurnedSampleInput";
 import type { NativeBasalBodyTemperatureSampleInput } from "../NativeBasalBodyTemperatureSampleInput";
 import type { NativeBloodGlucoseSampleInput } from "../NativeBloodGlucoseSampleInput";
@@ -39,6 +41,8 @@ import type { NativeHeartRateSampleInput } from "../NativeHeartRateSampleInput";
 import type { NativeHeightSampleInput } from "../NativeHeightSampleInput";
 import type { NativeHydrationSampleInput } from "../NativeHydrationSampleInput";
 import type { NativeLeanBodyMassSampleInput } from "../NativeLeanBodyMassSampleInput";
+import type { NativeMindfulnessSampleInput } from "../NativeMindfulnessSampleInput";
+import type { NativeMindfulnessSessionType } from "../NativeMindfulnessSessionType";
 import type { NativeNutritionSampleInput } from "../NativeNutritionSampleInput";
 import type { NativeOxygenSaturationSampleInput } from "../NativeOxygenSaturationSampleInput";
 import type { NativeRespiratoryRateSampleInput } from "../NativeRespiratoryRateSampleInput";
@@ -1103,6 +1107,47 @@ export function makeNativeVo2MaxSampleInput(
   };
 }
 
+function assertMetadataBlock(
+  block: unknown,
+  supportedKeys: ReadonlyArray<string>,
+  label: string,
+): void {
+  if (typeof block !== "object" || block === null || Array.isArray(block)) {
+    throw new HealthError("invalid-argument", `${label} must be an object`);
+  }
+
+  const unsupportedKey = Object.keys(block).find((key) => !supportedKeys.includes(key));
+
+  if (unsupportedKey !== undefined) {
+    throw new HealthError("invalid-argument", `${label}.${unsupportedKey} is unsupported`);
+  }
+}
+
+function assertMetadataText(value: unknown, label: string): void {
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new HealthError("invalid-argument", `${label} must be a non-empty string when provided`);
+  }
+}
+
+function makeNativeSessionText(
+  android: { title?: string; notes?: string },
+  label: string,
+): { androidTitle?: string; androidNotes?: string } {
+  const result: { androidTitle?: string; androidNotes?: string } = {};
+
+  if (android.title !== undefined) {
+    assertMetadataText(android.title, `${label}.title`);
+    result.androidTitle = android.title;
+  }
+
+  if (android.notes !== undefined) {
+    assertMetadataText(android.notes, `${label}.notes`);
+    result.androidNotes = android.notes;
+  }
+
+  return result;
+}
+
 function makeNativeSleepSessionMetadata(
   metadata: SleepSessionInput["metadata"],
   sessionIndex: number,
@@ -1110,63 +1155,64 @@ function makeNativeSleepSessionMetadata(
   if (metadata === undefined) {
     return {};
   }
-  const prefix = `sessions[${sessionIndex}]: `;
+  const label = `sessions[${sessionIndex}]: metadata`;
+  assertMetadataBlock(metadata, ["android"], label);
 
-  if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
-    throw new HealthError("invalid-argument", `${prefix}metadata must be an object`);
+  if (metadata.android === undefined) {
+    return {};
   }
+  assertMetadataBlock(metadata.android, ["title", "notes"], `${label}.android`);
 
-  const unsupportedPlatform = Object.keys(metadata).find((key) => key !== "android");
+  return makeNativeSessionText(metadata.android, `${label}.android`);
+}
 
-  if (unsupportedPlatform !== undefined) {
-    throw new HealthError(
-      "invalid-argument",
-      `${prefix}metadata.${unsupportedPlatform} is unsupported`,
-    );
+const MINDFULNESS_SESSION_TYPES: Record<
+  AndroidMindfulnessSessionType,
+  NativeMindfulnessSessionType
+> = {
+  unknown: "unspecified",
+  meditation: "meditation",
+  breathing: "breathing",
+  music: "music",
+  movement: "movement",
+  unguided: "unguided",
+};
+
+function makeNativeMindfulnessMetadata(
+  metadata: MindfulnessSampleInput["metadata"],
+  index: number,
+): Pick<NativeMindfulnessSampleInput, "androidTitle" | "androidNotes" | "androidSessionType"> {
+  if (metadata === undefined) {
+    return {};
   }
+  const label = `samples[${index}]: metadata`;
+  assertMetadataBlock(metadata, ["android"], label);
+  const { android } = metadata;
 
-  const result: Pick<NativeSleepSessionInput, "androidTitle" | "androidNotes"> = {};
-  const android = metadata.android;
-
-  if (android !== undefined) {
-    if (typeof android !== "object" || android === null || Array.isArray(android)) {
-      throw new HealthError("invalid-argument", `${prefix}metadata.android must be an object`);
-    }
-
-    const supportedKeys = new Set(["title", "notes"]);
-    const unsupportedKey = Object.keys(android).find((key) => !supportedKeys.has(key));
-
-    if (unsupportedKey !== undefined) {
-      throw new HealthError(
-        "invalid-argument",
-        `${prefix}metadata.android.${unsupportedKey} is unsupported`,
-      );
-    }
-
-    if (android.title !== undefined) {
-      if (typeof android.title !== "string" || android.title.trim() === "") {
-        throw new HealthError(
-          "invalid-argument",
-          `${prefix}metadata.android.title must be a non-empty string when provided`,
-        );
-      }
-
-      result.androidTitle = android.title;
-    }
-
-    if (android.notes !== undefined) {
-      if (typeof android.notes !== "string" || android.notes.trim() === "") {
-        throw new HealthError(
-          "invalid-argument",
-          `${prefix}metadata.android.notes must be a non-empty string when provided`,
-        );
-      }
-
-      result.androidNotes = android.notes;
-    }
+  if (android === undefined) {
+    return {};
   }
+  assertMetadataBlock(android, ["title", "notes", "sessionType"], `${label}.android`);
 
-  return result;
+  const text = makeNativeSessionText(android, `${label}.android`);
+  const androidSessionType = makeNativeMetadataValue(
+    MINDFULNESS_SESSION_TYPES,
+    android.sessionType,
+    `${label}.android.sessionType`,
+  );
+
+  return androidSessionType === undefined ? text : { ...text, androidSessionType };
+}
+
+export function makeNativeMindfulnessSampleInput(
+  sample: MindfulnessSampleInput,
+  index: number,
+): NativeMindfulnessSampleInput {
+  return {
+    ...makeSampleInterval(sample, index),
+    ...makeNativeMindfulnessMetadata(sample.metadata, index),
+    writeMetadata: makeNativeWriteMetadata(sample, index),
+  };
 }
 
 export function makeNativeSleepSessionInput(

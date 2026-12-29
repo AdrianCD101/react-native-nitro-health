@@ -24,6 +24,16 @@ const nutritionNotificationRange = {
   endDate: new Date("2005-06-03T00:00:00.000Z"),
 };
 
+const mindfulnessNotificationInterval = {
+  startDate: new Date("2005-06-03T09:00:00.000Z"),
+  endDate: new Date("2005-06-03T09:10:00.000Z"),
+};
+
+const mindfulnessNotificationRange = {
+  startDate: new Date("2005-06-03T00:00:00.000Z"),
+  endDate: new Date("2005-06-04T00:00:00.000Z"),
+};
+
 async function drainStepChanges(changesToken: string): Promise<Array<HealthRecordChange<"steps">>> {
   const changes: Array<HealthRecordChange<"steps">> = [];
   let currentToken = changesToken;
@@ -213,6 +223,52 @@ describe("NitroHealth iOS background observer (native)", () => {
         await NitroHealth.disableBackgroundChanges(["nutrition"]);
       }
       await NitroHealth.deleteRecordsByTimeRange("nutrition", nutritionNotificationRange);
+    }
+  });
+
+  it("emits an observer notification for a mindfulness session", async () => {
+    await requireVerifiedPermissions([
+      { accessType: "read", dataType: "mindfulness" },
+      { accessType: "write", dataType: "mindfulness" },
+    ]);
+
+    await NitroHealth.deleteRecordsByTimeRange("mindfulness", mindfulnessNotificationRange);
+    await NitroHealth.disableBackgroundChanges(["mindfulness"]);
+    let notificationCount = 0;
+
+    const subscriptionResult = NitroHealth.subscribeToBackgroundChanges(({ dataTypes }) => {
+      if (dataTypes.includes("mindfulness")) {
+        notificationCount += 1;
+      }
+    });
+
+    if (subscriptionResult.mode !== "observer") {
+      throw new Error("Harness prerequisite failed: observer background changes are unavailable");
+    }
+
+    try {
+      const configured = await NitroHealth.configureBackgroundChanges({
+        dataTypes: ["mindfulness"],
+        frequency: "immediate",
+      });
+
+      expect(configured).toEqual({ status: "completed", mode: "observer" });
+      const changesToken = await NitroHealth.createChangesToken("mindfulness");
+      const notificationsBeforeSave = notificationCount;
+      await NitroHealth.saveMindfulness([mindfulnessNotificationInterval]);
+
+      await waitUntil(() => notificationCount > notificationsBeforeSave, { timeout: 10_000 });
+
+      const result = await NitroHealth.getChanges("mindfulness", changesToken);
+
+      if (result.tokenExpired) {
+        throw new Error("Fresh changes token expired unexpectedly");
+      }
+      expect(result.changes.filter((change) => change.type === "upsert")).toHaveLength(1);
+    } finally {
+      subscriptionResult.subscription.remove();
+      await NitroHealth.disableBackgroundChanges(["mindfulness"]);
+      await NitroHealth.deleteRecordsByTimeRange("mindfulness", mindfulnessNotificationRange);
     }
   });
 });

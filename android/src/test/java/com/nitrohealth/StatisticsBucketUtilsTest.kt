@@ -1,9 +1,14 @@
+@file:OptIn(ExperimentalMindfulnessSessionApi::class)
+
 package com.nitrohealth
 
+import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HydrationRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -133,6 +138,15 @@ class StatisticsBucketUtilsTest {
             assertEquals(setOf("sum"), descriptor.statisticsMetrics.keys)
             assertEquals(metric, descriptor.statisticsMetrics.getValue("sum").metric)
         }
+    }
+
+    @Test
+    fun descriptorForMindfulnessNeedsItsFeature() {
+        val descriptor = healthDataTypeDescriptorFor("mindfulness")
+
+        assertEquals(MindfulnessSessionRecord::class, descriptor.recordType)
+        assertEquals(HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION, descriptor.requiredFeature)
+        assertNull(healthDataTypeDescriptorFor("sleep").requiredFeature)
     }
 
     @Test

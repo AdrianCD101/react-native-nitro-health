@@ -191,6 +191,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun readMindfulness(query: NativeHealthDateRangeQuery): Promise<NativeMindfulnessSamplePage>
+  
+  @DoNotStrip
+  @Keep
   abstract fun readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>
   
   @DoNotStrip
@@ -276,6 +280,10 @@ abstract class HybridNitroHealthSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun saveNutrition(samples: Array<NativeNutritionSampleInput>): Promise<NativeHealthWriteResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun saveMindfulness(samples: Array<NativeMindfulnessSampleInput>): Promise<NativeHealthWriteResult>
   
   @DoNotStrip
   @Keep

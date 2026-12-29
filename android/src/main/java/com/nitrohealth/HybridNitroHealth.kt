@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMindfulnessSessionApi::class)
+
 package com.nitrohealth
 
 import android.content.ActivityNotFoundException
@@ -8,6 +10,7 @@ import androidx.annotation.Keep
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalBodyTemperatureRecord
@@ -22,6 +25,7 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -97,6 +101,8 @@ import com.margelo.nitro.nitrohealth.NativeHeightSampleInput
 import com.margelo.nitro.nitrohealth.NativeHeightSamplePage
 import com.margelo.nitro.nitrohealth.NativeHydrationSampleInput
 import com.margelo.nitro.nitrohealth.NativeHydrationSamplePage
+import com.margelo.nitro.nitrohealth.NativeMindfulnessSampleInput
+import com.margelo.nitro.nitrohealth.NativeMindfulnessSamplePage
 import com.margelo.nitro.nitrohealth.NativeNutritionSampleInput
 import com.margelo.nitro.nitrohealth.NativeNutritionSamplePage
 import com.margelo.nitro.nitrohealth.NativeOxygenSaturationSampleInput
@@ -750,6 +756,12 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         dataType: String,
         query: NativeHealthStatisticsQuery
     ): Promise<Array<NativeHealthStatistics>> {
+        if (dataType == "mindfulness") {
+            return healthConnectPromise {
+                requireReadableClient(dataType).readMindfulnessStatistics(query)
+            }
+        }
+
         return healthConnectPromise {
             val context = NitroModules.applicationContext
                 ?: throw NitroHealthException(
@@ -912,6 +924,20 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         }
     }
 
+    override fun readMindfulness(query: NativeHealthDateRangeQuery): Promise<NativeMindfulnessSamplePage> {
+        return healthConnectPromise {
+            val client = requireReadableClient("mindfulness")
+            val response = client.readRecords(
+                makeSampleReadRecordsRequest("mindfulness", MindfulnessSessionRecord::class, query)
+            )
+
+            NativeMindfulnessSamplePage(
+                samples = response.records.map(::makeNativeMindfulnessSample).toTypedArray(),
+                nextCursor = response.pageToken?.let { encodeSampleCursor("mindfulness", query, it) }
+            )
+        }
+    }
+
     override fun readWorkouts(query: NativeHealthDateRangeQuery): Promise<NativeWorkoutSamplePage> {
         return healthConnectPromise {
             val client = requireReadableClient("workout")
@@ -1017,6 +1043,17 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
         return healthConnectPromise {
             val records = toNutritionRecords(samples)
             val client = requireWritableClient("nutrition")
+            val response = client.insertRecords(records)
+            makeHealthWriteResult(client, records, response.recordIdsList)
+        }
+    }
+
+    override fun saveMindfulness(
+        samples: Array<NativeMindfulnessSampleInput>
+    ): Promise<NativeHealthWriteResult> {
+        return healthConnectPromise {
+            val records = toMindfulnessSessionRecords(samples)
+            val client = requireWritableClient("mindfulness")
             val response = client.insertRecords(records)
             makeHealthWriteResult(client, records, response.recordIdsList)
         }
@@ -1253,7 +1290,8 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
             makePermissionStatusResult(
                 permissions = permissions,
                 availability = availability,
-                grantedHealthConnectPermissions = client.permissionController.getGrantedPermissions()
+                grantedHealthConnectPermissions = client.permissionController.getGrantedPermissions(),
+                supportsDataType = client::supportsDataType
             )
         }
     }
@@ -1275,9 +1313,10 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
 
         return healthConnectPromise {
             val client = HealthConnectClient.getOrCreate(context)
-            val requestedPermissionSet = permissions.map { permission ->
-                toHealthConnectPermission(permission.dataType, permission.accessType)
-            }.toSet()
+            val requestedPermissionSet = permissions
+                .filter { client.supportsDataType(it.dataType) }
+                .map { toHealthConnectPermission(it.dataType, it.accessType) }
+                .toSet()
             val grantedPermissions = client.permissionController.getGrantedPermissions()
             if (!grantedPermissions.containsAll(requestedPermissionSet)) {
                 NitroHealthPermissionActivity.requestPermissions(context, requestedPermissionSet)
@@ -1289,7 +1328,8 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
                 statuses = makePermissionStatusEntries(
                     permissions = permissions,
                     grantedHealthConnectPermissions =
-                        client.permissionController.getGrantedPermissions()
+                        client.permissionController.getGrantedPermissions(),
+                    supportsDataType = client::supportsDataType
                 )
             )
         }
@@ -1298,13 +1338,15 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     private fun makePermissionStatusResult(
         permissions: Array<NativeHealthPermission>,
         availability: NativeHealthAvailability,
-        grantedHealthConnectPermissions: Set<String>? = null
+        grantedHealthConnectPermissions: Set<String>? = null,
+        supportsDataType: (String) -> Boolean = { true }
     ): NativeHealthPermissionStatusResult {
         return NativeHealthPermissionStatusResult(
             availability = availability,
             statuses = makePermissionStatusEntries(
                 permissions = permissions,
-                grantedHealthConnectPermissions = grantedHealthConnectPermissions
+                grantedHealthConnectPermissions = grantedHealthConnectPermissions,
+                supportsDataType = supportsDataType
             )
         )
     }
@@ -1383,6 +1425,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     private suspend fun requireWritePermission(client: HealthConnectClient, dataType: String) {
+        client.requireDataTypeSupport(dataType)
         val descriptor = healthDataTypeDescriptorFor(dataType)
         val permission = HealthPermission.getWritePermission(descriptor.recordType)
         if (!client.permissionController.getGrantedPermissions().contains(permission)) {
@@ -1394,6 +1437,7 @@ class HybridNitroHealth: HybridNitroHealthSpec() {
     }
 
     private suspend fun requireReadPermission(client: HealthConnectClient, dataType: String) {
+        client.requireDataTypeSupport(dataType)
         val descriptor = healthDataTypeDescriptorFor(dataType)
         val permission = HealthPermission.getReadPermission(descriptor.recordType)
         if (!client.permissionController.getGrantedPermissions().contains(permission)) {

@@ -42,6 +42,8 @@
 #include "JNativeIOSBodyTemperatureSensorLocation.hpp"
 #include "JNativeIOSVo2MaxTestType.hpp"
 #include "JNativeLeanBodyMassSample.hpp"
+#include "JNativeMindfulnessSample.hpp"
+#include "JNativeMindfulnessSessionType.hpp"
 #include "JNativeNutritionMealType.hpp"
 #include "JNativeNutritionSample.hpp"
 #include "JNativeOxygenSaturationSample.hpp"
@@ -88,6 +90,8 @@
 #include "NativeIOSBodyTemperatureSensorLocation.hpp"
 #include "NativeIOSVo2MaxTestType.hpp"
 #include "NativeLeanBodyMassSample.hpp"
+#include "NativeMindfulnessSample.hpp"
+#include "NativeMindfulnessSessionType.hpp"
 #include "NativeNutritionMealType.hpp"
 #include "NativeNutritionSample.hpp"
 #include "NativeOxygenSaturationSample.hpp"
@@ -176,6 +180,8 @@ namespace margelo::nitro::nitrohealth {
       jni::local_ref<jni::JArrayClass<JNativeWorkoutSample>> workoutSamples = this->getFieldValue(fieldWorkoutSamples);
       static const auto fieldNutritionSamples = clazz->getField<jni::JArrayClass<JNativeNutritionSample>>("nutritionSamples");
       jni::local_ref<jni::JArrayClass<JNativeNutritionSample>> nutritionSamples = this->getFieldValue(fieldNutritionSamples);
+      static const auto fieldMindfulnessSamples = clazz->getField<jni::JArrayClass<JNativeMindfulnessSample>>("mindfulnessSamples");
+      jni::local_ref<jni::JArrayClass<JNativeMindfulnessSample>> mindfulnessSamples = this->getFieldValue(fieldMindfulnessSamples);
       static const auto fieldDummyNonEquatable = clazz->getField<JFunc_void::javaobject>("dummyNonEquatable");
       jni::local_ref<JFunc_void::javaobject> dummyNonEquatable = this->getFieldValue(fieldDummyNonEquatable);
       return NativeHealthChange(
@@ -401,6 +407,16 @@ namespace margelo::nitro::nitrohealth {
           }
           return __vector;
         }(nutritionSamples)) : std::nullopt,
+        mindfulnessSamples != nullptr ? std::make_optional([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<NativeMindfulnessSample> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(mindfulnessSamples)) : std::nullopt,
         dummyNonEquatable != nullptr ? std::make_optional([&]() -> std::function<void()> {
           if (dummyNonEquatable->isInstanceOf(JFunc_void_cxx::javaClassStatic())) [[likely]] {
             auto downcast = jni::static_ref_cast<JFunc_void_cxx::javaobject>(dummyNonEquatable);
@@ -419,7 +435,7 @@ namespace margelo::nitro::nitrohealth {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeHealthChange::javaobject> fromCpp(const NativeHealthChange& value) {
-      using JSignature = JNativeHealthChange(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<JNativeStepSample>>, jni::alias_ref<jni::JArrayClass<JNativeHeartRateSample>>, jni::alias_ref<jni::JArrayClass<JNativeBloodPressureSample>>, jni::alias_ref<jni::JArrayClass<JNativeBloodGlucoseSample>>, jni::alias_ref<jni::JArrayClass<JNativeBodyTemperatureSample>>, jni::alias_ref<jni::JArrayClass<JNativeRespiratoryRateSample>>, jni::alias_ref<jni::JArrayClass<JNativeBodyFatSample>>, jni::alias_ref<jni::JArrayClass<JNativeLeanBodyMassSample>>, jni::alias_ref<jni::JArrayClass<JNativeBasalBodyTemperatureSample>>, jni::alias_ref<jni::JArrayClass<JNativeRestingHeartRateSample>>, jni::alias_ref<jni::JArrayClass<JNativeHeartRateVariabilitySample>>, jni::alias_ref<jni::JArrayClass<JNativeDistanceSample>>, jni::alias_ref<jni::JArrayClass<JNativeActiveEnergyBurnedSample>>, jni::alias_ref<jni::JArrayClass<JNativeHydrationSample>>, jni::alias_ref<jni::JArrayClass<JNativeFloorsClimbedSample>>, jni::alias_ref<jni::JArrayClass<JNativeOxygenSaturationSample>>, jni::alias_ref<jni::JArrayClass<JNativeHeightSample>>, jni::alias_ref<jni::JArrayClass<JNativeVo2MaxSample>>, jni::alias_ref<jni::JArrayClass<JNativeSleepSample>>, jni::alias_ref<jni::JArrayClass<JNativeBodyMassSample>>, jni::alias_ref<jni::JArrayClass<JNativeWorkoutSample>>, jni::alias_ref<jni::JArrayClass<JNativeNutritionSample>>, jni::alias_ref<JFunc_void::javaobject>);
+      using JSignature = JNativeHealthChange(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<JNativeStepSample>>, jni::alias_ref<jni::JArrayClass<JNativeHeartRateSample>>, jni::alias_ref<jni::JArrayClass<JNativeBloodPressureSample>>, jni::alias_ref<jni::JArrayClass<JNativeBloodGlucoseSample>>, jni::alias_ref<jni::JArrayClass<JNativeBodyTemperatureSample>>, jni::alias_ref<jni::JArrayClass<JNativeRespiratoryRateSample>>, jni::alias_ref<jni::JArrayClass<JNativeBodyFatSample>>, jni::alias_ref<jni::JArrayClass<JNativeLeanBodyMassSample>>, jni::alias_ref<jni::JArrayClass<JNativeBasalBodyTemperatureSample>>, jni::alias_ref<jni::JArrayClass<JNativeRestingHeartRateSample>>, jni::alias_ref<jni::JArrayClass<JNativeHeartRateVariabilitySample>>, jni::alias_ref<jni::JArrayClass<JNativeDistanceSample>>, jni::alias_ref<jni::JArrayClass<JNativeActiveEnergyBurnedSample>>, jni::alias_ref<jni::JArrayClass<JNativeHydrationSample>>, jni::alias_ref<jni::JArrayClass<JNativeFloorsClimbedSample>>, jni::alias_ref<jni::JArrayClass<JNativeOxygenSaturationSample>>, jni::alias_ref<jni::JArrayClass<JNativeHeightSample>>, jni::alias_ref<jni::JArrayClass<JNativeVo2MaxSample>>, jni::alias_ref<jni::JArrayClass<JNativeSleepSample>>, jni::alias_ref<jni::JArrayClass<JNativeBodyMassSample>>, jni::alias_ref<jni::JArrayClass<JNativeWorkoutSample>>, jni::alias_ref<jni::JArrayClass<JNativeNutritionSample>>, jni::alias_ref<jni::JArrayClass<JNativeMindfulnessSample>>, jni::alias_ref<JFunc_void::javaobject>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -646,6 +662,16 @@ namespace margelo::nitro::nitrohealth {
           }
           return __array;
         }(value.nutritionSamples.value()) : nullptr,
+        value.mindfulnessSamples.has_value() ? [&](auto&& __input) {
+          size_t __size = __input.size();
+          jni::local_ref<jni::JArrayClass<JNativeMindfulnessSample>> __array = jni::JArrayClass<JNativeMindfulnessSample>::newArray(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            const auto& __element = __input[__i];
+            auto __elementJni = JNativeMindfulnessSample::fromCpp(__element);
+            __array->setElement(__i, *__elementJni);
+          }
+          return __array;
+        }(value.mindfulnessSamples.value()) : nullptr,
         value.dummyNonEquatable.has_value() ? JFunc_void_cxx::fromCpp(value.dummyNonEquatable.value()) : nullptr
       );
     }

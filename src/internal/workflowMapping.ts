@@ -305,6 +305,7 @@ function makePermissionStatus(
   switch (status) {
     case "granted":
     case "unverifiable":
+    case "unsupported":
       return status;
     case "notGranted":
       return "not-granted";
@@ -327,7 +328,7 @@ function makeNutrientStatuses(
   for (const { nutrient, status: nativeStatus } of entry.nutrients ?? []) {
     const status = makePermissionStatus(nativeStatus, index);
 
-    if (status === "unverifiable") {
+    if (status === "unverifiable" || status === "unsupported") {
       return undefined;
     }
 

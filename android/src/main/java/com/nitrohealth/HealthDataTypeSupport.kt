@@ -1,7 +1,11 @@
+@file:OptIn(ExperimentalMindfulnessSessionApi::class)
+
 package com.nitrohealth
 
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.aggregate.AggregationResult
+import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalBodyTemperatureRecord
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
@@ -17,6 +21,7 @@ import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
@@ -44,7 +49,8 @@ internal data class StatisticsMetricBinding(
  * `makeHealthDataTypeDescriptor` in `ios/HealthKitStatisticsSupport.swift`: the Health Connect
  * record type behind the data type, the label used in permission error messages, and the
  * statistics metric names the data type supports (empty for types `readStatistics` rejects
- * in JS, like heart rate variability and oxygen saturation).
+ * in JS, like heart rate variability and oxygen saturation). [HealthDataTypeDescriptor.requiredFeature]
+ * is set for types that only some Health Connect versions can store.
  *
  * Permissions ([healthConnectRecordTypeForDataType]), reads/saves, and `readStatistics` all
  * pull from this table, so adding a data type means adding exactly one entry here.
@@ -52,7 +58,8 @@ internal data class StatisticsMetricBinding(
 internal data class HealthDataTypeDescriptor(
     val recordType: KClass<out Record>,
     val permissionLabel: String,
-    val statisticsMetrics: Map<String, StatisticsMetricBinding> = emptyMap()
+    val statisticsMetrics: Map<String, StatisticsMetricBinding> = emptyMap(),
+    val requiredFeature: Int? = null
 )
 
 internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescriptor {
@@ -206,6 +213,12 @@ internal fun healthDataTypeDescriptorFor(dataType: String): HealthDataTypeDescri
                     }
                 )
             )
+        )
+        // Its duration has no metric here: readMindfulnessStatistics adds it up from the sessions.
+        "mindfulness" -> HealthDataTypeDescriptor(
+            recordType = MindfulnessSessionRecord::class,
+            permissionLabel = "mindfulness",
+            requiredFeature = HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION
         )
         "bodyMass" -> HealthDataTypeDescriptor(
             recordType = WeightRecord::class,

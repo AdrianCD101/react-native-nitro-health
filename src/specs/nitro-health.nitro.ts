@@ -54,6 +54,8 @@ import type { NativeHydrationSampleInput } from "../NativeHydrationSampleInput";
 import type { NativeHydrationSamplePage } from "../NativeHydrationSamplePage";
 import type { NativeLeanBodyMassSampleInput } from "../NativeLeanBodyMassSampleInput";
 import type { NativeLeanBodyMassSamplePage } from "../NativeLeanBodyMassSamplePage";
+import type { NativeMindfulnessSampleInput } from "../NativeMindfulnessSampleInput";
+import type { NativeMindfulnessSamplePage } from "../NativeMindfulnessSamplePage";
 import type { NativeNutritionSampleInput } from "../NativeNutritionSampleInput";
 import type { NativeNutritionSamplePage } from "../NativeNutritionSamplePage";
 import type { NativeOxygenSaturationSampleInput } from "../NativeOxygenSaturationSampleInput";
@@ -133,6 +135,7 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   readSleepSamples(query: NativeHealthDateRangeQuery): Promise<NativeSleepSamplePage>;
   readWorkouts(query: NativeHealthDateRangeQuery): Promise<NativeWorkoutSamplePage>;
   readNutrition(query: NativeHealthDateRangeQuery): Promise<NativeNutritionSamplePage>;
+  readMindfulness(query: NativeHealthDateRangeQuery): Promise<NativeMindfulnessSamplePage>;
   readActivitySummaries(query: NativeHealthTimeRangeQuery): Promise<Array<NativeActivitySummary>>;
   saveSteps(samples: Array<NativeStepSampleInput>): Promise<NativeHealthWriteResult>;
   saveDistance(samples: Array<NativeDistanceSampleInput>): Promise<NativeDistanceWriteResult>;
@@ -171,6 +174,7 @@ export interface NitroHealth extends HybridObject<{ ios: "swift"; android: "kotl
   saveSleepSessions(sessions: Array<NativeSleepSessionInput>): Promise<NativeHealthWriteResult>;
   saveWorkout(workout: NativeWorkoutSampleInput): Promise<NativeHealthWriteResult>;
   saveNutrition(samples: Array<NativeNutritionSampleInput>): Promise<NativeHealthWriteResult>;
+  saveMindfulness(samples: Array<NativeMindfulnessSampleInput>): Promise<NativeHealthWriteResult>;
   deleteRecordsByIds(dataType: string, recordIds: Array<string>): Promise<NativeHealthDeleteResult>;
   deleteRecordsBySyncIds(
     dataType: string,

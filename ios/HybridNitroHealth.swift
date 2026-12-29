@@ -231,6 +231,9 @@ class HybridNitroHealth: HybridNitroHealthSpec {
         if dataType == "sleep" {
             return try readSleepDurationStatistics(query: query)
         }
+        if dataType == "mindfulness" {
+            return try readMindfulnessDurationStatistics(query: query)
+        }
         if dataType == "workout" {
             return try readWorkoutDurationStatistics(query: query)
         }

@@ -1,7 +1,7 @@
 //
 //  HybridNitroHealth+DurationStatistics.swift
 //
-//  Hand-computed 'duration' statistics for sleep and workouts.
+//  Hand-computed 'duration' statistics for sleep, mindfulness and workouts.
 //  HKStatisticsCollectionQuery only exists for quantity types, so these paths
 //  fetch the raw samples overlapping the query range and hand the intervals to
 //  the pure bucket math in DurationBucketUtils.swift. This file is
@@ -59,6 +59,36 @@ extension HybridNitroHealth {
                 buckets: bucketedIntervalDurations(
                     buckets: context.makeBuckets(timeZone),
                     mergedIntervals: mergedIntervals
+                ),
+                query: query,
+                timeZone: timeZone
+            )
+        }
+    }
+
+    func readMindfulnessDurationStatistics(query: NativeHealthStatisticsQuery) throws -> Promise<[NativeHealthStatistics]> {
+        let categoryType = try makeMindfulnessCategoryType()
+        let context = try makeDurationStatisticsContext(query: query, dataType: "mindfulness")
+
+        return Promise<[NativeHealthStatistics]>.async {
+            let timeZone = try resolveIanaTimeZone(query.timeZone, errorPrefix: "readStatistics")
+            try await self.requireDeterminedReadAuthorization(for: categoryType, label: "mindfulness")
+            let sessions = try await self.queryHealthKitSamples(
+                sampleType: categoryType,
+                limit: HKObjectQueryNoLimit,
+                predicate: context.predicate,
+                sortDescriptors: []
+            ).map { sample in
+                HealthTimeInterval(
+                    startTimeMs: sample.startDate.timeIntervalSince1970 * 1000,
+                    endTimeMs: sample.endDate.timeIntervalSince1970 * 1000
+                )
+            }
+
+            return self.makeDurationStatistics(
+                buckets: bucketedIntervalDurations(
+                    buckets: context.makeBuckets(timeZone),
+                    mergedIntervals: mergeHealthTimeIntervals(sessions)
                 ),
                 query: query,
                 timeZone: timeZone
